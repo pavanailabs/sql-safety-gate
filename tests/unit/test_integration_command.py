@@ -62,3 +62,20 @@ def test_docker_errors_fail_instead_of_skipping(
     assert result.returncode == pytest.ExitCode.TESTS_FAILED
     assert message in result.stdout
     assert "private-detail" not in result.stdout + result.stderr
+
+
+def test_shop_rejects_unconfirmed_container_removal(tmp_path: Path) -> None:
+    docker = tmp_path / "docker"
+    docker.write_text(
+        """#!/bin/sh
+case "$1 $*" in
+  run*--version*) echo 'postgres (PostgreSQL) 16.16' ;;
+  run*) echo '{"orders":0,"items":0,"payments":0}' ;;
+  ps*) echo 'still-present' ;;
+esac
+"""
+    )
+    docker.chmod(0o700)
+    result = run_integration(tmp_path, "--pg-version=16", "-k", "test_boundary_orders[0]")
+    assert result.returncode == pytest.ExitCode.TESTS_FAILED
+    assert "Shop container removal unconfirmed" in result.stdout

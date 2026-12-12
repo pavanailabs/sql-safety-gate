@@ -67,13 +67,13 @@ the lifecycle below.
 check the changed file list and run `git diff --check` before staging and
 `git diff --cached --check` after staging. Do not claim product test results.
 
-**Stage 3 · Python foundation.** The package and test commands are available.
+**Stage 3 · Synthetic shop.** The package, shop and test commands are available.
 Keep this section synchronized with the actual commands as they land.
 
 1. Install Git, Python 3.12 and the GitHub CLI. Check `python3.12 --version`. Integration tests also require a running Docker daemon and the Compose plugin (v2 or newer). Check `docker info` and `docker compose version`.
 2. From the repository root run `python3.12 -m venv .venv` and `source .venv/bin/activate` in a POSIX shell. Install the pinned development environment with `python -m pip install -r requirements-dev.txt` and the package with `python -m pip install --no-deps -e .`.
 3. Run `python -m pip check`, then `python -m pytest tests/unit`. The unit suite runs without Docker.
-4. Run `python -m pytest tests/integration --pg-version=16` and `python -m pytest tests/integration --pg-version=17` separately. Each run checks Docker and Compose and runs `postgres --version` in a temporary, network-disabled container. The first run can download the pinned image. Missing Docker fails the test. Report either version left untested.
+4. Run `python -m pytest tests/integration --pg-version=16` and `python -m pytest tests/integration --pg-version=17` separately. Each run checks Docker, Compose and the PostgreSQL binary, then builds the [seven shop samples](docs/03-build/shop.md) in temporary, network-disabled containers. The first run can download the pinned image. Missing Docker or unconfirmed container removal fails the suite. Report either version left untested.
 5. Run `sqlgate check --help` for the command syntax. For now, `sqlgate check CASE_DIRECTORY --pg-version 16` and its 17 equivalent exit 2 without reading a case or running SQL.
 
 [CI](.github/workflows/ci.yml) runs the unit suite and both integration
@@ -81,8 +81,9 @@ targets in three independent jobs on every pull request and push to `main`.
 It tests the proposed tooling with read-only access. Keep the planned
 [SQL review Action](docs/02-plan/decisions/006-review-interface.md) separate.
 
-The [Week 1 plan](docs/02-plan/milestones.md) assigns
-shop creation to #3 and private stack fixtures, cloning and teardown to #4.
+Use the shop test loader only for trusted setup and fixture assertions.
+The [Week 1 plan](docs/02-plan/milestones.md) assigns the private review
+stack, sealed template and per-case cloning to #4.
 Once reviews are available, reproduce each case on both versions with
 the same reviewed policy and sample revision as CI.
 
