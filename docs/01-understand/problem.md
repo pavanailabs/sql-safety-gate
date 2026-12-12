@@ -1,13 +1,14 @@
-# Can I trust this SQL before I run it?
+# Should I approve this SQL change?
 
-An analyst asks an AI assistant for paid revenue. The query runs, returns one
-number and looks plausible. What would tell the analyst that it counted one
-order twice?
+An engineer opens a pull request containing an AI-written query for paid
+revenue. The query returns one plausible number. What would tell the reviewer
+that it counted an order twice?
 
-That's the decision point for **sql-safety-gate**. Between receiving a query
-and using it on a shared database, the person responsible for the result needs
-evidence about what it returns, how much work it might do and which records it
-could change.
+**sql-safety-gate** gives the reviewer evidence in the pull request through
+a GitHub Action. Before pushing, the author can run the same checks with a
+local CLI. Both use a disposable PostgreSQL database with invented data to
+show what the statement returns, how much work it might do and which records
+it could change.
 
 ## Who has the problem?
 
@@ -34,9 +35,11 @@ has one. The assistant joins orders to items and adds the order total on every
 joined row. The report shows **$140** because it adds $40 twice. A test with
 one item per order would have passed.
 
-The analyst can supply the rule “count each paid order once” and the expected
-total of **$100**. A comparison on this sample gives the reviewer a concrete
-discrepancy to investigate. The database alone can't choose the revenue rule.
+With an expected total of **$100**, the mismatch blocks the change. With
+only the prompt and SQL, the report shows one result row and no duplicate
+output rows. The join still expanded two orders into three rows before the
+sum. That fan-out gives the reviewer a lead, even though the database can't
+choose the revenue rule. The report says **intent not verified**.
 
 ### The cleanup that crosses accounts
 
@@ -45,15 +48,23 @@ is expired in A, 12 is active in A and 21 is expired in B. The proposed delete
 filters by expiry and omits the workspace. It has a filter and still reaches
 another workspace.
 
-A read-only preview on these records should show **expected 11, matched 11
-and 21**. That is enough to stop the change without deleting anything. On a
-larger sample, a plan for the lookup can separately show whether checking one
-workspace would scan the entire table.
+On a disposable copy of this sample, the gate deletes **11 and 21** inside
+a transaction, reports two affected rows and rolls back. An expectation of
+ID 11 alone blocks the change. Without expected IDs, a configured limit of
+one row would also block it. A limit of two would allow it through the count
+check, leaving the reviewer to notice workspace B.
+
+## Decisions for the first demo
+
+1. The primary user is the engineer reviewing a pull request. The GitHub Action and local CLI share the checks.
+2. Expected results and record IDs are optional. Without them, show the observations and label the report **intent not verified**.
+3. Support PostgreSQL 16 and 17 in Docker CI. Leave room to add engines later.
+4. Preview updates and deletes in transactions on disposable copies of synthetic data only. Always roll back.
+5. Block errors, expectation mismatches, updates or deletes without a WHERE clause, writes over the row limit, writes to protected tables and plans above a configured hard cost limit. Other suspicious plans warn.
+
+See the [one-month scope](scope.md) for the report and the [success criteria](success.md) for how we'll test these decisions.
 
 ## Open questions for the project owner
 
-1. Who should the first demo help most, an analyst checking an answer or an engineer reviewing a change? Is the first decision local or in a pull request?
-2. Can we expect users to provide example results or intended record IDs? What should they see when they only have a prompt and SQL?
-3. Is PostgreSQL the right first database for the teams you have in mind? Is there a specific version or another engine the demo needs?
-4. Should the first month include previews of updates and deletes, or should every proposed write stop for manual review?
-5. Which findings should block a change? In particular, should a suspicious plan alone ever block an otherwise correct query?
+1. What affected-row limit and which protected sample tables should the first demo use?
+2. Should the demo configure a hard plan-cost limit? If so, what threshold should it use?

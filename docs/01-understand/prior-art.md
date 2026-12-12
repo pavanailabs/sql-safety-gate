@@ -15,17 +15,20 @@ tools' published documentation. It isn't a hands-on ranking.
 
 ## The gap worth testing
 
-Can someone reviewing **one AI-generated statement** get useful evidence
-without first turning it into a project model or migration? For the
-[two examples](problem.md), the useful findings are the extra $40 and the
-unexpected invitation ID. A plan warning should show the operation and table
-that triggered concern, separately from any result mismatch.
+An engineer reviewing AI-written SQL in a pull request may have only the
+prompt and the statement. Can the reviewer spot a mistaken join or an
+overbroad delete from the report alone?
 
-The proposed contribution is one local review that combines these checks on
-an invented dataset, shows what was checked and marks missing evidence as
-unknown. Teams with established tests and review policies may already cover
-much of this workflow. The demo should show how little setup a reviewer needs
-to reproduce a specific mistake.
+For the [two examples](problem.md), the GitHub Action and local CLI should
+show the same evidence. The join expands two orders into three rows. The
+delete actually affects two invitation IDs in a transaction on a disposable
+sample copy, then rolls back. Both reports say **intent not verified** when
+the author supplies no expected answer. Adding the expected total or IDs
+turns the discrepancy into a blocking finding.
+
+The gap to test is whether combining those observations with the query plan
+and [explicit blocking rules](scope.md#review-policy) helps engineers decide
+on a change without first turning the statement into a model or migration.
 
 ## A lesson for the benchmark
 
