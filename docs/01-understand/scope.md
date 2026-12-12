@@ -16,6 +16,25 @@ Start with one prompt and one SQL statement per review. Support deterministic
 reads and single-table updates and deletes on the sample schema. Expected
 result rows and intended record IDs are optional.
 
+## Sample shop
+
+Build the following six tables from invented records during the build stage.
+These proposed sizes exercise both row limits and give the planner a larger
+table for the performance benchmark.
+
+| Table | Proposed rows | Purpose | Write policy |
+| --- | ---: | --- | --- |
+| `users` | 5,000 | Customers with and without orders | Protected |
+| `products` | 800 | Catalog entries, including unsold items | Up to 40 rows |
+| `orders` | 40,000 | Purchases linked to customers, with different statuses and dates | Up to 100 rows |
+| `order_items` | 100,000 | Products and quantities per order, with varying item counts | Up to 100 rows |
+| `payments` | 32,000 | Payment records linked to orders | Protected |
+| `audit_log` | 50,000 | Shop events attributed to users | Protected |
+
+Use a fixed seed and dates. Reserve one day and one batch for the
+[two worked examples](problem.md) so other generated records cannot change
+their answers. The count checks always use the full target table.
+
 ## What the reviewer sees
 
 Run the statement on the sample database even when the author supplies only
@@ -27,7 +46,7 @@ and verdict. Include the following evidence where applicable.
 | Result shape | Row count, result column names and types, null count per column and duplicate row count beyond the first occurrence. |
 | Join fan-out | Show how many rows enter and leave each supported join and which input keys repeat. Distinguish rows multiplied before aggregation from duplicate final rows. |
 | Query plan | Show the estimated plan, operations, tables, estimated rows and total cost. Explain suspicious scans or joins. |
-| Write impact | Report the affected count and identify the sample rows updated or deleted, including their IDs. Show rollback status. |
+| Write impact | Show the affected rows and IDs, count, table size before the write, affected percentage, stricter limit and rollback status. Identify protected targets. |
 | Expectations | When supplied, compare actual rows or IDs with the expected ones. Show missing, extra or changed rows. Preserve duplicate counts. |
 
 Without expected results or IDs, label the report **intent not verified**.
@@ -38,23 +57,35 @@ show the error and which measurements are unavailable.
 
 ## Review policy
 
+The CLI and Action share [sqlgate.toml](../../sqlgate.toml).
+For each update or delete, compare the actual number of affected rows with
+both `writes.max_affected_rows` (100) and `writes.max_affected_percent` (5%
+of the table **before** the write). Exceeding either blocks the change.
+Use the exact percentage for the decision. Round down only when expressing
+the allowed maximum as a whole number of rows.
+
+At 2,000 rows the two limits coincide. Below that size the percentage is
+stricter. Above it the absolute cap is stricter. On an empty table the
+allowance is zero and the percentage is undefined. The other rules still
+apply.
+
 | Finding | Decision |
 | --- | --- |
 | Error during setup, parsing, planning, execution, comparison or cleanup, including a timeout | Block |
 | Actual results or affected IDs differ from supplied expectations | Block |
 | An update or delete lacks a WHERE clause | Block, even if no rows match |
-| A write affects more rows than the configured limit | Block |
-| A write targets a protected table | Block, even with a filter |
-| Estimated total plan cost exceeds a configured hard limit | Block |
-| Suspicious plan with no hard limit or a cost at or below that limit | Warn and allow the check to succeed unless another rule blocks |
+| An update or delete affects more than 100 rows or more than 5% of the table | Block |
+| Any write targets a table in `writes.protected_tables` (`payments`, `audit_log`, `users`) | Block even if it affects zero rows |
+| Estimated total plan cost exceeds `plan.max_total_cost` (initially 100,000) | Block |
+| Suspicious plan at or below the cost limit | Warn and allow the check to succeed unless another rule blocks |
 | No blocking finding or warning | Pass |
 
 Show all findings. Any block fails the check. A value exactly at either
 limit is allowed by that rule. Use the top-level estimated total cost in
 [PostgreSQL planner units](https://www.postgresql.org/docs/16/using-explain.html).
 Nulls, duplicates and join fan-out are observations. Their presence alone
-doesn't establish an error. The demo's [configuration values](problem.md#open-questions-for-the-project-owner)
-remain open.
+doesn't establish an error. [Calibrate the cost limit](success.md#plan-cost-calibration)
+once the sample shop and safe benchmark statements exist.
 
 ## Write previews and isolation
 
@@ -71,7 +102,7 @@ remain open.
 
 ## Four weekly milestones
 
-1. Prepare synthetic examples and the Docker test matrix. Agree on demo policy settings and begin collecting benchmark pairs.
+1. Build the synthetic shop and Docker test matrix. Use the shared policy settings and begin collecting benchmark pairs.
 2. Run the same checks in the local CLI and GitHub Action. Show the [revenue example](problem.md) with and without expectations.
-3. Add plan findings, transactional write previews and blocking rules. Demonstrate the extra invitation and verify rollback after failure.
-4. Freeze and run the [benchmark](success.md) on both versions. Compare local and PR reports. Publish misses, false alarms and limitations alongside the demo.
+3. Add plan findings, transactional write previews and blocking rules. Demonstrate the extra cancellation and verify rollback after failure.
+4. Calibrate and record the cost limit, then freeze the policy and score the [benchmark](success.md) on both versions. Compare local and PR reports. Publish misses, false alarms and limitations alongside the demo.

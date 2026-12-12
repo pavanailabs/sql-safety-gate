@@ -30,10 +30,11 @@ invented records.
 
 ### The extra $40
 
-One paid order is worth $40 and has two line items. Another is worth $60 and
-has one. The assistant joins orders to items and adds the order total on every
-joined row. The report shows **$140** because it adds $40 twice. A test with
-one item per order would have passed.
+For one day in the sample shop, a paid order worth $40 has two line items.
+The only other paid order that day is worth $60 and has one. The assistant
+joins orders to items and adds the order total on every joined row. The
+report shows **$140** because it adds $40 twice. A test with one item per
+order would have passed.
 
 With an expected total of **$100**, the mismatch blocks the change. With
 only the prompt and SQL, the report shows one result row and no duplicate
@@ -41,18 +42,18 @@ output rows. The join still expanded two orders into three rows before the
 sum. That fan-out gives the reviewer a lead, even though the database can't
 choose the revenue rule. The report says **intent not verified**.
 
-### The cleanup that crosses accounts
+### The cancellation that crosses accounts
 
-An engineer wants to delete expired invitations for workspace A. Invitation 11
-is expired in A, 12 is active in A and 21 is expired in B. The proposed delete
-filters by expiry and omits the workspace. It has a filter and still reaches
-another workspace.
+An engineer wants to cancel overdue orders for customer 7 in a particular
+batch. That customer's order 11 is overdue and order 12 is paid. Customer 8
+also has an overdue order, 21. The proposed update filters by batch and
+overdue status but omits the customer.
 
-On a disposable copy of this sample, the gate deletes **11 and 21** inside
-a transaction, reports two affected rows and rolls back. An expectation of
-ID 11 alone blocks the change. Without expected IDs, a configured limit of
-one row would also block it. A limit of two would allow it through the count
-check, leaving the reviewer to notice workspace B.
+On a disposable copy of the shop, the gate updates **orders 11 and 21**
+inside a transaction, reports both rows and rolls back. Two out of 40,000
+orders is below both write limits. With only the prompt and SQL, the report
+says **intent not verified** and the reviewer can spot customer 8. Supplying
+11 as the only expected ID makes the extra order a blocking mismatch.
 
 ## Decisions for the first demo
 
@@ -60,11 +61,13 @@ check, leaving the reviewer to notice workspace B.
 2. Expected results and record IDs are optional. Without them, show the observations and label the report **intent not verified**.
 3. Support PostgreSQL 16 and 17 in Docker CI. Leave room to add engines later.
 4. Preview updates and deletes in transactions on disposable copies of synthetic data only. Always roll back.
-5. Block errors, expectation mismatches, updates or deletes without a WHERE clause, writes over the row limit, writes to protected tables and plans above a configured hard cost limit. Other suspicious plans warn.
+5. Block errors, expectation mismatches and updates or deletes without a WHERE clause. Limit each update or delete to the smaller of 100 rows and 5% of its table. Block every write to `payments`, `audit_log` or `users`.
+6. Start with a hard plan-cost limit of 100,000. A higher estimated cost blocks the change. Other suspicious plans warn. Calibrate the limit against safe benchmark queries once the shop exists.
 
-See the [one-month scope](scope.md) for the report and the [success criteria](success.md) for how we'll test these decisions.
+See the [shop and review policy](scope.md), [shared settings](../../sqlgate.toml)
+and [benchmark design](success.md).
 
 ## Open questions for the project owner
 
-1. What affected-row limit and which protected sample tables should the first demo use?
-2. Should the demo configure a hard plan-cost limit? If so, what threshold should it use?
+All Stage 1 questions are answered. The final plan-cost limit depends on
+[measurements during the build](success.md#plan-cost-calibration).

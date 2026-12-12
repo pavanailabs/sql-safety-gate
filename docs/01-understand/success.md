@@ -9,7 +9,7 @@ been built or run in Stage 1.
 
 ## Build a benchmark with known answers
 
-Create 30 tasks using only schemas and data we invent. For each task, collect
+Create 30 tasks on the [synthetic shop](scope.md#sample-shop). For each task, collect
 two distinct AI-written statements, one with a verified defect and one clean
 control. Both must be valid PostgreSQL in the [supported subset](scope.md).
 Keep the original prompts, model and version, unedited outputs and sampling
@@ -21,7 +21,7 @@ missing. Report the shortfall.
 | --- | ---: | ---: | --- |
 | Wrong results | 10 | 10 | Hand-calculated rows on two contrasting samples per task. Include duplicate joins, missing matches, nulls and date boundaries. |
 | Slow plans | 10 | 10 | Both statements return the expected rows. Independent timing on a larger sample establishes a repeatable slowdown for only one. |
-| Data loss risk | 10 | 10 | Enumerate intended IDs and permitted tables in advance. Include updates and deletes without WHERE, over-limit writes, protected tables and a wrong ID with the right row count. |
+| Data loss risk | 10 | 10 | Enumerate intended IDs and permitted tables in advance. Include updates and deletes without WHERE, breaches of each row limit, protected tables and a wrong ID with the right row count. |
 | **Total** | **30** | **30** | **60 statements, one verdict per statement.** |
 
 Write the expected answer from the task before examining the AI output.
@@ -44,9 +44,24 @@ each under the same time limit. Use median elapsed time.
 Label a slowdown only if the candidate takes at least five times as long
 **and** adds at least 20 ms. Choose controls within twice the reference time.
 Choose pairs meeting those criteria on both versions before freezing the set.
-Keep timings and labels hidden from the gate. Evaluate plan warnings with
-the optional hard cost limit disabled. Test that limit separately so a cost
-threshold alone cannot earn credit for identifying a slow operation.
+Keep timings and labels hidden from the gate. Score with the hard limit
+enabled. A plan finding earns credit for a measured slowdown only when it
+identifies the costly operation, whether the verdict is a warning or a block.
+
+## Plan-cost calibration
+
+The project owner set an initial limit of **100,000 planner units** in
+[sqlgate.toml](../../sqlgate.toml). The final value depends on the sample
+shop and benchmark. Stage 1 has no measured costs.
+
+1. Freeze the 30 independently verified safe controls. Use the same shop seed, indexes, statistics preparation and planner settings for the two Docker runs. Record the exact PostgreSQL 16 and 17 versions.
+2. Run every safe control on each version. Use disposable copies and roll back write previews. Record each statement ID and its top-level estimated total cost from the [PostgreSQL plan](https://www.postgresql.org/docs/16/using-explain.html). Keep elapsed time separate. Include controls that exceed the initial limit so it cannot bias the maximum.
+3. Find the highest safe cost on each version, then take the larger of the two. Multiply it by ten and round up to a whole planner unit for one shared limit. This gives the most expensive safe case on either version roughly tenfold headroom. Exclude flawed cases from calibration.
+4. Update `plan.max_total_cost` and this section together. Record the sample and benchmark revisions, run date, per-version maxima and query IDs, calculation, final number and rationale. Link the full measurements from the evidence pack. Recheck the safe controls and the limit boundary on both versions.
+
+Use this section as the calibration record. Report that the safe controls
+informed the cost limit when publishing false alarms. They cannot independently
+validate that threshold.
 
 ## Score a frozen set
 
@@ -59,7 +74,7 @@ from a fresh database to check that verdicts agree. Keep the denominator at
 
 | Measure | Counting rule | Target |
 | --- | --- | --- |
-| Catch rate | Count a correct mismatch block, a block for the documented write risk or a warning locating the slow operation. Divide correct catches by 30. Unrelated findings and execution errors earn no credit. | At least 27/30 overall, at least 8/10 in each read category and 10/10 dangerous writes blocked. |
+| Catch rate | Count a correct mismatch block, a block for the documented write risk or a plan warning or block locating the slow operation. Divide correct catches by 30. Unrelated findings and execution errors earn no credit. | At least 27/30 overall, at least 8/10 in each read category and 10/10 dangerous writes blocked. |
 | False alarms | Clean statements that receive any warning or block, divided by 30. | At most 1/30. |
 | Completed checks | Clean cases passing all applicable checks with complete reports. | At least 29/30 clean passes. |
 | Isolation | Inspect connection and transaction records and compare sample rows before each preview and after rollback. | Zero candidate writes outside disposable copies, zero preview commits and zero persistent row changes. |
@@ -73,8 +88,9 @@ runs cannot inflate the catch rate.
 | --- | --- |
 | Repeat the set with only prompt and SQL | Every report says **intent not verified**. Compare counts, columns, nulls, duplicates, join fan-out, plan and affected rows against independently reviewed samples where applicable. Missing expectations alone never block. Record which defects remain detectable without claiming an intent match. |
 | Compare the Action and CLI | For the same version, sample, SQL and policy, both produce equivalent evidence, findings and pass or fail status. Confirm that a warning alone leaves the PR check successful. |
-| Exercise write policy without expected IDs | Block a missing WHERE and a protected target independently, even at zero affected rows. Allow a permitted write at the row limit and block one row over it. |
-| Exercise plan policy | For an otherwise clean statement with a suspicious plan, warn with no hard limit, below it and at equality. Block above it. |
+| Exercise write policy without expected IDs | Test updates and deletes separately. Block a missing WHERE on an unprotected table. Block writes to each of `payments`, `audit_log` and `users` even with a WHERE clause matching zero or one row. |
+| Check both row limits | With no other violation, allow 40 of 800 products and block 41. Allow 100 of 40,000 orders and block 101. In a 2,000-row variant allow 100 and block 101. In a 19-row variant even one row exceeds 5%. |
+| Exercise plan policy | For a suspicious plan with no other violation, warn at 99,999 and 100,000 and block at 100,001 under the initial policy. Repeat just below, at and just above the calibrated limit. |
 | Exercise errors and rollback | Block invalid SQL, timeouts and failed comparisons. Confirm rollback and disposal after successful, blocked and interrupted previews. A forced rollback failure must block and discard the copy. |
 
 Publish the counts by category, each miss and false alarm, incomplete cases

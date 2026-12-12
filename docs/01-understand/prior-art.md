@@ -10,19 +10,19 @@ tools' published documentation. It isn't a hands-on ranking.
 | [PostgreSQL EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html) | Shows the planner's choices, estimated row counts and costs. Costs use planner units, not milliseconds. | A reason to care about this plan for this task. Scanning a small table can be appropriate. |
 | [sqlc vet](https://docs.sqlc.dev/en/v1.31.1/howto/vet.html) | Runs configurable rules on queries in a sqlc project. With a database connection, rules can inspect PostgreSQL or MySQL plans. | A test that the selected rows answer the original question, alongside the plan check. |
 | [dbt unit tests](https://docs.getdbt.com/docs/build/unit-tests) | Checks a SQL model in a dbt project against expected output using small, static inputs. | A way to check a one-off statement before adopting it as a model, including the scope of a proposed write. |
-| [Atlas migration linting](https://atlasgo.io/versioned/lint) | Replays migrations on a development database and identifies risks such as destructive schema changes and table locks. | A separate check for a reporting query or a cleanup that targets the wrong workspace without changing the schema. |
+| [Atlas migration linting](https://atlasgo.io/versioned/lint) | Replays migrations on a development database and identifies risks such as destructive schema changes and table locks. | A separate check for a reporting query or a cancellation that targets the wrong customer without changing the schema. |
 | [Bytebase SQL Review](https://docs.bytebase.com/sql-review/review-rules) | Can require a filter and use plan estimates to enforce affected-row limits on updates and deletes. | The identity of the intended records. A change affecting one row can still affect the wrong one. |
 
 ## The gap worth testing
 
 An engineer reviewing AI-written SQL in a pull request may have only the
-prompt and the statement. Can the reviewer spot a mistaken join or an
-overbroad delete from the report alone?
+prompt and the statement. Can the reviewer spot a mistaken join or a
+cancellation affecting the wrong customer from the report alone?
 
 For the [two examples](problem.md), the GitHub Action and local CLI should
 show the same evidence. The join expands two orders into three rows. The
-delete actually affects two invitation IDs in a transaction on a disposable
-sample copy, then rolls back. Both reports say **intent not verified** when
+update affects two customers' orders in a transaction on a disposable
+shop copy, then rolls back. Both reports say **intent not verified** when
 the author supplies no expected answer. Adding the expected total or IDs
 turns the discrepancy into a blocking finding.
 
