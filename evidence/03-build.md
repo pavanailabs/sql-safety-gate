@@ -103,3 +103,68 @@ The PR run verifies the pull request trigger. The push trigger awaits
 merge to `main`. Both integration jobs check the selected PostgreSQL
 binary in a disposable container. Shop creation, database isolation and
 the trusted SQL review Action remain in #3, #4 and #8 respectively.
+
+## [#3 · Deterministic synthetic shop](https://github.com/pavanailabs/sql-safety-gate/issues/3)
+
+12 December 2026 · [PR #21](https://github.com/pavanailabs/sql-safety-gate/pull/21)
+from `stage/03-build/3-synthetic-shop` into `main` at `045253e`.
+The [main push after PR #20](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48994404241)
+passed before work began.
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort, confirmed in
+the session metadata. The main design task was to vary join multiplicity
+without changing order totals, payments or table sizes. I used local
+pytest and Docker to exercise both pinned database images and the GitHub
+connector to verify the issue, PR and independent CI jobs.
+
+### Test-first changes
+
+- [Tests](https://github.com/pavanailabs/sql-safety-gate/commit/9e8b2a6d1a67f5b5548f665ddae52814d17d0913).
+  Nine new unit cases failed and the original 17 passed. Both integration
+  targets reported 11 setup errors because the shop loader was missing.
+  The tests cover repeatability, the line split, exact counts, validated
+  relationships, order and payment totals, both examples, five boundary
+  sizes, unknown samples and unconfirmed container removal.
+- [Shop](https://github.com/pavanailabs/sql-safety-gate/commit/dc1ae093ff27aa0f5e965f6ce97a13fb188cec2f).
+  Seed `20261212` and fixed 2025 dates produce both [full samples](../docs/03-build/shop.md).
+  Order 3 takes the opposite line split on another day. The boundary
+  samples contain 0, 19, 20, 21 or 2,000 unreferenced orders.
+- [PostgreSQL fixture](https://github.com/pavanailabs/sql-safety-gate/commit/84c8323fd69355d57281cbf3b599ec5ca918a087).
+  Each sample starts with a fresh, network-disabled container. The fixture
+  uses a local socket, loads generated rows, runs `ANALYZE`, reads the
+  observations in a read-only transaction and verifies container removal.
+
+### Fixture checks
+
+The [Stage 1 examples](../docs/01-understand/problem.md) supplied the
+expected answers before the generator was written. The [integration
+assertions](../tests/integration/test_shop.py) check them in two ways.
+
+| Example | Checks on both versions |
+| --- | --- |
+| Paid revenue on 1 January | Paid orders and a separate sum of receipts both give $100. The joined rows give $100 with two lines and $140 with three. |
+| Cancellation in batch 9001 | The overdue filter for user 7 and a separate lookup of that user's orders without payments both return 11. The full overdue list is 11 and 21. Order 12 is paid. |
+
+No candidate was executed or graded. These checks verify the fixture
+against prior requirements. They confer no independent benchmark grade or
+personal review credit. The Week 1 review stack and case copies remain
+with #4, and benchmark references require a separate grading session.
+
+### Local and hosted results
+
+[PR run 48995555991](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48995555991)
+passed at `0a20164` on `ubuntu-latest` with Python 3.12.16. The same test
+counts passed locally with Python 3.12.14 on macOS arm64.
+
+| Command | GitHub Actions |
+| --- | --- |
+| `python -m pytest tests/unit` | [26 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48995555991/job/150699773161) |
+| `python -m pytest tests/integration --pg-version=16` | [12 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48995555991/job/150699773436) |
+| `python -m pytest tests/integration --pg-version=17` | [12 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48995555991/job/150699773562) |
+
+The local image probes reported PostgreSQL 16.16 and 17.12. Both full
+samples on both versions matched all six [planned counts](../docs/01-understand/scope.md#sample-shop)
+and five foreign keys. No test shop containers remained. I built a wheel
+with `python -m pip wheel --no-deps .` and confirmed that it included
+the generator and `schema.sql`. Local documentation links, shell syntax
+and `git diff --check` passed.
