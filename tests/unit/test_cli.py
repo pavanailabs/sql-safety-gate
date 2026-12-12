@@ -1,0 +1,41 @@
+import subprocess
+import sysconfig
+from pathlib import Path
+
+import pytest
+
+
+def sqlgate(*args: str) -> subprocess.CompletedProcess[str]:
+    executable = Path(sysconfig.get_path("scripts")) / "sqlgate"
+    assert executable.is_file(), "The package must install the sqlgate command"
+    return subprocess.run(
+        [executable, *args], capture_output=True, text=True, timeout=10
+    )
+
+
+def test_installed_check_help() -> None:
+    result = sqlgate("check", "--help")
+    assert result.returncode == 0
+    assert "CASE_DIRECTORY" in result.stdout
+    assert "--pg-version {16,17}" in result.stdout
+
+
+@pytest.mark.parametrize("major", ["16", "17"])
+def test_check_cannot_claim_a_review_yet(major: str, tmp_path: Path) -> None:
+    result = sqlgate("check", str(tmp_path), "--pg-version", major)
+    assert result.returncode == 2
+    assert "review is not implemented" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        ([], "--pg-version"),
+        (["--pg-version", "15"], "invalid choice"),
+        (["--pg-version", "16", "--host", "example.invalid"], "unrecognized"),
+    ],
+)
+def test_check_rejects_invalid_targets(args: list[str], message: str) -> None:
+    result = sqlgate("check", "sample-case", *args)
+    assert result.returncode == 2
+    assert message in result.stderr

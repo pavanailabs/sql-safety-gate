@@ -11,7 +11,7 @@ Report any missed exit criterion in the relevant stage PR.
 
 | Official stage | Issue label | Branch | Main deliverable |
 | --- | --- | --- | --- |
-| 03 Build | `stage:build` | `stage/03-build` | Package, shop, sandbox and checks |
+| 03 Build | `stage:build` | `stage/03-build/<issue-number>-<short-name>` | Package, shop, sandbox and checks |
 | 04 Test | `stage:test` | `stage/04-test` | Verified query pairs and benchmark scorer |
 | 05 Review | `stage:review` | `stage/05-review` | Audit of benchmark findings and isolation |
 | 06 Document | `stage:document` | `stage/06-document` | Reproducible calibration record |
