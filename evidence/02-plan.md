@@ -14,7 +14,19 @@ when planning began. Its head (`a6262ff`) is the base for this review.
 - Read all four [Stage 1 documents](../docs/01-understand/) before planning and checked the decisions against [sqlgate.toml](../sqlgate.toml). No policy values changed.
 - Traced the [architecture](../docs/02-plan/architecture.md) from case intake through rollback, cleanup, report and PR status. Wrote [six decision records](../docs/02-plan/decisions/) with options, choices, rationale and consequences. Checked the linked technical references.
 - Defined [check severity and controls](../docs/02-plan/checks.md), a [benchmark protocol](../docs/02-plan/benchmark.md) and a [test-first plan](../docs/02-plan/test-plan.md) covering PostgreSQL 16 and 17. The targets are a catch rate of at least 90% and at most one false alarm in 30 clean cases per version.
-- Drafted [AGENTS.md](../AGENTS.md) and mapped four [weekly milestones](../docs/02-plan/milestones.md) to 14 GitHub issues. Each task has acceptance criteria and a stage label. The remaining questions concern the independent reviewer and timing host.
+- Drafted [AGENTS.md](../AGENTS.md) and mapped four [weekly milestones](../docs/02-plan/milestones.md) to 14 GitHub issues. Each task has acceptance criteria and a stage label.
+
+## Benchmark decisions after review
+
+Pavan confirmed that he will independently review all reference disagreements
+and a random 20% of the remaining cases. I documented the two-query check,
+separate authoring and grading sessions, and the [per-case verification record](../docs/02-plan/benchmark.md#what-the-benchmark-file-must-record).
+
+The [timing protocol](../docs/02-plan/benchmark.md#reference-timings) pairs
+each candidate and baseline in the same GitHub Actions `ubuntu-latest` job.
+Each result will include both five-run medians, their ratio, plan costs and
+runner details. These are planning decisions. Verification and measurement
+will occur after the sample shop and benchmark exist.
 
 ## Issue register
 

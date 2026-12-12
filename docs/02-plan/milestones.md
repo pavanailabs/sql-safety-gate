@@ -16,7 +16,7 @@ Set up the toolchain, shop, isolated copies and task pairs. Use branch `stage/03
 | [#4](https://github.com/pavanailabs/sql-safety-gate/issues/4) | Provision isolated PostgreSQL 16 and 17 stacks and case copies | [#2](https://github.com/pavanailabs/sql-safety-gate/issues/2), [#3](https://github.com/pavanailabs/sql-safety-gate/issues/3) |
 | [#5](https://github.com/pavanailabs/sql-safety-gate/issues/5) | Prepare 30 shop tasks and collect AI-written pairs | [#3](https://github.com/pavanailabs/sql-safety-gate/issues/3) |
 
-**Exit criterion** — Both Docker jobs create and discard isolated shop copies. Candidate pairs and their provenance are ready for verification.
+**Exit criterion** — Both Docker jobs create and discard isolated shop copies. Each task has two agreeing reference queries and each candidate has a recorded author session.
 
 ## Week 2 · Stage 04 · Review
 
@@ -53,9 +53,13 @@ Freeze, calibrate, score and demonstrate the gate. Use branch `stage/06-evaluati
 | [#14](https://github.com/pavanailabs/sql-safety-gate/issues/14) | Score both versions and audit the isolation results | [#13](https://github.com/pavanailabs/sql-safety-gate/issues/13) |
 | [#15](https://github.com/pavanailabs/sql-safety-gate/issues/15) | Rehearse the PR demo and publish the evidence pack | [#14](https://github.com/pavanailabs/sql-safety-gate/issues/14) |
 
-**Exit criterion** — Both first-run scorecards, calibration arithmetic, cleanup evidence and reproducible demo are available. Flag any missed target.
+**Exit criterion** — Both first-run scorecards, the per-case verification record, relative timings and runner details, calibration arithmetic, cleanup evidence and reproducible demo are available. Flag any missed target.
+
+## Benchmark decisions
+
+- [Verification](benchmark.md#verify-expected-answers) belongs to Pavan. Use two differently written queries for every expected answer, including a hand-written reference. Pavan reviews every disagreement and a random 20% of the rest. Record who verified each case and how. Never let a session grade a query it wrote.
+- [Reference timings](benchmark.md#reference-timings) come from GitHub Actions `ubuntu-latest`. Report five-run medians, the ratio to a same-runner baseline, plan costs and runner details per result.
 
 ## Open questions
 
-- Who will independently verify the benchmark answers and resolve disputed labels before the freeze?
-- Which machine should be the reference host for timing the slow cases on both PostgreSQL versions?
+Both Stage 2 questions are resolved. No decisions remain open.
