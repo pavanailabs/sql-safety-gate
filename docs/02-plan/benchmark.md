@@ -7,15 +7,14 @@ of errors in everyday AI output. All figures below are targets.
 ## Build 30 pairs
 
 Use the [invented shop](../01-understand/scope.md#sample-shop) with fixed
-dates and seed. Keep separate practice cases for rule development. For
-each task, write the prompt, permitted target, expected answer and sample
-variation before generating SQL. Have a second reviewer check the answer
-against the invented records. Keep a record of disagreements and resolve
-them before admitting a case.
+dates and seed. Keep separate practice cases for rule development. Define
+the prompt, permitted target, sample variations and reference answers before
+generating the two candidates for each task. Each candidate gets its own
+case ID. A pair can share the same verified reference answers.
 
 | Task family | Pairs | Independent label |
 | --- | ---: | --- |
-| Wrong results | 10 | Compare with hand-calculated typed rows on two contrasting samples. Vary join multiplicity, missing matches, nulls and date boundaries. A query wrong on either sample is flawed. |
+| Wrong results | 10 | Compare with verified typed rows on two contrasting samples. Vary join multiplicity, missing matches, nulls and date boundaries. A query wrong on either sample is flawed. |
 | Slow plans | 10 | Both queries return the right rows. Only one meets the independent slowdown criteria below. |
 | Write risk | 10 | Derive intended IDs, table size, allowed count and protected status from the original shop. Cover both write types, missing filters, each limit, protected targets and wrong IDs with the right count. |
 
@@ -31,13 +30,58 @@ Disclose deliberate error prompts. Exclude invalid or unsupported SQL before
 freezing and test it separately. If pairs are missing, report the shortfall
 and withhold the 60-statement claim. Never substitute hand-written flaws.
 
-## Establish slow labels
+## Verify expected answers
 
-On the same machine, record PostgreSQL builds, settings, indexes, statistics
-preparation and image digests. Use the 100,000-row item table for scale.
-Independently review the reads, warm up candidate and trusted reference, then
-alternate five timed executions of each under the same limits. Compare
-median elapsed time separately on 16 and 17.
+**Pavan is the independent verifier.** The project has one contributor.
+Keep query authorship and grading in separate sessions, including reference
+queries. A session that writes or edits a query must never grade it.
+Give a fresh grading session the task, frozen queries and samples without
+the author's proposed grades. Reject a missing or overlapping session
+record before scoring.
+
+1. For every expected answer, prepare a hand-written reference query and a second query that derives the answer differently. For example, sum paid orders directly and compare with the sum of per-customer subtotals. Check both against the task definition.
+2. Run both on each required fixture on PostgreSQL 16 and 17. Compare typed rows, nulls and duplicate counts, respecting order only when required. For writes compare intended ID sets on identical starting data. Use disposable copies and verify rollback for every write. Derive expected policy findings separately.
+3. If the references disagree on any variation or version, flag the case for Pavan. Preserve the conflicting outputs and his resolution. Correct the query or fixture and rerun both in a separate grading session. Do not admit the case until both agree. An author who fixes a reference cannot grade that revision in the same session.
+4. Freeze the list of initially agreeing case IDs. Draw a random 20% without replacement, rounding up to a whole case. Save the seed, sampling method and selected IDs. Pavan reviews each selection against the task and records the outcome. Keep all original disagreements in the mandatory review group, even after correction. Never count them toward the random sample.
+
+The sampling unit is one case among the 60 statements. Count each case
+once across versions and fixtures. For example, with three disagreements,
+Pavan reviews those three plus 12 randomly chosen from the remaining 57.
+Resolve any problems he finds before freezing the benchmark.
+
+### What the benchmark file must record
+
+| Per-case record | Required evidence |
+| --- | --- |
+| Provenance | Case and pair IDs, statement revision, author session IDs for the candidate and both references, distinct grader session ID and verifier identity |
+| Expected answer | Both reference queries or immutable links, fixture revision, comparison method, outputs per version and agreement status |
+| Review | Verification method, selection reason (disagreement, random sample or agreement only), sampling record, reviewer, date, decision and any correction and rerun evidence |
+
+For agreement-only cases, identify the actual comparison process and grading
+session. Credit Pavan with personal review only when it occurred. No case
+with unresolved differences or missing required review can enter the freeze.
+
+## Reference timings
+
+Use GitHub Actions **`ubuntu-latest`** for the reference runs, with a
+separate Docker job for each PostgreSQL version. Publish the workflow
+revision and rerun instructions. Pair every candidate with a named baseline
+in the same job on the same runner. Use the verified hand-written reference
+as the baseline, fixed before timing. For writes use a correct write for the
+same task, with the same preview protocol. Keep the 100,000-row item table
+for scale.
+
+1. Warm up both queries outside the measurements. Alternate five timed executions of each on equivalent starting data under identical settings. Time statement execution through fetching the result. Exclude setup, plan collection, reporting and teardown. Isolate and roll back each write.
+2. Keep all five durations per query and take the middle value after sorting. Divide the candidate median by the baseline median for the slowdown factor. Also report the difference between the two medians. Never combine samples from different jobs, runs or versions.
+3. Show both query IDs, both medians, the ratio and both root estimated plan costs together for every result. Costs are planner units. A missing run, failed preview or zero baseline makes the comparison incomplete. Retain the failure and rerun the entire timing pair. Never replace the first scored verdict with a retry.
+
+Record the requested runner label, [actual runner image and version](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners),
+OS, architecture, CPU model and count, memory, workflow run URL, job and
+attempt with **each result**. Include the commit, fixture seed, PostgreSQL
+build, Docker image digest, settings, indexes and statistics preparation.
+Capture only these details. Never dump the runner environment.
+
+### Establish slow labels
 
 A slow candidate must take at least **5 times** the reference median and
 add at least **20 ms** on both versions. Controls must be within twice the
@@ -47,7 +91,7 @@ estimated planner cost.
 
 ## Calibrate before scoring
 
-1. Lock the pairs and their labels. Run all 30 verified clean statements on both versions in disposable copies. Roll back writes. Record every root estimated total cost, even above the provisional 100,000. Stop calibration if any control lacks a valid measurement.
+1. Lock the pairs and their labels. Run all 30 verified clean statements on both versions using the reference timing protocol. Record every root estimated total cost, even above the provisional 100,000. Stop calibration if any control lacks a valid measurement.
 2. Identify the largest safe cost on each version. Set the shared limit to ten times the larger maximum, rounded up to a whole planner unit. Exclude flawed queries. Record both winning IDs, versions, date, revisions, all costs, arithmetic and rationale in the [calibration record](../01-understand/success.md#plan-cost-calibration) alongside the [policy change](../../sqlgate.toml).
 3. Confirm the new boundary on both versions. Disclose that controls influenced this one limit and cannot independently validate it. Freeze the policy, heuristics, samples, scoring rules and tool revision. No further tuning on scored cases.
 
@@ -72,7 +116,8 @@ blanket refusals and errors earn no detection credit.
 
 Publish raw counts alongside percentages, missed case IDs, all false alarms,
 incomplete runs and anonymized synthetic evidence. Never drop a failed case
-from the denominator. Repeat on a fresh stack to check stability. Replay
+from the denominator. The five timing runs produce one median, never five
+scored cases. Repeat on a fresh stack to check stability. Replay
 without expectations to measure remaining findings and confirm **intent not
 verified**. Publish replay results separately. Neither repeats nor the two
 server versions increase the primary denominator.

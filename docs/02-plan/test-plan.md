@@ -47,6 +47,16 @@ destruction. Verify no candidate write outside its own clone, no committed
 preview and no persistent sample changes. Inspect resource cleanup after
 the job, including after interruption.
 
+## Benchmark integrity tests
+
+Write these tests before implementing verification, sampling and reporting.
+
+- Reject a missing reference, a disagreement on just one fixture or version, a missing verifier or method, or any query graded by its authoring session. A correction requires another independent comparison.
+- Check that every disputed case reaches Pavan. With 60 agreements, select 12 distinct cases. With three disagreements, select those three plus 12 of the remaining 57. Replay the same seed and verify identical selections. With zero agreements there is no random sample. Require Pavan's recorded review for every mandatory and sampled case.
+- Use five unsorted durations with one large outlier to verify the median. For example, 12, 11, 200, 10 and 13 ms give 12 ms. Against a 3 ms baseline median the ratio is 4 and the difference is 9 ms. Keep estimated cost separate.
+- Reject incomplete timing sets, unmatched jobs or versions, missing runner details, absent plan costs and zero baseline medians. Verify that five measurements still produce only one scored case.
+- In both `ubuntu-latest` jobs, compare the recorded runner image, CPU, memory, architecture and run identifiers with the actual job. Confirm that each candidate and baseline share the same runner and that the report includes both plan costs and relative timings.
+
 ## Acceptance before the demo
 
 Run a clean read, a mismatch, a warning and a blocked write through the

@@ -84,7 +84,8 @@ the actual commands as they land.
 - Use typed Python at module boundaries. Keep PostgreSQL-specific parsing and database I/O in the adapter and runner. Pass observations to a deterministic policy engine. Keep renderers and the Action free of duplicate policy rules.
 - Validate the whole parsed statement against the supported subset. Bind data values and compose identifiers safely. Never interpolate candidate text into shell commands.
 - Keep policy in `sqlgate.toml`. Test equality and both sides of a limit. A missing expectation gets **intent not verified**. Never infer correctness from a successful execution.
-- Keep expected benchmark answers independent of candidate output. Record revisions, errors and exclusions. Never tune on scored flaws. Document calibration in the [calibration record](docs/01-understand/success.md#plan-cost-calibration).
+- Follow the [benchmark protocol](docs/02-plan/benchmark.md#verify-expected-answers). Never write and grade a query in the same session. Verify every answer with a hand-written reference and a differently written second query. Pavan reviews all disagreements and a random 20% of the rest. Record who verified each case and how in the benchmark file.
+- Collect reference timings on GitHub Actions `ubuntu-latest`. Report five-run medians relative to a same-job baseline, plan costs and runner details for each result. Record revisions, errors and exclusions. Never tune on scored flaws. Document calibration in the [calibration record](docs/01-understand/success.md#plan-cost-calibration).
 
 ## One branch and PR per stage
 
