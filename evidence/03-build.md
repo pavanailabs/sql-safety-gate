@@ -58,3 +58,48 @@ The development commands match the plan. The probes establish tool
 availability only. The [Week 1](../docs/02-plan/milestones.md) exit
 criterion still needs the synthetic shop, isolated stacks, copies and
 benchmark references. No database execution, CI or rollback result is claimed.
+
+## [#19 · Continuous integration](https://github.com/pavanailabs/sql-safety-gate/issues/19)
+
+12 December 2026 · [PR #20](https://github.com/pavanailabs/sql-safety-gate/pull/20)
+from `stage/03-build/19-ci` into `main` at `efcebe1`, after PR #18 merged.
+
+Pavan added CI to [Week 1](../docs/02-plan/milestones.md) before #3 so
+the shop will have automated tests from its first PR. I used Codex with
+`gpt-6.3-astra` and `xhigh` reasoning effort, confirmed in the session
+metadata. This helped check which code each job runs, limit permissions
+and keep both PostgreSQL results visible if one fails. I used the terminal
+for pytest and Docker, and the GitHub connector to verify release commits,
+create the issue and PR, and check the job steps and test counts.
+
+### Tests and workflow
+
+- [Tests first](https://github.com/pavanailabs/sql-safety-gate/commit/a92fd02ce58a8d0dcd16d984c645a70cad0aed5f).
+  The [three new tests](../tests/unit/test_ci.py) failed with a missing
+  workflow. The other 14 passed. The tests parse YAML to check events,
+  independent jobs, both versions, permissions and pinned actions.
+  PyYAML is a development dependency only.
+- [Workflow](https://github.com/pavanailabs/sql-safety-gate/commit/e5c528ea3a142942e819e18c65108fee40fb45da).
+  [CI](../.github/workflows/ci.yml) runs on all pull requests and pushes
+  to `main`. Each job installs the locked development environment and
+  editable package in a fresh Python 3.12 virtual environment. The workflow
+  grants read-only access to contents, disables checkout credential
+  persistence and requires no supplied secrets.
+
+### Verification
+
+[PR run 48990439314](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48990439314)
+passed at `6729e57` on three `ubuntu-latest` runners with Python 3.12.16.
+The same commands passed locally on Python 3.12.14. All three runners and
+the local environment passed `python -m pip check`.
+
+| Command | GitHub Actions result |
+| --- | --- |
+| `python -m pytest tests/unit` | [17 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48990439314/job/150683483988) |
+| `python -m pytest tests/integration --pg-version=16` | [1 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48990439314/job/150683484208) |
+| `python -m pytest tests/integration --pg-version=17` | [1 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48990439314/job/150683484238) |
+
+The PR run verifies the pull request trigger. The push trigger awaits
+merge to `main`. Both integration jobs check the selected PostgreSQL
+binary in a disposable container. Shop creation, database isolation and
+the trusted SQL review Action remain in #3, #4 and #8 respectively.
