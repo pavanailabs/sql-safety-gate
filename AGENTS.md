@@ -67,16 +67,19 @@ the lifecycle below.
 check the changed file list and run `git diff --check` before staging and
 `git diff --cached --check` after staging. Do not claim product test results.
 
-**Build-stage command contract.** The foundation task must provide the
-development package, locked dependencies, pytest options and Docker fixtures
-before the following commands will work. Keep this section synchronized with
-the actual commands as they land.
+**Stage 3 · Python foundation.** The package and test commands are available.
+Keep this section synchronized with the actual commands as they land.
 
-1. Install Git, Python 3.12, Docker with Compose v2 and the GitHub CLI. Check `python3.12 --version`, `docker info` and `docker compose version`.
+1. Install Git, Python 3.12 and the GitHub CLI. Check `python3.12 --version`. Integration tests also require a running Docker daemon and the Compose plugin (v2 or newer). Check `docker info` and `docker compose version`.
 2. From the repository root run `python3.12 -m venv .venv` and `source .venv/bin/activate` in a POSIX shell. Install the pinned development environment with `python -m pip install -r requirements-dev.txt` and the package with `python -m pip install --no-deps -e .`.
-3. Run `python -m pytest tests/unit` for the fast suite.
-4. Run `python -m pytest tests/integration --pg-version=16` and `python -m pytest tests/integration --pg-version=17`. Fixtures own stack creation and teardown. Report missing Docker or a skipped version explicitly.
-5. Once the review CLI exists, reproduce a case with `sqlgate check CASE_DIRECTORY --pg-version 16` and repeat with 17. Use the same reviewed policy and sample revision as CI.
+3. Run `python -m pip check`, then `python -m pytest tests/unit`. The unit suite runs without Docker.
+4. Run `python -m pytest tests/integration --pg-version=16` and `python -m pytest tests/integration --pg-version=17` separately. Each run checks Docker and Compose and runs `postgres --version` in a temporary, network-disabled container. The first run can download the pinned image. Missing Docker fails the test. Report either version left untested.
+5. Run `sqlgate check --help` for the command syntax. For now, `sqlgate check CASE_DIRECTORY --pg-version 16` and its 17 equivalent exit 2 without reading a case or running SQL.
+
+The [Week 1 plan](docs/02-plan/milestones.md) assigns
+shop creation to #3 and private stack fixtures, cloning and teardown to #4.
+Once reviews are available, reproduce each case on both versions with
+the same reviewed policy and sample revision as CI.
 
 ## Coding and review rules
 
@@ -87,8 +90,14 @@ the actual commands as they land.
 - Follow the [benchmark protocol](docs/02-plan/benchmark.md#verify-expected-answers). Never write and grade a query in the same session. Verify every answer with a hand-written reference and a differently written second query. Pavan reviews all disagreements and a random 20% of the rest. Record who verified each case and how in the benchmark file.
 - Collect reference timings on GitHub Actions `ubuntu-latest`. Report five-run medians relative to a same-job baseline, plan costs and runner details for each result. Record revisions, errors and exclusions. Never tune on scored flaws. Document calibration in the [calibration record](docs/01-understand/success.md#plan-cost-calibration).
 
-## One branch and PR per stage
+## Branches and pull requests
 
-1. Check the working tree, fetch the remote and review the stage issues. Branch from current main as `stage/NN-name` using the lifecycle table above, for example `stage/03-build`. If a prerequisite PR is still open, branch from its head and target that branch. State the dependency and verify the base and diff again after it merges.
+For Stage 3, take one `stage:build` issue at a time in milestone order.
+Start `stage/03-build/<issue-number>-<short-name>` from current main.
+Commit failing tests first and mention the issue in each commit. Open one
+PR per issue, link it in the shared Stage 3 evidence and wait for review.
+For other stages, use one branch and PR per stage.
+
+1. Check the working tree, fetch the remote and review the stage issues. Outside Stage 3, branch from current main as `stage/NN-name` using the lifecycle table above. If a prerequisite PR is still open for those stages, branch from its head and target that branch. State the dependency and verify the base and diff again after it merges.
 2. Commit small, coherent changes with clear messages. Preserve unrelated work. Update the stage documentation and `evidence/NN-name.md` with decisions, commands run, outcomes, limitations and issue links. Record the actual Codex capabilities, model and reasoning effort used, why they fit the task and how the result was verified. Mark unavailable metadata explicitly.
 3. Push the branch and open one PR describing the outcome and checks. Link its issues and add the PR URL to the evidence file on the same branch. Confirm the remote diff, checks and unresolved questions. Leave merging to the reviewer unless explicitly asked.
