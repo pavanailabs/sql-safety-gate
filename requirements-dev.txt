@@ -18,6 +18,8 @@ pygments==2.21.0
     # via pytest
 pytest==9.2.0
     # via sql-safety-gate (pyproject.toml)
+pyyaml==6.0.4
+    # via sql-safety-gate (pyproject.toml)
 typing-extensions==4.16.0 ; python_full_version < '3.13'
     # via psycopg
 tzdata==2026.6 ; sys_platform == 'win32'
