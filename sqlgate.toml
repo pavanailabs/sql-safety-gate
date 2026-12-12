@@ -1,0 +1,10 @@
+# Shared policy for the local CLI and the pull request check.
+[writes]
+# Both limits apply. The percentage uses the table size before the write.
+max_affected_rows = 100
+max_affected_percent = 5
+protected_tables = ["payments", "audit_log", "users"]
+
+[plan]
+# Initial PostgreSQL planner cost. See docs/01-understand/success.md for calibration.
+max_total_cost = 100000
