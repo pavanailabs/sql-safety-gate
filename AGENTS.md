@@ -76,6 +76,11 @@ Keep this section synchronized with the actual commands as they land.
 4. Run `python -m pytest tests/integration --pg-version=16` and `python -m pytest tests/integration --pg-version=17` separately. Each run checks Docker and Compose and runs `postgres --version` in a temporary, network-disabled container. The first run can download the pinned image. Missing Docker fails the test. Report either version left untested.
 5. Run `sqlgate check --help` for the command syntax. For now, `sqlgate check CASE_DIRECTORY --pg-version 16` and its 17 equivalent exit 2 without reading a case or running SQL.
 
+[CI](.github/workflows/ci.yml) runs the unit suite and both integration
+targets in three independent jobs on every pull request and push to `main`.
+It tests the proposed tooling with read-only access. Keep the planned
+[SQL review Action](docs/02-plan/decisions/006-review-interface.md) separate.
+
 The [Week 1 plan](docs/02-plan/milestones.md) assigns
 shop creation to #3 and private stack fixtures, cloning and teardown to #4.
 Once reviews are available, reproduce each case on both versions with

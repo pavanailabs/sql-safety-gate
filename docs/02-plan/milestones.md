@@ -23,6 +23,7 @@ Report any missed exit criterion in the relevant stage PR.
 | Issue | Stage label | Task | Depends on |
 | --- | --- | --- | --- |
 | [#2](https://github.com/pavanailabs/sql-safety-gate/issues/2) | `stage:build` | Set up the Python package and test commands | None |
+| [#19](https://github.com/pavanailabs/sql-safety-gate/issues/19) | `stage:build` | Run unit and PostgreSQL 16 and 17 tests on every PR and push to main | [#2](https://github.com/pavanailabs/sql-safety-gate/issues/2) |
 | [#3](https://github.com/pavanailabs/sql-safety-gate/issues/3) | `stage:build` | Build the deterministic six-table shop | [#2](https://github.com/pavanailabs/sql-safety-gate/issues/2) |
 | [#4](https://github.com/pavanailabs/sql-safety-gate/issues/4) | `stage:build` | Provision isolated PostgreSQL 16 and 17 stacks and case copies | [#2](https://github.com/pavanailabs/sql-safety-gate/issues/2), [#3](https://github.com/pavanailabs/sql-safety-gate/issues/3) |
 | [#5](https://github.com/pavanailabs/sql-safety-gate/issues/5) | `stage:test` | Prepare 30 shop tasks and collect AI-written pairs | [#3](https://github.com/pavanailabs/sql-safety-gate/issues/3) |
