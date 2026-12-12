@@ -2,7 +2,8 @@
 
 ## [#2 · Python package and test commands](https://github.com/pavanailabs/sql-safety-gate/issues/2)
 
-12 December 2026 · `stage/03-build/2-python-foundation` from `main` at `6e397fd`.
+12 December 2026 · [PR #18](https://github.com/pavanailabs/sql-safety-gate/pull/18)
+from `stage/03-build/2-python-foundation` into `main` at `6e397fd`.
 
 I used Codex with `gpt-6.3-astra` and `xhigh` reasoning effort, confirmed
 in the session metadata. The extra reasoning helped separate the Docker
