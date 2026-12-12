@@ -1,9 +1,58 @@
 # Working on sql-safety-gate
 
 Read the [scope](docs/01-understand/scope.md), [architecture](docs/02-plan/architecture.md),
-[checks](docs/02-plan/checks.md) and the [current stage tasks](docs/02-plan/milestones.md)
-before editing. Stage 2 covers planning only. No application package,
-database, CI workflow or test suite exists at this point.
+[checks](docs/02-plan/checks.md) and [weekly tasks](docs/02-plan/milestones.md)
+before editing. Stage 2 covers planning only.
+
+## Build with Codex challenge
+
+Choose a problem you care about and use Codex to turn it into a working
+project. Build individually. Start a new project within your one-month
+challenge window and take it through all eight stages. For sql-safety-gate,
+show how an engineer can catch a costly or incorrect SQL change before it
+reaches a shared database.
+
+### What to submit
+
+- [ ] A **public GitHub repository** with source code, commit history, `AGENTS.md` and tests.
+- [ ] A **Codex Evidence Pack** covering all eight lifecycle stages, the Codex capabilities used, the models and reasoning effort used, and links to the work.
+- [ ] A **live project URL or runnable release** with clear setup instructions. For this CLI, verify the release from a clean checkout using the synthetic shop.
+
+Before submission, verify that the repository and deliverables are accessible
+while signed out. Check the tracked files, history, evidence and release for
+confidential employer code, customer data and credentials. Never include them.
+
+PRs with `@codex review`, scheduled tasks, skills and GitHub Actions are
+welcome additions. Use them where they help, and record what they contributed.
+
+### Eight lifecycle stages
+
+Use these stage numbers and names for branches, PRs and evidence files.
+The four weekly groups in the [milestones](docs/02-plan/milestones.md)
+organize tasks. Where their draft branch names or labels differ, follow
+the lifecycle below.
+
+| Stage | Branch suffix | Evidence to capture for sql-safety-gate |
+| --- | --- | --- |
+| 01 Understand | `01-understand` | Reviewer problem, examples, prior art, constraints and success criteria |
+| 02 Plan | `02-plan` | Architecture, decisions, checks, benchmark design, test plan and issues |
+| 03 Build | `03-build` | Working CLI, synthetic shop, sandbox, checks and example reports |
+| 04 Test | `04-test` | PostgreSQL 16 and 17 results, rollback checks, calibration and benchmark scores |
+| 05 Review | `05-review` | Findings, fixes, retest results and unresolved risks |
+| 06 Document | `06-document` | Setup guide, sample walkthrough, policy explanations and limitations |
+| 07 Ship | `07-ship` | Public release or live URL and evidence that a fresh setup works |
+| 08 Automate | `08-automate` | A repeatable workflow, its trigger and evidence of a successful run and a blocked change |
+
+### How it is judged
+
+| Criterion | Points |
+| --- | ---: |
+| Lifecycle Coverage and Depth | 30 |
+| Codex Capability Use and Fit | 25 |
+| Model and Reasoning-Effort Discipline | 20 |
+| Working Result and Engineering Craft | 15 |
+| Problem Worth Solving and Originality | 10 |
+| **Total** | **100** |
 
 ## Data and execution rules
 
@@ -39,6 +88,6 @@ the actual commands as they land.
 
 ## One branch and PR per stage
 
-1. Check the working tree, fetch the remote and review the stage issues. Branch from current main as `stage/NN-name`. If a prerequisite PR is still open, branch from its head and target that branch. State the dependency and verify the base and diff again after it merges.
-2. Commit small, coherent changes with clear messages. Preserve unrelated work. Update the stage documentation and `evidence/NN-name.md` with the model, effort, decisions, commands run, outcomes, limitations and issue links.
+1. Check the working tree, fetch the remote and review the stage issues. Branch from current main as `stage/NN-name` using the lifecycle table above, for example `stage/03-build`. If a prerequisite PR is still open, branch from its head and target that branch. State the dependency and verify the base and diff again after it merges.
+2. Commit small, coherent changes with clear messages. Preserve unrelated work. Update the stage documentation and `evidence/NN-name.md` with decisions, commands run, outcomes, limitations and issue links. Record the actual Codex capabilities, model and reasoning effort used, why they fit the task and how the result was verified. Mark unavailable metadata explicitly.
 3. Push the branch and open one PR describing the outcome and checks. Link its issues and add the PR URL to the evidence file on the same branch. Confirm the remote diff, checks and unresolved questions. Leave merging to the reviewer unless explicitly asked.
