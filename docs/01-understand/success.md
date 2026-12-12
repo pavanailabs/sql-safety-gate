@@ -19,27 +19,30 @@ missing. Report the shortfall.
 
 | Task family | Flawed cases | Clean controls | What establishes the answer |
 | --- | ---: | ---: | --- |
-| Wrong results | 10 | 10 | Hand-calculated rows on two contrasting samples per task. Include duplicate joins, missing matches, nulls and date boundaries. |
+| Wrong results | 10 | 10 | Rows verified by two differently written queries on two contrasting samples per task. Include duplicate joins, missing matches, nulls and date boundaries. |
 | Slow plans | 10 | 10 | Both statements return the expected rows. Independent timing on a larger sample establishes a repeatable slowdown for only one. |
 | Data loss risk | 10 | 10 | Enumerate intended IDs and permitted tables in advance. Include updates and deletes without WHERE, breaches of each row limit, protected tables and a wrong ID with the right row count. |
 | **Total** | **30** | **30** | **60 statements, one verdict per statement.** |
 
-Write the expected answer from the task before examining the AI output.
-Have a reviewer verify it independently. Compare rows with duplicates intact,
+Establish each answer with a hand-written reference query and a differently
+written second query before examining the AI output. Require agreement.
+Pavan reviews every discrepancy and a random 20% of the remaining cases.
+Record the verifier and method per case. Never write and grade a query in
+the same session. Compare rows with duplicates intact,
 ignoring order unless the task specifies it. For the [revenue example](problem.md),
 both samples should yield $100 even when one order gains a second item. A
 query returning $140 on the second sample fails once. For writes, derive
-the expected IDs and counts by hand from the original sample records. Compare
+the expected IDs and counts from both references on the original sample. Compare
 them with the actual rows affected inside the disposable copy's transaction.
 Roll back every preview. Never derive the expected answer from that preview.
 
 ### Establishing slow cases
 
-For each PostgreSQL version, fix the settings, indexes, statistics, machine
-and seeded sample of at least 100,000 rows. For benchmark preparation only, review
-each read for safety and time it against an independently checked reference
-read in the isolated database. Warm up both, then alternate five timed runs of
-each under the same time limit. Use median elapsed time.
+For each PostgreSQL version, fix the settings, indexes, statistics and
+seeded sample of at least 100,000 rows. Use GitHub Actions `ubuntu-latest`.
+Warm up the candidate and baseline on the same runner, then alternate five
+timed executions of each. Report both medians, their ratio and difference,
+estimated plan costs and runner details with every result.
 
 Label a slowdown only if the candidate takes at least five times as long
 **and** adds at least 20 ms. Choose controls within twice the reference time.
