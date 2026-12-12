@@ -3,7 +3,9 @@
 **Build with Codex · sql-safety-gate · 12 December 2026**
 
 I used OpenAI Codex with model `gpt-6.3-astra` and **high** reasoning
-effort, as recorded in the session metadata. Work is on `stage/02-plan`.
+effort, as recorded in the session metadata. I opened
+[Stage 2 PR #16](https://github.com/pavanailabs/sql-safety-gate/pull/16)
+from `stage/02-plan` into `stage/01-understand`.
 [Stage 1 PR #1](https://github.com/pavanailabs/sql-safety-gate/pull/1) was open
 when planning began. Its head (`a6262ff`) is the base for this review.
 
@@ -11,7 +13,7 @@ when planning began. Its head (`a6262ff`) is the base for this review.
 
 - Read all four [Stage 1 documents](../docs/01-understand/) before planning and checked the decisions against [sqlgate.toml](../sqlgate.toml). No policy values changed.
 - Traced the [architecture](../docs/02-plan/architecture.md) from case intake through rollback, cleanup, report and PR status. Wrote [six decision records](../docs/02-plan/decisions/) with options, choices, rationale and consequences. Checked the linked technical references.
-- Defined [check severity and controls](../docs/02-plan/checks.md), a [benchmark protocol](../docs/02-plan/benchmark.md) and a [test-first plan](../docs/02-plan/test-plan.md) covering PostgreSQL 16 and 17. The 90% catch and at most one false alarm in 30 clean cases are targets.
+- Defined [check severity and controls](../docs/02-plan/checks.md), a [benchmark protocol](../docs/02-plan/benchmark.md) and a [test-first plan](../docs/02-plan/test-plan.md) covering PostgreSQL 16 and 17. The targets are a catch rate of at least 90% and at most one false alarm in 30 clean cases per version.
 - Drafted [AGENTS.md](../AGENTS.md) and mapped four [weekly milestones](../docs/02-plan/milestones.md) to 14 GitHub issues. Each task has acceptance criteria and a stage label. The remaining questions concern the independent reviewer and timing host.
 
 ## Issue register
