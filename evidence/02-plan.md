@@ -30,7 +30,9 @@ will occur after the sample shop and benchmark exist.
 
 ## Before Build · Issue labels and weekly milestones
 
-On `stage/02-plan-labels` I updated the original 14 issues in place.
+I updated the original 14 issues in place and opened
+[PR #17](https://github.com/pavanailabs/sql-safety-gate/pull/17) from
+`stage/02-plan-labels` into `main` to record the changes.
 Each issue now has one stage label for its primary deliverable and one
 [GitHub milestone](https://github.com/pavanailabs/sql-safety-gate/milestones)
 for its original week. The six remaining challenge stages cover eight Build
