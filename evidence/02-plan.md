@@ -44,10 +44,27 @@ each issue against its original title and week and the updated
 [milestone plan](../docs/02-plan/milestones.md). All 14 remained open,
 with 4, 3, 3 and 4 issues in Weeks 1 through 4 respectively.
 
-PR #16 merged into `stage/01-understand` after PR #1 had merged into
-`main`. I based this follow-up on the [merged plan](https://github.com/pavanailabs/sql-safety-gate/commit/11e4d8e2808cacdf7522e39fadb2948a1d7ebfbe)
-so the pull request into `main` also carries the planning documents.
-The follow-up itself changes only the milestone plan and this evidence file.
+## Revert check and branch correction
+
+GitHub merged PR #1 into `main` before PR #16 landed on
+`stage/01-understand`. That timing left the planning files off `main`.
+An accidental click on Revert for PR #16 created `revert-16-stage/02-plan`
+at `7fbe3fc`. No revert PR was opened or merged. I checked the PR list and
+commit history, confirmed the branch contained only the reversal to the
+pre-plan tree, and deleted that branch with Pavan's approval.
+
+The labels branch initially started at the Stage 1 branch's merge commit
+(`11e4d8e`). I replayed its two commits directly on
+[the last commit of PR #16](https://github.com/pavanailabs/sql-safety-gate/commit/0e6ad25e42e713baed30454cf12eb67cf7c2f4af)
+(`stage/02-plan`, `0e6ad25`) and kept PR #17 targeted at `main`.
+`git range-diff` matched both patches, and the file trees were identical
+before this evidence update. Only the milestones and this record differ
+from the plan branch.
+
+The merge check covers 13 files from PR #16. These are all 11 files under
+`docs/02-plan/`, including six decision records, plus `AGENTS.md` and
+`evidence/02-plan.md`. Compare the file list with `0e6ad25` and the contents
+with PR #17's approved head on the fetched `main` branch.
 
 ## Issue register
 
