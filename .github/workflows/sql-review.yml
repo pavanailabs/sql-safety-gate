@@ -58,9 +58,16 @@ jobs:
           python -m pip check
           python -I -m sqlgate.action ../proposed "$BASE_SHA" "$GITHUB_SHA" "$PG_MAJOR" ../reports "$GITHUB_STEP_SUMMARY"
       - name: Retain reports even when a case fails
+        id: upload
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sqlgate-${{ matrix.postgres }}
           path: reports/*.json
           if-no-files-found: error
+      - name: Link the reports
+        if: always() && steps.upload.outputs.artifact-url != ''
+        env:
+          REPORTS_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          printf '[Download JSON evidence for PostgreSQL %s](%s)\n' "$PG_MAJOR" "$REPORTS_URL" >> "$GITHUB_STEP_SUMMARY"

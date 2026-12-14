@@ -70,27 +70,31 @@ def review_changes(repo: Path, base: str, head: str, major: str, output: Path, s
     output.mkdir(parents=True, exist_ok=True)
     selected = _changes(repo, base, head)
     status = 0
-    with summary.open("a", encoding="utf-8") as stream:
-        if not selected:
-            stream.write(f"PostgreSQL {major} — no SQL was reviewed.\n")
-            return 0
-        stream.write(f"## PostgreSQL {major} · {len(selected)} cases\n\n")
-        stream.write(f"Full reports in the sqlgate-{major} artifact on this run.\n\n")
-        for index, (name, entries) in enumerate(sorted(selected.items()), 1):
-            with TemporaryDirectory() as root:
-                folder = Path(root) / name
-                try:
-                    record = _case(repo, folder, entries, major)
-                except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
-                    record = review(folder, major, rejection="Case extraction or CLI failed.")
-            status = max(status, record["exit_code"])
-            filename = f"case-{index}.json"
-            (output / filename).write_text(serialize(record) + "\n", encoding="utf-8")
-            if index <= 20:
-                stream.write(f"### {filename}\n\n" + markdown(record) + "\n")
-            elif index == 21:
-                stream.write("More cases in the full artifact.\n")
-            stream.flush()
+    parts = [f"## PostgreSQL {major} · {len(selected)} cases\n\n"]
+    if not selected:
+        parts.append("No changes to cases, so no SQL was reviewed.\n")
+    for index, (name, entries) in enumerate(sorted(selected.items()), 1):
+        with TemporaryDirectory() as root:
+            folder = Path(root) / name
+            try:
+                record = _case(repo, folder, entries, major)
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+                record = review(folder, major, rejection="Case extraction or CLI failed.")
+        status = max(status, record["exit_code"])
+        filename = f"case-{index}.json"
+        (output / filename).write_text(serialize(record) + "\n", encoding="utf-8")
+        if index <= 20:
+            parts.append(f"### {filename}\n\n" + markdown(record) + "\n")
+        elif index == 21:
+            parts.append("More cases in the full artifact.\n")
+    # Publish only after writing every JSON file. A broken summary must not
+    # prevent other cases from running or leave the job green.
+    try:
+        with summary.open("a", encoding="utf-8") as stream:
+            stream.writelines(parts)
+    except OSError:
+        print("SQL review summary publication failed.", file=sys.stderr)
+        return 2
     return status
 
 
