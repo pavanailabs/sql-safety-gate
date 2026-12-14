@@ -39,3 +39,17 @@ def test_check_rejects_invalid_targets(args: list[str], message: str) -> None:
     result = sqlgate("check", "sample-case", *args)
     assert result.returncode == 2
     assert message in result.stderr
+
+
+def test_check_validates_before_execution(tmp_path: Path) -> None:
+    (tmp_path / "prompt.txt").write_text("List shop orders.")
+    query = tmp_path / "query.sql"
+    query.write_text("SELECT id FROM orders; COMMIT")
+    rejected = sqlgate("check", str(tmp_path), "--pg-version", "16")
+    assert rejected.returncode == 2
+    assert "query.sql" in rejected.stderr
+    query.write_text("SELECT id FROM orders")
+    valid = sqlgate("check", str(tmp_path), "--pg-version", "16")
+    assert valid.returncode == 2
+    assert "intent not verified" in valid.stderr
+    assert "No SQL was run" in valid.stderr
