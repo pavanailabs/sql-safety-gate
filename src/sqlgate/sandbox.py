@@ -1,4 +1,4 @@
-"""Job-scoped private PostgreSQL stack. No candidate SQL entry point."""
+"""Job-scoped private PostgreSQL stack. Restricted reads on fresh clones."""
 
 import json
 import re
@@ -12,8 +12,10 @@ from uuid import uuid4
 
 from psycopg import sql
 
+from sqlgate import _reads
 from sqlgate._compose import DATA, SandboxError, configuration, docker, inspect_stack
 from sqlgate._seed import IMAGES, seed_script
+from sqlgate.results import ReadResult
 from sqlgate.shop import BOUNDARIES, Shop
 
 
@@ -114,13 +116,23 @@ class Stack:
         ))
         self._admin("ALTER DATABASE shop ALLOW_CONNECTIONS false;")
 
-    def _worker(self, database: str) -> str:
+    def _worker(self, database: str, script: str = _OBSERVE) -> str:
         if not re.fullmatch(r"case_[0-9a-f]{32}", database):
             raise SandboxError("Invalid worker database")
         return docker(
             "exec", "-i", self._worker_id, "psql", "-XwqAt", "-v", "ON_ERROR_STOP=1",
-            "-h", self._ip, "-U", "sqlgate", "-d", database, stdin=_OBSERVE,
+            "-h", self._ip, "-U", "sqlgate", "-d", database, stdin=script,
         )
+
+    def read(self, query: str) -> ReadResult:
+        """Validate a read before cloning. Return observations only after cleanup."""
+        request = _reads.prepare(query)
+        with self.case() as case:
+            try:
+                output = self._worker(case.database, request.script)
+            except SandboxError:
+                raise SandboxError("PostgreSQL read or diagnostic failed") from None
+            return _reads.decode(output, request, case.counts)
 
     def _clone(self, name: str) -> Case:
         if inspect_stack(self.project, self.version) != (self._db, self._worker_id, self._ip):
