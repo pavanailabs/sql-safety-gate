@@ -291,3 +291,63 @@ unit and integration runs on macOS arm64 with Python 3.12.14.
 `python -m pip check`, local documentation links and `git diff --check`
 passed. The Week 2 exit criterion still needs the result measurements
 and the shared CLI and PR reports.
+
+## [#7 · Read results and join fan-out](https://github.com/pavanailabs/sql-safety-gate/issues/7)
+
+14 December 2026 · [PR #24](https://github.com/pavanailabs/sql-safety-gate/pull/24)
+from `stage/03-build/7-read-results` into `main` at `22d3aa2`.
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort, confirmed
+in the session metadata. Tracking a row through successive joins required
+distinguishing repeated source IDs from duplicate results and handling
+unmatched rows on either side. I used the terminal to inspect pglast
+trees, run pytest and reproduce the example in Docker. I used the GitHub
+connector to check the issue, open the PR and inspect the CI jobs.
+
+### Tests before code
+
+- [First commit](https://github.com/pavanailabs/sql-safety-gate/commit/49ef3dc8af2e9fd10baefa157a6e16b47ef5fe77)
+  recorded 14 failing [unit tests](../tests/unit/test_results.py) and eight
+  failing [read tests](../tests/integration/test_reads.py) on each version.
+  They cover null positions, duplicate counts, columns and types, exact
+  decimals, optional ordering, missing and empty expectations, lost rows,
+  chained joins, worker errors and overflow.
+- [Four more failures](https://github.com/pavanailabs/sql-safety-gate/commit/abc356a4720329dacd44a314d93da2bedb25f761)
+  showed that inconsistent worker counts could be accepted. The
+  [fix](https://github.com/pavanailabs/sql-safety-gate/commit/ba8c42c24857fb8e86f9f31437bbba9a44d92fe9)
+  checks the measurements against each other and the verified shop sizes.
+
+### What the read showed
+
+The inner join lost 200 draft orders without items. Filtering to the
+reserved day left two paid orders. With one line each, the sum was $100.
+With two lines for order 1, three rows entered the sum and it returned
+$140. Both results had one row and zero duplicates. Expecting $100
+blocked the second result. Without expectations, the repeated ID
+remained visible alongside **intent not verified**. I reproduced the
+[Python example](../docs/03-build/reads.md) on both versions using the
+existing synthetic fixtures. No benchmark cases were graded.
+
+The plan calls for bounded measurements and leaves the size open. I
+chose 200,000 rows per result or diagnostic to accommodate the 100,000
+items plus unmatched rows. Overflow makes the check incomplete. The
+runner uses a single repeatable-read, read-only snapshot per fresh clone.
+The Week 2 exit criterion still needs [#8](https://github.com/pavanailabs/sql-safety-gate/issues/8)
+for the shared CLI report and review Action. No plan changes were needed.
+
+### Verification at `718d193`
+
+[PR run 49346163461](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49346163461)
+on `ubuntu-latest` with Python 3.12.16 matched the local results with
+Python 3.12.14. The pinned images reported PostgreSQL 16.16 and 17.12
+locally.
+
+| Command | GitHub Actions |
+| --- | --- |
+| `python -m pytest tests/unit` | [195 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49346163461/job/151854465141) |
+| `python -m pytest tests/integration --pg-version=16` | [27 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49346163461/job/151854465703) |
+| `python -m pytest tests/integration --pg-version=17` | [27 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49346163461/job/151854465957) |
+
+`python -m pip check`, local documentation links and `git diff --check`
+passed. The post-run count found zero remaining `sqlgate_` containers,
+networks or volumes.
