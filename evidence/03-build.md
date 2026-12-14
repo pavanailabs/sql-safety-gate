@@ -168,3 +168,63 @@ and five foreign keys. No test shop containers remained. I built a wheel
 with `python -m pip wheel --no-deps .` and confirmed that it included
 the generator and `schema.sql`. Local documentation links, shell syntax
 and `git diff --check` passed.
+
+## [#4 · Private stacks and case copies](https://github.com/pavanailabs/sql-safety-gate/issues/4)
+
+14 December 2026 · [PR #22](https://github.com/pavanailabs/sql-safety-gate/pull/22)
+from `stage/03-build/4-isolated-stacks` into `main` at `f8cb19b`.
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort, confirmed
+in the session metadata. The main challenge was keeping setup privileges
+out of the worker and making sure exceptions and termination signals
+could not turn incomplete cleanup into a pass. I used the terminal for
+pytest, Docker Compose and Git, and the GitHub connector to check the
+issue, open the PR and inspect CI.
+
+### Test-first implementation
+
+- [Isolation tests](https://github.com/pavanailabs/sql-safety-gate/commit/ca18d639e4e3890abad8e684f5320221a761bbc1).
+  Before implementation, 12 unit cases and six integration cases per
+  version failed. They covered external targets, partial startup, copy
+  identity, template state, privileges, concurrent use and disposal.
+- [Private services](https://github.com/pavanailabs/sql-safety-gate/commit/2db4e7ed858b51b66a377b9fd33edba01b1620a2)
+  and [case lifecycle](https://github.com/pavanailabs/sql-safety-gate/commit/feb8c16e0d6cc282fc5ee23c96e4a2f9f84acae1).
+  The first live PostgreSQL 16 run exposed a privilege lookup that tried
+  to resolve a system table in the shop schema. Using relation IDs fixed
+  it. Setup seals the seeded database before any case connects.
+- [Additional tests](https://github.com/pavanailabs/sql-safety-gate/commit/13074c5f9ecc550fbf091df0c9b283ecb44f95e8)
+  separated login refusals from later SQL errors. Two unit cases showed
+  that the worker helper still accepted the shop and maintenance database
+  names. The [fix](https://github.com/pavanailabs/sql-safety-gate/commit/cd7f27766d98d58d6783eadf7409def95d043d12)
+  pins the role and rejects non-case names before invoking Docker.
+
+### What the checks prove
+
+The [integration tests](../tests/integration/test_case_copies.py) inspect
+the live network, mounts, resource limits and absence of host port bindings.
+Two distinct cases matched the sealed shop on counts and ordered row
+digests for all six tables. The worker could connect only to its current
+copy. PostgreSQL refused access to the template, maintenance databases
+and setup role. Project resource checks found no remaining containers,
+volumes or networks after normal completion, exceptions, SIGINT or SIGTERM.
+
+The [sandbox guide](../docs/03-build/sandbox.md) describes the limits.
+This issue uses fixed read-only observations in the worker. No candidate
+SQL ran and no write rollback is claimed. An uncatchable kill or daemon
+loss can prevent cleanup. Week 1 benchmark verification remains separate.
+
+### Verification at `6dc37f5`
+
+[PR run 49300457528](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49300457528)
+on `ubuntu-latest` with Python 3.12.16 matched the local results on macOS
+arm64 with Python 3.12.14, Docker 29.8.1 and Compose v5.5.1.
+
+| Command | GitHub Actions |
+| --- | --- |
+| `python -m pytest tests/unit` | [43 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49300457528/job/151691095823) |
+| `python -m pytest tests/integration --pg-version=16` | [18 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49300457528/job/151691096258) |
+| `python -m pytest tests/integration --pg-version=17` | [18 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49300457528/job/151691096339) |
+
+`python -m pip check`, local documentation links and `git diff --check`
+passed. A separate count after the local runs found zero remaining
+`sqlgate_` containers, networks or volumes.
