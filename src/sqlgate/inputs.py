@@ -69,6 +69,17 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return data
 
 
+def _valid_text(value: object) -> bool:
+    # JSON escapes can introduce NUL or lone surrogates after UTF-8 decoding.
+    if not isinstance(value, str) or "\x00" in value:
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def _cell(value: object, kind: str) -> Cell:
     if value is None:
         return None
@@ -82,9 +93,8 @@ def _cell(value: object, kind: str) -> Cell:
             return number
     if kind == "boolean" and isinstance(value, bool):
         return value
-    if isinstance(value, str) and "\x00" not in value:
+    if isinstance(value, str) and _valid_text(value):
         if kind == "text":
-            value.encode("utf-8")
             return value
         if kind == "date":
             parsed = date.fromisoformat(value)
@@ -118,7 +128,7 @@ def _expectations(text: str, write: bool) -> ExpectedRows | ExpectedIDs:
     columns = []
     for index, col in enumerate(data["columns"]):
         if (not isinstance(col, dict) or col.keys() != {"name", "type"}
-                or not isinstance(col["name"], str) or not col["name"].strip()
+                or not _valid_text(col["name"]) or not col["name"].strip()
                 or not isinstance(col["type"], str) or col["type"] not in _TYPES):
             raise ValueError(f"expected.json: invalid columns[{index}]")
         columns.append((col["name"], col["type"]))

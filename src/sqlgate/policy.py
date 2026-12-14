@@ -24,8 +24,11 @@ def _keys(data: object, section: str, required: set[str]) -> None:
     missing = required - data.keys()
     if missing:
         raise ValueError(f"sqlgate.toml: missing {section}.{min(missing)}")
-    if data.keys() - required:
-        raise ValueError(f"sqlgate.toml: unknown field in {section}")
+    unknown = data.keys() - required
+    if unknown:
+        key = min(unknown)
+        label = key if key.isidentifier() and key.isascii() else "<invalid name>"
+        raise ValueError(f"sqlgate.toml: unknown field {section}.{label}")
 
 
 def _number(value: object, field: str) -> Decimal:
