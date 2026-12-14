@@ -54,10 +54,21 @@ def test_private_stack_and_two_fresh_cases(pg_version, monkeypatch):
             assert first.databases == [first.database]
             assert first.read_only and not first.elevated
             assert stack._admin("SELECT datallowconn FROM pg_database WHERE datname='shop';") == "f"
-            for database, role in [("shop", "sqlgate"), ("postgres", "sqlgate"),
-                                   (first.database, "postgres")]:
-                with pytest.raises(SandboxError):
-                    stack._worker(database, role)
+            for database, role in [
+                ("shop", "sqlgate"),
+                ("postgres", "sqlgate"),
+                ("template1", "sqlgate"),
+                (first.database, "postgres"),
+            ]:
+                # Use a table-independent probe. Missing shop tables in a
+                # maintenance database must not count as a refused login.
+                probe = subprocess.run(
+                    ["docker", "exec", stack._worker_id, "psql", "-Xw", "-h", stack._ip,
+                     "-U", role, "-d", database, "-c", "BEGIN READ ONLY; SELECT 1; ROLLBACK;"],
+                    capture_output=True, timeout=15,
+                )
+                assert probe.returncode == 2
+                assert b"FATAL" in probe.stderr
             with pytest.raises(SandboxError):
                 with stack.case():
                     pytest.fail("concurrent clone")

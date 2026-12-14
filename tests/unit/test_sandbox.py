@@ -82,3 +82,38 @@ def test_unconfirmed_teardown_is_an_error(monkeypatch, resource):
     with pytest.raises(SandboxError, match="removal"):
         with sandbox("16"):
             pass
+
+
+@pytest.mark.parametrize("database", ["shop", "postgres", "case_stale", "example.invalid"])
+def test_worker_only_accepts_generated_copy_names(monkeypatch, database):
+    from sqlgate.sandbox import SandboxError, Stack
+
+    stack = Stack("16", "orders-0")
+    stack._worker_id = "worker"
+    stack._ip = "127.0.0.1"
+    execute = Mock()
+    monkeypatch.setattr("sqlgate.sandbox.docker", execute)
+    with pytest.raises(SandboxError):
+        stack._worker(database)
+    execute.assert_not_called()
+
+
+def test_worker_rejects_wrong_copy_even_when_contents_match(monkeypatch):
+    import json
+
+    from sqlgate.sandbox import SandboxError, Stack
+
+    stack = Stack("16", "orders-0")
+    stack._db, stack._worker_id, stack._ip = identity = ("db", "worker", "127.0.0.1")
+    stack._baseline = [[0, "empty"]] * 6
+    monkeypatch.setattr("sqlgate.sandbox.inspect_stack", Mock(return_value=identity))
+    monkeypatch.setattr(stack, "_admin", Mock(side_effect=["t", "", ""]))
+    name = "case_" + "a" * 32
+    report = {
+        "cluster": stack.project, "major": 16, "database": "case_" + "b" * 32,
+        "role": "sqlgate", "databases": [name], "read_only": True,
+        "elevated": False, "tables": stack._baseline,
+    }
+    monkeypatch.setattr(stack, "_worker", Mock(return_value=json.dumps(report)))
+    with pytest.raises(SandboxError, match="identity"):
+        stack._clone(name)
