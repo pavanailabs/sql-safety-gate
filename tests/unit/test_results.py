@@ -110,3 +110,19 @@ def test_incomplete_worker_output_is_never_an_empty_success(monkeypatch):
     monkeypatch.setattr(stack, "_worker", Mock(return_value=""))
     with pytest.raises(SandboxError, match="read"):
         stack.read("SELECT id FROM orders")
+
+
+@pytest.mark.parametrize("diagnostic", [
+    "[1, 2, [1, []], [1, []]]",       # More surviving left rows than output rows
+    "[1, 1, [1, []], [1, [5]]]",      # A repeated ID in a single row
+    "[1, 1, [1, []], [1, []]]",       # A payment ID despite an empty input
+    "[-1, 0, [0, []], [0, []]]",      # Negative output count
+])
+def test_inconsistent_join_counts_fail_closed(diagnostic):
+    from sqlgate import _reads
+    from sqlgate.sandbox import SandboxError
+
+    request = _reads.prepare("SELECT o.id FROM orders o LEFT JOIN payments p ON o.id=p.order_id")
+    output = 'columns\nid,integer\nrows\n{"id":1}\ncount 1\n' + diagnostic + '\ndone'
+    with pytest.raises(SandboxError, match="read"):
+        _reads.decode(output, request, (1, 0, 1, 0, 0, 0))
