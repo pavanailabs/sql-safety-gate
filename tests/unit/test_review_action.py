@@ -73,3 +73,23 @@ def test_changed_only_missing_file_symlink_and_no_cases(tmp_path):
     reports = [json.loads(p.read_text()) for p in out.glob("*.json")]
     assert {r["case_id"] for r in reports} == {"old", "link", "deleted"}
     assert all(r["verdict"] == "incomplete" and r["policy_digest"] for r in reports)
+
+
+def test_summary_failure_retains_all_json_and_fails_job(tmp_path, monkeypatch):
+    from sqlgate import action
+
+    monkeypatch.setattr(action, "_changes", lambda *_: {"a": [], "b": []})
+    out = tmp_path / "reports"
+    # A directory cannot be opened as a summary file.
+    assert action.review_changes(tmp_path, "base", "head", "17", out, tmp_path) == 2
+    assert {json.loads(p.read_text())["case_id"] for p in out.glob("*.json")} == {"a", "b"}
+
+
+def test_summary_links_to_artifact_even_on_block():
+    workflow = yaml.safe_load(Path(".github/workflows/sql-review.yml").read_text())
+    steps = workflow["jobs"]["review"]["steps"]
+    upload = next(s for s in steps if "upload-artifact@" in s.get("uses", ""))
+    link = steps[-1]
+    assert link["if"].startswith("always()")
+    assert f"steps.{upload['id']}.outputs.artifact-url" in str(link["env"])
+    assert "GITHUB_STEP_SUMMARY" in link["run"]
