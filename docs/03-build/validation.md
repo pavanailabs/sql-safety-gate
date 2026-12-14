@@ -13,11 +13,9 @@ sqlgate check "$case_dir" --pg-version 16
 sqlgate check "$case_dir" --pg-version 17
 ```
 
-**Both commands currently exit 2.** The CLI identifies invalid inputs or
-reports static findings and an incomplete review. It never connects to a
-database. The version selects the intended server. Both versions share
-the same static parser. A valid parse cannot establish that the server
-will accept the types or grouping, or that the result will be correct.
+Both commands now run the read on a fresh synthetic copy. Expect ID 11
+and **intent not verified** until you supply the expected row. See the
+[CLI and Action walkthrough](../08-automate/review.md) for exit codes.
 
 ## Case files
 
@@ -57,8 +55,8 @@ comparisons will accompany the write preview work.
 The [policy reader](../../src/sqlgate/policy.py) checks the four required
 [settings](../02-plan/decisions/004-configuration.md) and records a SHA-256
 digest of the original bytes. No case option overrides them. Callers of
-`load_review` must pass a separate trusted policy path. The planned
-[review Action](../02-plan/decisions/006-review-interface.md) must source
+`load_review` must pass a separate trusted policy path. The
+[review Action](../08-automate/review.md) sources
 that file and its tooling from the PR base. The current CI tests proposed
 tooling and grants no SQL review verdict.
 
