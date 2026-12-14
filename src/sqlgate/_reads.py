@@ -1,0 +1,170 @@
+"""PostgreSQL read protocol for a single verified shop copy."""
+
+import csv
+import json
+import re
+from dataclasses import dataclass
+from decimal import Decimal
+from io import StringIO
+
+from pglast import ast, parse_sql
+from pglast.stream import RawStream
+from psycopg import sql
+
+from sqlgate._compose import SandboxError
+from sqlgate.inputs import _TYPES, _cell
+from sqlgate.postgres import parse_statement
+from sqlgate.results import Fanout, Join, ReadResult, Source
+from sqlgate.shop import Shop
+
+MAX_ROWS = 200_000
+
+
+def _diagnostic(source: ast.Node, aliases: list[str], where: ast.Node | None = None) -> str:
+    """Measure one join prefix or the final filtered input, before GROUP BY."""
+    keys = [f"k{i}" for i in range(len(aliases))]
+    projection = ", ".join(
+        f"{sql.Identifier(alias, 'id').as_string()} AS {key}"
+        for alias, key in zip(aliases, keys, strict=True)
+    )
+    # The full tuple identifies one left input row even after earlier joins.
+    left = ", ".join(keys[:-1]) or keys[0]
+    summaries = ", ".join(f"""
+        (SELECT json_build_array(count(*),
+            coalesce(json_agg({key} ORDER BY {key}) FILTER (WHERE n > 1), '[]'))
+         FROM (SELECT {key}, count(*) n FROM observed
+               WHERE {key} IS NOT NULL GROUP BY {key}) counts)""" for key in keys)
+    predicate = " WHERE " + RawStream()(where) if where else ""
+    return f"""
+        WITH observed AS MATERIALIZED (
+            SELECT {projection} FROM {RawStream()(source)}{predicate}
+            LIMIT {MAX_ROWS + 1}
+        )
+        SELECT json_build_array(count(*), count(DISTINCT ({left})), {summaries})
+        FROM observed
+    """
+
+
+def _encoded(query: str) -> str:
+    # Only hex digits enter the psql script. Never splice file text into client commands.
+    return f"SELECT convert_from(decode('{query.encode().hex()}', 'hex'), 'UTF8')"
+
+
+@dataclass(frozen=True)
+class ReadQuery:
+    sources: tuple[tuple[str, str], ...]
+    has_filter: bool
+    script: str
+
+
+def prepare(query: str) -> ReadQuery:
+    statement = parse_statement(query)
+    if statement.kind != "select":
+        raise ValueError("query.sql: expected a read")
+    tree = parse_sql(query)[0].stmt
+    candidate = RawStream()(tree)
+    if parse_sql(candidate)[0].stmt != tree:
+        raise ValueError("query.sql: cannot preserve read syntax")
+    aliases = [alias for alias, _ in statement.sources]
+    source = tree.fromClause[0]
+    joins = []
+    while isinstance(source, ast.JoinExpr):
+        joins.append(source)
+        source = source.larg
+    diagnostics = [_diagnostic(node, aliases[:i]) for i, node in enumerate(reversed(joins), 2)]
+    if tree.whereClause or not joins:
+        diagnostics.append(_diagnostic(tree.fromClause[0], aliases, tree.whereClause))
+
+    # Describe even an empty result. JSON preserves nulls and distinguishes exact
+    # numbers from strings. Use a separate count to detect incomplete transport.
+    script = rf"""
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+\echo columns
+\pset format csv
+{_encoded(candidate)} AS candidate \gset
+:candidate
+\gdesc
+\r
+\echo rows
+\pset format unaligned
+SELECT row_to_json(r.*) FROM (
+:candidate
+) AS r LIMIT {MAX_ROWS + 1}
+\g
+\echo count :ROW_COUNT
+"""
+    for diagnostic in diagnostics:
+        script += _encoded(diagnostic) + " \\gexec\n"
+    script += "ROLLBACK;\n\\echo done\n"
+    return ReadQuery(statement.sources, tree.whereClause is not None, script)
+
+
+def _bounded(count: int) -> int:
+    if count > MAX_ROWS:
+        raise SandboxError("read measurement exceeded row limit")
+    return count
+
+
+def _fanout(line: str, aliases: list[str]) -> tuple[Fanout, int]:
+    count, kept, *groups = json.loads(line)
+    sources = tuple(Source(alias, distinct, tuple(repeated))
+                    for alias, (distinct, repeated) in zip(aliases, groups, strict=True))
+    return Fanout(_bounded(count), sources), kept
+
+
+def decode(output: str, statement: ReadQuery, counts: tuple[int, ...]) -> ReadResult:
+    try:
+        return _decode(StringIO(output), statement, counts)
+    except (ValueError, TypeError, csv.Error, ArithmeticError):
+        raise SandboxError("Incomplete PostgreSQL read measurements") from None
+
+
+def _decode(stream: StringIO, statement: ReadQuery, counts: tuple[int, ...]) -> ReadResult:
+    if stream.readline() != "columns\n":
+        raise ValueError("missing metadata")
+    columns = []
+    for record in csv.reader(stream, strict=True):
+        if record == ["rows"]:
+            break
+        name, kind = record
+        kind = re.sub(r"^numeric\(\d+,\d+\)$", "numeric", kind)
+        if kind not in _TYPES:
+            raise ValueError("unrecognized column type")
+        columns.append((name, kind))
+    if not columns:
+        raise ValueError("missing columns")
+
+    names = [name for name, _ in columns]
+    rows = []
+    for line in stream:
+        if line.startswith("count "):
+            if int(line[6:]) != len(rows):
+                raise ValueError("inconsistent row count")
+            break
+        _bounded(len(rows) + 1)
+        # Preserve duplicate names by decoding ordered pairs instead of a dict.
+        pairs = json.loads(line, parse_float=Decimal, object_pairs_hook=list)
+        if [key for key, _ in pairs] != names:
+            raise ValueError("inconsistent row metadata")
+        rows.append(tuple(_cell(value, kind)
+                          for (_, value), (_, kind) in zip(pairs, columns, strict=True)))
+    else:
+        raise ValueError("missing row count")
+
+    sizes = dict(zip(Shop._fields, counts, strict=True))
+    aliases = [alias for alias, _ in statement.sources]
+    left = sizes[statement.sources[0][1]]
+    joins = []
+    for i, (_, table) in enumerate(statement.sources[1:], 2):
+        output_rows, kept = _fanout(stream.readline(), aliases[:i])
+        right = sizes[table]
+        joins.append(Join(left, right, output_rows, left - kept,
+                          right - output_rows.sources[-1].distinct))
+        left = output_rows.rows
+    if statement.has_filter or not joins:
+        filtered, _ = _fanout(stream.readline(), aliases)
+    else:
+        filtered = joins[-1].output
+    if stream.read() != "done":
+        raise ValueError("missing rollback acknowledgement")
+    return ReadResult(tuple(columns), tuple(rows), tuple(joins), filtered)
