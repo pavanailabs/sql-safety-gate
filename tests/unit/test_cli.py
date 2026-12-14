@@ -22,6 +22,8 @@ def test_installed_check_help() -> None:
 
 @pytest.mark.parametrize("major", ["16", "17"])
 def test_check_cannot_claim_a_review_yet(major: str, tmp_path: Path) -> None:
+    (tmp_path / "prompt.txt").write_text("List shop orders.")
+    (tmp_path / "query.sql").write_text("SELECT id FROM orders")
     result = sqlgate("check", str(tmp_path), "--pg-version", major)
     assert result.returncode == 2
     assert "review is not implemented" in result.stderr
@@ -39,3 +41,29 @@ def test_check_rejects_invalid_targets(args: list[str], message: str) -> None:
     result = sqlgate("check", "sample-case", *args)
     assert result.returncode == 2
     assert message in result.stderr
+
+
+def test_check_validates_before_execution(tmp_path: Path) -> None:
+    (tmp_path / "prompt.txt").write_text("List shop orders.")
+    query = tmp_path / "query.sql"
+    query.write_text("SELECT id FROM orders; COMMIT")
+    rejected = sqlgate("check", str(tmp_path), "--pg-version", "16")
+    assert rejected.returncode == 2
+    assert "query.sql" in rejected.stderr
+    query.write_text("SELECT id FROM orders")
+    valid = sqlgate("check", str(tmp_path), "--pg-version", "16")
+    assert valid.returncode == 2
+    assert "intent not verified" in valid.stderr
+    assert "No SQL was run" in valid.stderr
+
+
+def test_check_reports_both_write_findings_without_a_preview(tmp_path: Path) -> None:
+    (tmp_path / "prompt.txt").write_text("Check a cleanup.")
+    (tmp_path / "query.sql").write_text("DELETE FROM users /* WHERE */")
+    (tmp_path / "expected.json").write_text('{"ids":[]}')
+    result = sqlgate("check", str(tmp_path), "--pg-version", "17")
+    assert result.returncode == 2
+    assert "protected" in result.stderr and "users" in result.stderr
+    assert "missing WHERE" in result.stderr
+    assert "intent not verified" not in result.stderr
+    assert "No SQL was run" in result.stderr

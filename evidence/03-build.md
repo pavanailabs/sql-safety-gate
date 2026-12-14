@@ -228,3 +228,66 @@ arm64 with Python 3.12.14, Docker 29.8.1 and Compose v5.5.1.
 `python -m pip check`, local documentation links and `git diff --check`
 passed. A separate count after the local runs found zero remaining
 `sqlgate_` containers, networks or volumes.
+
+## [#6 · Review cases, policy and SQL](https://github.com/pavanailabs/sql-safety-gate/issues/6)
+
+14 December 2026 · [PR #23](https://github.com/pavanailabs/sql-safety-gate/pull/23)
+from `stage/03-build/6-validate-inputs` into `main` at `798e8f3`.
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort, confirmed
+in the session metadata. The extra reasoning helped trace nested SQL
+expressions and resolve names in join order, especially where aliases
+hide a table or a column belongs to multiple sources. I used the terminal
+to inspect pglast trees, run pytest and check the grammar in Docker.
+The GitHub connector supplied the acceptance criteria, PR and CI results.
+
+### Tests before code
+
+1. [Policy and input tests](https://github.com/pavanailabs/sql-safety-gate/commit/643b6fe7f8779b17dc2fcb90957025c7fa809bd2)
+   came first. All 52 failed. They covered the four policy fields,
+   missing files, invalid types, external settings and the difference
+   between no expectation and an explicitly empty result or ID set.
+2. [Parser, CLI and grammar tests](https://github.com/pavanailabs/sql-safety-gate/commit/a164bee9caa50c63ad6d5aefe6f3cde50dc1d624)
+   brought the initial unit result to 129 failing and 43 passing.
+   The new grammar test failed on both servers before implementation.
+   The [parser suite](../tests/unit/test_sql_subset.py) includes comments,
+   quoted names, ambiguous joins, nested functions, batches, transaction
+   statements, CTEs, key assignments and unsupported write clauses.
+3. Further failing tests covered simultaneous write findings, unknown
+   policy fields and invalid Unicode in column names. Combined collection
+   found a filename collision with the PostgreSQL probe. Renaming the
+   parser tests fixed it. Both selectors now collect 196 tests each.
+
+### Decisions and limits
+
+The [case guide](../docs/03-build/validation.md) specifies choices left
+open in the plan. Read expectations use named and typed columns, rows and
+optional ordering. Write expectations use distinct IDs. Limits are 64 KiB
+each for prompt and SQL, and 8 MiB for expectations. Cases cannot supply
+connection settings or override the separately loaded policy. The loader
+records its SHA-256 digest. The future review Action still needs to select
+the trusted base revision.
+
+The CLI reports invalid input and static findings. I ran the documented
+case with both selectors, with and without expected rows. Missing answers
+showed **intent not verified**. All four runs exited 2 without executing
+SQL. The [server test](../tests/integration/test_grammar.py) used PREPARE
+and DEALLOCATE for five fixed examples on fresh, read-only copies as the
+restricted worker. No prepared statement was executed or graded. Result
+comparison, plan findings and write previews remain separate work.
+
+### Verification at `fdb07ae`
+
+[PR run 49304841144](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49304841144)
+passed on `ubuntu-latest` with Python 3.12.16. Counts matched the local
+unit and integration runs on macOS arm64 with Python 3.12.14.
+
+| Command | GitHub Actions |
+| --- | --- |
+| `python -m pytest tests/unit` | [177 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49304841144/job/151706422271) |
+| `python -m pytest tests/integration --pg-version=16` | [19 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49304841144/job/151706423061) |
+| `python -m pytest tests/integration --pg-version=17` | [19 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49304841144/job/151706423444) |
+
+`python -m pip check`, local documentation links and `git diff --check`
+passed. The Week 2 exit criterion still needs the result measurements
+and the shared CLI and PR reports.

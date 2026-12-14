@@ -67,14 +67,14 @@ the lifecycle below.
 check the changed file list and run `git diff --check` before staging and
 `git diff --cached --check` after staging. Do not claim product test results.
 
-**Stage 3 · Private stacks.** The package, shop and sandbox tests are available.
+**Stage 3 · Input validation.** The package, shop, sandbox and validation tests are available.
 Keep this section synchronized with the actual commands as they land.
 
 1. Install Git, Python 3.12 and the GitHub CLI. Check `python3.12 --version`. Integration tests also require a running Docker daemon and the Compose plugin (v2 or newer). Check `docker info` and `docker compose version`.
 2. From the repository root run `python3.12 -m venv .venv` and `source .venv/bin/activate` in a POSIX shell. Install the pinned development environment with `python -m pip install -r requirements-dev.txt` and the package with `python -m pip install --no-deps -e .`.
 3. Run `python -m pip check`, then `python -m pytest tests/unit`. The unit suite runs without Docker.
 4. Run `python -m pytest tests/integration --pg-version=16` and `python -m pytest tests/integration --pg-version=17` separately. Each run checks the [seven shop samples](docs/03-build/shop.md) in network-disabled containers and [case copies](docs/03-build/sandbox.md) on private Compose networks. The first run can download the pinned image. Missing Docker or unconfirmed removal fails the suite. Report either version left untested.
-5. Run `sqlgate check --help` for the command syntax. For now, `sqlgate check CASE_DIRECTORY --pg-version 16` and its 17 equivalent exit 2 without reading a case or running SQL.
+5. From the reviewed repository root, run `sqlgate check CASE_DIRECTORY --pg-version 16` and repeat with 17. The command checks the [case format, policy and SQL subset](docs/03-build/validation.md) without running SQL. Until execution and reporting land, even valid inputs exit 2 for an incomplete review.
 
 [CI](.github/workflows/ci.yml) runs the unit suite and both integration
 targets in three independent jobs on every pull request and push to `main`.
