@@ -100,16 +100,28 @@ SELECT row_to_json(r.*) FROM (
 
 
 def _bounded(count: int) -> int:
+    if type(count) is not int or count < 0:
+        raise ValueError("invalid row count")
     if count > MAX_ROWS:
         raise SandboxError("read measurement exceeded row limit")
     return count
 
 
-def _fanout(line: str, aliases: list[str]) -> tuple[Fanout, int]:
+def _fanout(line: str, inputs: list[tuple[str, int]]) -> tuple[Fanout, int]:
     count, kept, *groups = json.loads(line)
-    sources = tuple(Source(alias, distinct, tuple(repeated))
-                    for alias, (distinct, repeated) in zip(aliases, groups, strict=True))
-    return Fanout(_bounded(count), sources), kept
+    _bounded(count)
+    if type(kept) is not int or not 0 <= kept <= count:
+        raise ValueError("invalid surviving input count")
+    sources = []
+    for (alias, size), (distinct, repeated) in zip(inputs, groups, strict=True):
+        if (type(distinct) is not int or not 0 <= distinct <= min(size, count)
+                or not isinstance(repeated, list)
+                or len(repeated) > min(distinct, count - distinct)
+                or any(type(key) is not int for key in repeated)
+                or repeated != sorted(set(repeated))):
+            raise ValueError("invalid source counts or repeated IDs")
+        sources.append(Source(alias, distinct, tuple(repeated)))
+    return Fanout(count, tuple(sources)), kept
 
 
 def decode(output: str, statement: ReadQuery, counts: tuple[int, ...]) -> ReadResult:
@@ -152,17 +164,20 @@ def _decode(stream: StringIO, statement: ReadQuery, counts: tuple[int, ...]) -> 
         raise ValueError("missing row count")
 
     sizes = dict(zip(Shop._fields, counts, strict=True))
-    aliases = [alias for alias, _ in statement.sources]
-    left = sizes[statement.sources[0][1]]
+    inputs = [(alias, sizes[table]) for alias, table in statement.sources]
+    left = inputs[0][1]
     joins = []
-    for i, (_, table) in enumerate(statement.sources[1:], 2):
-        output_rows, kept = _fanout(stream.readline(), aliases[:i])
-        right = sizes[table]
+    for i, (_, right) in enumerate(inputs[1:], 2):
+        output_rows, kept = _fanout(stream.readline(), inputs[:i])
+        if kept > left:
+            raise ValueError("inconsistent left input count")
         joins.append(Join(left, right, output_rows, left - kept,
                           right - output_rows.sources[-1].distinct))
         left = output_rows.rows
     if statement.has_filter or not joins:
-        filtered, _ = _fanout(stream.readline(), aliases)
+        filtered, _ = _fanout(stream.readline(), inputs)
+        if filtered.rows > left:
+            raise ValueError("inconsistent filtered count")
     else:
         filtered = joins[-1].output
     if stream.read() != "done":
