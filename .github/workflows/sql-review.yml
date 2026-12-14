@@ -1,0 +1,66 @@
+name: SQL review
+
+"on":
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Review SQL on PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["16", "17"]
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      PG_MAJOR: ${{ matrix.postgres }}
+    steps:
+      - name: Check out reviewed tooling and policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - name: Fetch the proposed merge and its parents as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          path: proposed
+          persist-credentials: false
+      - name: Check for case changes
+        id: changes
+        run: |
+          mkdir reports
+          if git -C proposed diff --quiet --no-ext-diff --no-renames "$BASE_SHA" "$GITHUB_SHA" -- cases; then
+            echo "PostgreSQL $PG_MAJOR — no SQL was reviewed." >> "$GITHUB_STEP_SUMMARY"
+            printf '{"pg_version":"%s","status":"no SQL was reviewed"}\n' "$PG_MAJOR" > reports/status.json
+          else
+            test "$?" -eq 1
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.changes.outputs.found == 'true'
+        with:
+          python-version: "3.12"
+      - name: Review with the base CLI
+        if: steps.changes.outputs.found == 'true'
+        working-directory: trusted
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps .
+          python -m pip check
+          python -I -m sqlgate.action ../proposed "$BASE_SHA" "$GITHUB_SHA" "$PG_MAJOR" ../reports "$GITHUB_STEP_SUMMARY"
+      - name: Retain reports even when a case fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sqlgate-${{ matrix.postgres }}
+          path: reports/*.json
+          if-no-files-found: error

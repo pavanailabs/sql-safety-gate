@@ -38,7 +38,7 @@ def _fixture_revision() -> str:
     return digest.hexdigest()
 
 
-def review(folder: Path, major: str) -> Report:
+def review(folder: Path, major: str, *, rejection: str | None = None) -> Report:
     findings = []
 
     def add(level: str, code: str, message: str) -> None:
@@ -62,6 +62,8 @@ def review(folder: Path, major: str) -> Report:
             "max_affected_percent": policy.max_affected_percent,
             "protected_tables": sorted(policy.protected_tables),
         }
+        if rejection:
+            raise ValueError(rejection)
         case = load_case(folder, policy)
         if case.expected is not None:
             record["intent"] = "expectation not evaluated"
