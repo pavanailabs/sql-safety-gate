@@ -67,13 +67,17 @@ class Stack:
     def __init__(self, version: str, sample: str):
         if version not in IMAGES or sample not in ("one-item", "multi-item", *BOUNDARIES):
             raise ValueError("Unsupported PostgreSQL version or shop sample")
-        self.project = "sqlgate_" + uuid4().hex
+        self._project = "sqlgate_" + uuid4().hex
         self.version = version
         self.sample = sample
         self._config = configuration(self.project, version)
         self._lock = threading.Lock()
         self._failed = False
         self._closed = False
+
+    @property
+    def project(self) -> str:
+        return self._project
 
     def _compose(self, *args: str) -> str:
         return docker(
@@ -110,12 +114,12 @@ class Stack:
         ))
         self._admin("ALTER DATABASE shop ALLOW_CONNECTIONS false;")
 
-    def _worker(self, database: str, role: str = "sqlgate") -> str:
-        if not re.fullmatch(r"case_[0-9a-f]{32}|shop|postgres", database):
+    def _worker(self, database: str) -> str:
+        if not re.fullmatch(r"case_[0-9a-f]{32}", database):
             raise SandboxError("Invalid worker database")
         return docker(
             "exec", "-i", self._worker_id, "psql", "-XwqAt", "-v", "ON_ERROR_STOP=1",
-            "-h", self._ip, "-U", role, "-d", database, stdin=_OBSERVE,
+            "-h", self._ip, "-U", "sqlgate", "-d", database, stdin=_OBSERVE,
         )
 
     def _clone(self, name: str) -> Case:
