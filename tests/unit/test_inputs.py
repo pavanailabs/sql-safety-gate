@@ -176,3 +176,34 @@ def test_case_cannot_choose_policy_or_target(folder, name):
     (folder / name).write_text("host = 'example.invalid'")
     with pytest.raises(ValueError):
         load_review(folder, POLICY)
+
+
+def test_review_uses_supplied_policy_even_with_a_different_working_copy(folder, monkeypatch):
+    from sqlgate.inputs import load_review
+
+    proposed = folder.parent / "sqlgate.toml"
+    proposed.write_text(POLICY.read_text().replace("rows = 100", "rows = 500"))
+    monkeypatch.chdir(folder.parent)
+    assert load_review(folder, POLICY).policy.max_affected_rows == 100
+    assert load_review(folder, proposed).policy.max_affected_rows == 500
+
+
+def test_unknown_policy_field_named_without_value(tmp_path):
+    from sqlgate.policy import load_policy
+
+    policy = tmp_path / "sqlgate.toml"
+    policy.write_text(POLICY.read_text() + '\nhost = "example.invalid"')
+    with pytest.raises(ValueError, match="plan.host") as error:
+        load_policy(policy)
+    assert "example.invalid" not in str(error.value)
+
+
+@pytest.mark.parametrize("name", ["a\x00b", "\ud800"])
+def test_reject_invalid_postgres_column_text(folder, name):
+    from sqlgate.inputs import load_review
+
+    (folder / "expected.json").write_text(json.dumps({
+        "columns": [{"name": name, "type": "integer"}], "rows": [],
+    }))
+    with pytest.raises(ValueError, match="columns"):
+        load_review(folder, POLICY)
