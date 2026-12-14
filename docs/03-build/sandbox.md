@@ -49,10 +49,11 @@ with sandbox("16", sample="multi-item") as stack:
 
 ## Limits
 
-This stage runs trusted setup and fixed observations through `psql`.
-It exposes no candidate SQL interface. Candidate validation and forced
-rollback belong to [later issues](../02-plan/milestones.md). The digest
-comparison checks repeatability of invented rows.
+Use [stack.read](reads.md) for validated reads. The worker accepts
+only the supported read subset through this interface. Setup never runs
+candidate SQL. Forced rollback for writes belongs to a
+[later issue](../02-plan/milestones.md). The digest comparison checks
+repeatability of invented rows.
 
 The [integration tests](../../tests/integration/test_case_copies.py)
 cover exceptions, SIGINT and SIGTERM during a live case. Use the main
