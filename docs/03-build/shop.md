@@ -60,6 +60,6 @@ network-disabled container per sample. PostgreSQL uses a local socket
 and temporary in-memory storage. The fixture loads rows with `COPY`,
 sets the statistics target to 500 for `ANALYZE`, runs the checks in a
 read-only transaction and verifies removal. The fixture is for trusted
-tests only. [Issue #4](https://github.com/pavanailabs/sql-safety-gate/issues/4)
-covers the review stack and disposable case copies. Benchmark queries
+tests only. The [private stack](sandbox.md) reuses the seed script and
+creates disposable copies for individual cases. Benchmark queries
 still require [separate grading](../02-plan/benchmark.md#verify-expected-answers).
