@@ -22,7 +22,12 @@ def run_read(tmp_path, monkeypatch, capsys, *, expected=None, failure=False):
     from sqlgate import cli, report
 
     class Worker:
-        def read(self, query):
+        def read(self, query, *, on_plan):
+            from sqlgate._explain import decode_plan
+
+            on_plan(decode_plan(
+                '[{"Plan":{"Node Type":"Aggregate","Plan Rows":12,"Total Cost":4.12}}]', {}
+            ))
             return ReadResult(
                 (("total", "numeric"), ("day", "date")),
                 ((Decimal("140.000000000000000001"), date(2025, 1, 1)),) * 12,
@@ -54,7 +59,7 @@ def test_missing_intent_full_evidence_and_escaped_bounded_summary(tmp_path, monk
     assert code == 0 and record["verdict"] == "pass"
     assert record["intent"] == "intent not verified"
     assert record["schema_version"] == 1 and record["engine_version"] and record["fixture_revision"]
-    assert record["plan"] == "unavailable" and record["write"] == "inapplicable"
+    assert record["plan"]["root_cost"] == "4.12" and record["write"] == "inapplicable"
     result = record["result"]
     assert result["row_count"] == 12 and result["duplicates"] == 11
     assert len(result["rows"]) == 12
@@ -83,3 +88,31 @@ def test_cleanup_failure_preserves_prior_findings_and_no_raw_exception(tmp_path,
     assert [f["level"] for f in record["findings"]] == ["block", "error"]
     assert "private diagnostic" not in json.dumps(record)
     assert "cleanup" in record["findings"][-1]["message"]
+
+
+def test_failed_read_retains_plan_findings_and_escapes_alias(tmp_path, monkeypatch):
+    from sqlgate import report
+
+    class Worker:
+        def read(self, query, *, on_plan):
+            from sqlgate._explain import decode_plan
+
+            on_plan(decode_plan(json.dumps([{"Plan": {
+                "Node Type": "Seq Scan", "Relation Name": "orders", "Alias": "<shop>",
+                "Filter": "(batch_id = 9001)", "Plan Rows": 3, "Total Cost": 100001,
+            }}]), {"orders": 40000}))
+            raise RuntimeError("private diagnostics")
+
+    @contextmanager
+    def fake(major):
+        yield Worker()
+
+    monkeypatch.setattr(report, "sandbox", fake)
+    (tmp_path / "prompt.txt").write_text("Look up the reserved batch.")
+    (tmp_path / "query.sql").write_text('SELECT id FROM orders "<shop>" WHERE batch_id=9001')
+    record = report.review(tmp_path, "17")
+    assert record["exit_code"] == 2
+    assert record["result"] == "unavailable" and record["plan"]["root_cost"] == 100001
+    assert {f["code"] for f in record["findings"]} == {"plan_cost", "selective_full_scan", "read"}
+    assert "&lt;shop&gt;" in report.markdown(record)
+    assert "<shop>" not in report.markdown(record)

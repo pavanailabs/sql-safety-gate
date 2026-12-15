@@ -4,7 +4,7 @@ import json
 import re
 import signal
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from types import FrameType
@@ -14,7 +14,9 @@ from psycopg import sql
 
 from sqlgate import _reads
 from sqlgate._compose import DATA, SandboxError, configuration, docker, inspect_stack
+from sqlgate._explain import decode_plan
 from sqlgate._seed import IMAGES, seed_script
+from sqlgate.plans import Plan
 from sqlgate.results import ReadResult
 from sqlgate.shop import BOUNDARIES, Shop
 
@@ -124,10 +126,19 @@ class Stack:
             "-h", self._ip, "-U", "sqlgate", "-d", database, stdin=script,
         )
 
-    def read(self, query: str) -> ReadResult:
+    def read(
+        self, query: str, *, on_plan: Callable[[Plan], None] | None = None
+    ) -> ReadResult:
         """Validate a read before cloning. Return observations only after cleanup."""
         request = _reads.prepare(query)
         with self.case() as case:
+            if on_plan is not None:
+                try:
+                    estimate = self._worker(case.database, request.explain)
+                except SandboxError:
+                    raise SandboxError("PostgreSQL planning failed") from None
+                sizes = dict(zip(Shop._fields, case.counts, strict=True))
+                on_plan(decode_plan(estimate, sizes))
             try:
                 output = self._worker(case.database, request.script)
             except SandboxError:

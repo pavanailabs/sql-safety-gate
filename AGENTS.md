@@ -67,7 +67,7 @@ the lifecycle below.
 check the changed file list and run `git diff --check` before staging and
 `git diff --cached --check` after staging. Do not claim product test results.
 
-**Stage 8 · CLI and pull request review.** Read reviews are available on both versions.
+**Stage 3 · Plan checks.** Read reviews include PostgreSQL estimates on both versions.
 Keep this section synchronized with the actual commands as they land.
 
 1. Install Git, Python 3.12 and the GitHub CLI. Check `python3.12 --version`. Integration tests also require a running Docker daemon and the Compose plugin (v2 or newer). Check `docker info` and `docker compose version`.
@@ -76,6 +76,7 @@ Keep this section synchronized with the actual commands as they land.
 4. Run `python -m pytest tests/integration --pg-version=16` and `python -m pytest tests/integration --pg-version=17` separately. Each run checks the [seven shop samples](docs/03-build/shop.md) in network-disabled containers and [case copies](docs/03-build/sandbox.md) on private Compose networks. The first run can download the pinned image. Missing Docker or unconfirmed removal fails the suite. Report either version left untested.
 5. From the reviewed repository root, run `sqlgate check CASE_DIRECTORY --pg-version 16` and repeat with 17. Use `--json` for the full report. Follow the [CLI and Action walkthrough](docs/08-automate/review.md) to reproduce exits 0, 1 and 2. Writes remain incomplete and never execute.
 6. Run `python -m pytest tests/integration/test_report_parity.py --pg-version=16` and repeat with 17 to compare full CLI and job reports.
+7. Run `sqlgate check cases/batch-count --pg-version 16` and repeat with 17 for the [plan warning example](docs/03-build/plans.md). Use `python -m pytest tests/integration/test_estimates.py --pg-version=16` and repeat with 17 for cost boundaries.
 
 [CI](.github/workflows/ci.yml) tests proposed tooling on every PR and push
 to main. The separate [SQL review workflow](.github/workflows/sql-review.yml)

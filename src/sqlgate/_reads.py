@@ -55,6 +55,7 @@ class ReadQuery:
     sources: tuple[tuple[str, str], ...]
     has_filter: bool
     script: str
+    explain: str
 
 
 def prepare(query: str) -> ReadQuery:
@@ -96,7 +97,10 @@ SELECT row_to_json(r.*) FROM (
     for diagnostic in diagnostics:
         script += _encoded(diagnostic) + " \\gexec\n"
     script += "ROLLBACK;\n\\echo done\n"
-    return ReadQuery(statement.sources, tree.whereClause is not None, script)
+    # Plan the validated statement itself, before any row wrapper or diagnostics.
+    explain = _encoded("EXPLAIN (FORMAT JSON) " + candidate)
+    return ReadQuery(statement.sources, tree.whereClause is not None, script,
+                     f"BEGIN READ ONLY;\n{explain} \\gexec\nROLLBACK;\n")
 
 
 def _bounded(count: int) -> int:

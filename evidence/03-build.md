@@ -360,3 +360,82 @@ connects the read runner to the CLI and pull request check. I used
 proposed data and preserve failed checks. Both PostgreSQL versions passed
 the CLI and Action JSON comparison. The [Stage 8 evidence](08-automate.md)
 records the tests, job links and remaining live demonstration after merge.
+
+## [#9 · Estimated plan warnings and cost blocks](https://github.com/pavanailabs/sql-safety-gate/issues/9)
+
+15 December 2026 · [PR #26](https://github.com/pavanailabs/sql-safety-gate/pull/26)
+from `stage/03-build/9-plan-checks` into `main` at `225f851`.
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort, confirmed
+in the session metadata. The work required tracing nested plan inputs,
+checking strict and inclusive boundaries and preserving earlier findings
+if execution later fails. I used the terminal for pytest, Git, Docker and
+the installed CLI. The GitHub connector supplied the issue, PR and job
+results. I used the GitHub CLI to inspect the uploaded JSON artifacts.
+
+### Tests before code
+
+- [First test commit](https://github.com/pavanailabs/sql-safety-gate/commit/dd08cd365d4ad059a87cb11e0efec8993a0d9ffb)
+  came before implementation. The plan and report tests produced 49 unit
+  failures. Both servers initially returned `pass` where a selective
+  scan should warn.
+- [Plan fixtures](../tests/unit/test_plans.py) cover each warning and
+  near misses, reversed join input order, an intervening Materialize,
+  malformed evidence and simultaneous findings. The
+  [report tests](../tests/unit/test_report.py) check escaped aliases and
+  retain a cost block and warning when the read fails.
+- [A failing case test](https://github.com/pavanailabs/sql-safety-gate/commit/32c469e9a1c5d92410fdd5416064759e990d8cb0)
+  preceded the [batch-count example](../cases/batch-count/query.sql).
+  The [integration test](../tests/integration/test_estimates.py) uses
+  that case and temporary policy files. The [parity test](../tests/integration/test_report_parity.py)
+  checks complete CLI and Action JSON and separates measured fan-out
+  from estimated expansion.
+
+### What the plan showed
+
+I ran `sqlgate check cases/batch-count --pg-version 16` and repeated
+with 17. Both local servers estimated 3 matches from a sequential scan
+of 40,000 orders. The aggregate's root cost of 820.02 already included
+the scan cost of 820.00. Only 820.02 was compared with the policy.
+The result was one row containing 3 and **intent not verified**.
+
+| Temporary limit relative to the observed root | Finding | Exit |
+| --- | --- | ---: |
+| 0.01 above | Selective full scan | 0 |
+| Equal | Selective full scan | 0 |
+| 0.01 below | Selective full scan and hard cost block | 1 |
+
+The tests use the observed cost on each server. The
+[shared policy](../sqlgate.toml) stays at the provisional 100,000.
+The [plan guide](../docs/03-build/plans.md) explains the three fixed
+heuristics and the choice to show the three costliest descendants in
+summaries. No benchmark grading or calibration took place. The plan
+needed no changes. Original write estimates and rollback remain part
+of [#10](https://github.com/pavanailabs/sql-safety-gate/issues/10).
+
+### Live SQL review on the previous base
+
+The [SQL review run](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49506383342)
+used the reviewed CLI from #8. I checked the artifacts from
+[PostgreSQL 16](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49506383342/job/152409531328)
+and [PostgreSQL 17](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49506383342/job/152409531898).
+Each contained `case-1.json` for `batch-count`, the matching policy
+digest, a count of 3 and **intent not verified**. Both passed with plan
+evidence unavailable on that base. CI below tested the proposed code.
+A live blocked case remains a separate Stage 8 demonstration.
+
+### Verification at `9d0cdae`
+
+[CI run 49506383566](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49506383566)
+on `ubuntu-latest` with Python 3.12.16 matched the local counts on
+Python 3.12.14. Local image probes reported PostgreSQL 16.16 and 17.12.
+
+| Command | GitHub Actions |
+| --- | --- |
+| `python -m pytest tests/unit` | [253 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49506383566/job/152409531683) |
+| `python -m pytest tests/integration --pg-version=16` | [29 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49506383566/job/152409532015) |
+| `python -m pytest tests/integration --pg-version=17` | [29 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49506383566/job/152409532163) |
+
+`python -m pip check`, local documentation links and `git diff --check`
+passed. No `sqlgate_` containers, networks or volumes remained after
+the local runs.
