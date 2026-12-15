@@ -514,3 +514,66 @@ Python 3.12.14. Local image probes reported PostgreSQL 16.16 and 17.12.
 `python -m pip check`, local documentation links and `git diff --check`
 passed. The final Docker inventory found zero remaining `sqlgate_`
 containers, networks or volumes.
+
+## [#11 · Enforce write limits, protected targets and expected IDs](https://github.com/pavanailabs/sql-safety-gate/issues/11)
+
+15 December 2026 · [PR #28](https://github.com/pavanailabs/sql-safety-gate/pull/28)
+from `stage/03-build/11-write-policy` into `main` at `a5998ad`.
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort to check
+decimal boundaries and keep independent findings visible when cleanup
+fails. I used the terminal for pytest, Docker and CLI comparisons, the
+GitHub connector for the issue, PR and CI logs, and the GitHub CLI to
+inspect both SQL review artifacts.
+
+### Tests first
+
+- [The first commit](https://github.com/pavanailabs/sql-safety-gate/commit/8f0abf891c629cfd69c82be5827e25f1bb022230)
+  added 28 [unit tests](../tests/unit/test_write_limits.py) and 10
+  [integration tests](../tests/integration/test_write_policy.py).
+  Before the implementation, 27 unit tests failed. The missing-capture
+  test already passed. With `-x`, each database run stopped on the first
+  filtered write against an empty table because the pending check exited 2.
+- The unit tests cover exact and fractional limits, ID sets with equal
+  counts but different members, empty and missing expectations, IDs
+  beyond the display sample and cleanup failure after multiple blocks.
+- Both UPDATE and DELETE run at all seven planned sizes. One row blocks
+  at 19 and passes at 20 and 21. Two block at 21. At 800 rows, 40 pass
+  and 41 exceed 5%. At 2,000 and 40,000 rows, 100 pass and 101 block.
+  Both limits fire at 2,000 and only the row limit fires at 40,000.
+  Missing WHERE blocks even on the empty table. Writes to `payments`,
+  `audit_log` and `users` block at zero and one match with matching IDs.
+
+### Cancellation and rollback
+
+I ran the [walkthrough](../docs/03-build/previews.md) and compared
+`sqlgate check --json` with `python -I -m sqlgate.action` on temporary
+synthetic cases. Full JSON agreed for both cases on each major. The
+batch update captured orders 11 and 21, or 0.005% of 40,000 orders.
+With only 11 expected, order 21 blocked the review (exit 1). Without
+expectations the scan warning remained and the report said **intent
+not verified** (exit 0). Both reports showed verified rollback, unchanged
+counts and matching digests. This covers the cancellation part of the
+[Week 3 exit criterion](../docs/02-plan/milestones.md) alongside the
+plan boundaries tested in #9.
+
+No plan or policy changes were needed. These are functional regressions
+using the Stage 1 example. No benchmark cases were graded. This PR
+changed no case files, so both [hosted SQL review artifacts](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49585754767)
+reported **no SQL was reviewed**. The proposed code ran in CI.
+
+### Verification at `2bc64f9`
+
+[CI run 49585754768](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49585754768)
+on `ubuntu-latest` with Python 3.12.16 matched the local results on
+Python 3.12.14. The pinned images reported PostgreSQL 16.16 and 17.12.
+
+| Command | GitHub Actions |
+| --- | --- |
+| `python -m pytest tests/unit` | [303 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49585754768/job/152689120888) |
+| `python -m pytest tests/integration --pg-version=16` | [44 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49585754768/job/152689121524) |
+| `python -m pytest tests/integration --pg-version=17` | [44 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49585754768/job/152689121589) |
+
+`python -m pip check`, local documentation links and `git diff --check`
+passed. The local Docker inventory after the tests and examples showed
+zero remaining `sqlgate_` containers, networks or volumes.
