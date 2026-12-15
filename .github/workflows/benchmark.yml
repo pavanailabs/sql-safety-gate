@@ -4,6 +4,7 @@ name: Benchmark timings
   pull_request:
     paths:
       - ".github/workflows/benchmark.yml"
+      - "benchmark/manifest.json"
       - "src/sqlgate/benchmark/**"
       - "src/sqlgate/_preview_worker.py"
       - "src/sqlgate/sandbox.py"
@@ -46,10 +47,13 @@ jobs:
       - name: Time the practice query or independently verified pairs
         env:
           REFERENCE: ${{ github.event_name == 'workflow_dispatch' && inputs.reference }}
+          STAGE_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'stage/04-test' }}
         run: |
           args=()
           if [ "$REFERENCE" = true ]; then
             test "$GITHUB_REF" = refs/heads/main
+            args+=(--manifest benchmark/manifest.json)
+          elif [ "$STAGE_BRANCH" = true ] && test -f benchmark/manifest.json; then
             args+=(--manifest benchmark/manifest.json)
           fi
           .venv/bin/python -I -m sqlgate.benchmark time "$MAJOR" "times-$MAJOR.json" "${args[@]}"
