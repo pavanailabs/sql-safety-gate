@@ -79,6 +79,8 @@ Keep this section synchronized with the actual commands as they land.
 7. Run `sqlgate check cases/batch-count --pg-version 16` and repeat with 17 for the [plan warning example](docs/03-build/plans.md). Use `python -m pytest tests/integration/test_estimates.py --pg-version=16` and repeat with 17 for cost boundaries.
 8. Run `python -m pytest tests/integration/test_write_previews.py tests/integration/test_write_policy.py --pg-version=16` and repeat with 17. Follow the [write preview example](docs/03-build/previews.md) to inspect the unexpected cancellation of order 21 and verify rollback.
 
+**Stage 4 · Test.** Run `python -m pytest tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py` and `python -m pytest tests/integration/test_benchmark.py --pg-version=16`, then repeat the integration test with 17. Follow the [benchmark procedure](docs/04-test/benchmark.md) for review sampling, hosted measurements and offline scoring. Practice timings are excluded from the freeze.
+
 [CI](.github/workflows/ci.yml) tests proposed tooling on every PR and push
 to main. The separate [SQL review workflow](.github/workflows/sql-review.yml)
 reviews changed `cases/<name>/` directories using only the base CLI and

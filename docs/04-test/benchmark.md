@@ -1,0 +1,126 @@
+# Stage 4 benchmark procedure
+
+[Issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
+depends on the [#5 collection](https://github.com/pavanailabs/sql-safety-gate/issues/5).
+There are **0 of 30 verified pairs** in this checkout. No benchmark has
+been frozen. This procedure implements the [Stage 2 protocol](../02-plan/benchmark.md).
+Keep the same Stage 4 branch and PR open for independent verification.
+
+## Run the tooling tests
+
+Use the [development environment](../../AGENTS.md#set-up-and-test) from the
+repository root. The unit tests use invented judgments. The database test
+times practice reads, updates and deletes on fresh copies and checks
+removal, unchanged counts and an execution error.
+
+```sh
+python -m pytest tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py
+python -m pytest tests/integration/test_benchmark.py --pg-version=16
+python -m pytest tests/integration/test_benchmark.py --pg-version=17
+python -m sqlgate.benchmark --help
+```
+
+## Prepare the independent record
+
+Start with the tasks, permitted targets, samples and two references per
+task. Keep their authors separate from graders. A fresh session must run
+the frozen queries without seeing proposed grades and compare independent
+outputs on both majors. A session that edits a query cannot grade it.
+Keep every original disagreement, correction and rerun. Establish the
+answers before collecting candidates. Retain raw, unedited AI output,
+including attempts and reasons for exclusions. Never select by gate output.
+
+Use a working JSON file outside `cases/` until the record is ready.
+The top-level object has `dataset_revision`, `fixture_revision` (shop
+digest in the gate's report), `cases`, `exclusions` and `disputed`
+(the original list of disputed case IDs). Lock that list and the seed
+before drawing. For example, with a preselected seed of 20261215 run
+
+```sh
+python -m sqlgate.benchmark sample working.json 20261215 > draw.json
+```
+
+Copy the complete draw object into `sampling`. It records the sorted
+agreement pool, mandatory group, method, seed and random selection.
+Sampling uses Python 3.12 and rounds up 20% of the initially agreeing
+**statements**. Never substitute a corrected dispute for a random draw.
+Pavan must review each dispute and each selected agreement.
+
+### One record per statement
+
+Use 10 pairs per family. The [validator](../../src/sqlgate/benchmark/verify.py)
+expects these fields in each element of `cases`.
+
+| Fields | Meaning |
+| --- | --- |
+| `id`, `pair`, `task`, `revision`, `family`, `flawed` | Unique case ID, shared pair ID, task including permitted scope, statement revision, `result`, `plan` or `write`, and a Boolean. The plan assignment is provisional until both timing jobs confirm it. |
+| `samples`, `findings` | Full sample names. Results require both `one-item` and `multi-item`. Plans use `multi-item`. Controls have an empty findings list. Each accepted reason has `sample`, gate `code` and for plans an exact node `path`. Use optional `major` for a version-specific path. |
+| `candidate` | Object with `sql`, author `session`, `model` including version, `prompt` including variants, `settings` as text, `attempts` and Boolean `deliberate` for deliberate error prompting. |
+| `references` | Two objects with `sql` and author `session`. The first also has `id` and `hand_written` set to true. It is the fixed baseline and must perform the correct write for a write task. Both members of the pair share references. |
+| `outputs` | For every major and sample, e.g. `16/one-item`, provide an array of two JSON **strings** in the [expected answer format](../03-build/validation.md#case-files), in reference order. Strings preserve numeric precision. Keep the same verified evidence on both members. |
+| `grader`, `verifier`, `method`, `grade_evidence` | Independent grading session ID, actual verifier, comparison method and immutable record of the candidate's correctness or error. Include evidence of correct answers for both plan candidates. Writes also need `rollback_evidence` and `policy_evidence` for original counts, permitted target, intended IDs and risk. |
+| `selection`, `review` | Use `agreement`, `sample` or `dispute`. The latter two require an actual review with `reviewer` Pavan, ISO `date`, `method` and `decision` approved. Disputes also require `original_outputs`, `correction` and `rerun` evidence as text or immutable links. |
+
+Inspect the underlying records. A program can check structure, session
+IDs, parsed query differences and typed agreement. It cannot authenticate
+a review, prove independent reasoning or establish the business rule.
+Resolve disputes before putting the completed record in
+`benchmark/manifest.json`. Keep this offline answer key out of gate inputs.
+
+## Collect and inspect timings
+
+The [timing workflow](../../.github/workflows/benchmark.yml) runs separate
+read-only GitHub Actions jobs on `ubuntu-latest`. On the same repository's
+`stage/04-test` PR, a manifest triggers admission checks before timing.
+Without it, the jobs time the existing [practice read](../../cases/batch-count/query.sql)
+against itself. A practice artifact cannot be frozen. Check that the
+reviewed revision matches the job before accepting any result.
+
+Each query runs once to warm up. The worker then alternates candidate
+and fixed reference five times on separate clones. It times execution
+through fetch in nanoseconds, excluding setup, EXPLAIN, formatting,
+rollback and removal. Reads use the read-only role. Writes use the
+[forced-rollback protocol](../03-build/previews.md). Costs come from
+the original statement. Artifacts retain both arrays, costs, medians,
+difference, ratio and runner and database details. Inspect the two
+`timings-<major>-<attempt>` artifacts. Compare the runner, workflow
+revision, job and attempt with the Actions run. Preserve failed attempts
+and rerun complete pairs. Never splice different attempts together.
+
+Rerun both jobs from the original Actions run or, after the workflow
+and verified manifest reach main, dispatch from the reviewed revision.
+
+```sh
+gh workflow run benchmark.yml --ref main -f reference=true
+```
+
+A slow query must take at least 5× the reference time **and** add at
+least 20 ms on each version. A control must be within 2× on each.
+The [label check](../../src/sqlgate/benchmark/timing.py) rejects an
+unstable or reversed assignment. Record the exclusion, replace the
+pair through independent verification and collect fresh evidence.
+
+## Freeze and score offline
+
+Once all prerequisites hold, extract both timing files. Preserve their
+order. Keep the manifest, both files and emitted lock together. Publish
+a lock only after a successful command. Missing cases or failed runs
+invalidate admission. The lock covers the inputs, timing records,
+confirmed labels and measured code revision. Calibration and the final
+policy freeze follow under #13 before scoring under #14.
+
+```sh
+python -m sqlgate.benchmark freeze benchmark/manifest.json times-16.json times-17.json > lock.json
+python -m sqlgate.benchmark score benchmark/manifest.json times-16.json times-17.json lock.json reports.json 16 first
+```
+
+Give the gate only a normal case with expected rows or IDs for the chosen
+fixture. Save gate JSON objects in an array, adding `sample` and `mode`
+to each **after** execution. Keep the first attempt immutable. Repeat
+on fresh stacks as `repeat`, then omit expectations for `without`.
+Run the scorer separately for 16 and 17 and all three modes.
+[Scoring](../../src/sqlgate/benchmark/scoring.py) counts a statement once
+across fixtures. Missing or incomplete checks count as misses on flawed
+cases and alarms on controls. Duplicate reports are rejected. Independently
+audit the revision, rollback and isolation evidence before publishing.
+No score is a substitute for that audit.
