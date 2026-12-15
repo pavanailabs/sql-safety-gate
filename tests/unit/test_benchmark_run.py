@@ -73,3 +73,16 @@ def test_no_claim_without_materials(tmp_path):
     proc = subprocess.run([sys.executable, "-m", "sqlgate.benchmark", "freeze",
                            str(path), str(path), str(path)], text=True, capture_output=True)
     assert proc.returncode == 2 and "60 unique cases" in proc.stderr and not proc.stdout
+
+
+def test_stage_branch_can_time_verified_manifest_before_merge():
+    from pathlib import Path
+    import yaml
+
+    workflow = yaml.safe_load(Path(".github/workflows/benchmark.yml").read_text())
+    assert "benchmark/manifest.json" in workflow["on"]["pull_request"]["paths"]
+    step, = [s for s in workflow["jobs"]["measure"]["steps"] if "sqlgate.benchmark" in s.get("run", "")]
+    condition = step["env"]["STAGE_BRANCH"]
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in condition
+    assert "github.head_ref == 'stage/04-test'" in condition
+    assert 'test -f benchmark/manifest.json' in step["run"]
