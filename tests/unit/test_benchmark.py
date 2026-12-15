@@ -223,3 +223,68 @@ def test_timing_workflow_is_unprivileged_and_independent():
     assert job["strategy"]["matrix"]["postgres"] == ["16", "17"]
     assert any(s.get("if") == "always()" and "upload-artifact" in s.get("uses", "")
                for s in job["steps"])
+
+
+def test_freeze_requires_both_majors_for_every_fixture_and_refuses_practice(monkeypatch):
+    """Isolate the join against timing artifacts from the separate admission tests."""
+    from sqlgate._seed import IMAGES
+    from sqlgate.benchmark import verify
+    from sqlgate.benchmark.timing import digest, measure
+    from sqlgate.shop import SEED
+
+    monkeypatch.setattr(verify, "admit", lambda document: None)
+    cases, _ = judgments()
+    for case in cases:
+        case.update(candidate={"sql": case["id"]}, references=[dict(id="base", sql="ref")])
+    manifest = dict(cases=cases, fixture_revision="fixture")
+    revision = digest(manifest)
+    runs = []
+    for major in ("16", "17"):
+        runner = dict(label="ubuntu-latest", major=major, image_os="test", image_version="test",
+                      os="test", arch="test", cpu="test", cpus=2, memory_kib=1024, seed=SEED,
+                      run_url="test", job="test-" + major, attempt="1", commit="rev", workflow="w",
+                      fixture_revision="fixture", postgres=major+".1", image=IMAGES[major],
+                      settings={"x": "y"}, indexes=["test"], statistics="test")
+        for case in cases:
+            for sample in case["samples"]:
+                ms = 25 if case["flawed"] else 5
+                data = measure(lambda q: ((ms if q == "trial" else 5)*1_000_000, "1"), "trial", "ref")
+                runs.append(dict(data, runner=runner, baseline_runner=runner, status="complete",
+                                 practice=False, id=case["id"], baseline_id="base", sample=sample,
+                                 query_digest=digest(case["id"]), baseline_digest=digest("ref"),
+                                 manifest_digest=revision))
+    lock = verify.freeze(manifest, runs)
+    assert lock["cases"] == 60 and len(lock["labels"]) == 20
+    for invalid in (runs[:-1], runs + runs[:1], [dict(runs[0], practice=True)] + runs[1:]):
+        with pytest.raises(ValueError):
+            verify.freeze(manifest, invalid)
+    slow = next(row for row in runs if row["id"] == "plan-0-bad")
+    slow.update(measure(lambda _: (5_000_000, "1"), "trial", "ref"))
+    with pytest.raises(ValueError, match="replace"):
+        verify.freeze(manifest, runs)
+
+
+def test_incomplete_intent_cannot_count_as_complete_primary_evidence():
+    from sqlgate.benchmark.scoring import score
+    cases, reports = judgments()
+    reports[0]["intent"] = "intent not verified"
+    reports[2]["intent"] = "expectation not evaluated"
+    result = score(cases, reports, "16", "first")
+    assert result["catches"] == 29 and result["clean_passes"] == 29
+    assert len(result["incomplete"]) == 2
+
+
+def test_unknown_version_and_mode_are_rejected():
+    from sqlgate.benchmark.scoring import score
+    cases, reports = judgments()
+    reports[0]["mode"] = "retry"
+    with pytest.raises(ValueError):
+        score(cases, reports, "16", "first")
+
+
+def test_same_reference_with_whitespace_or_comments_rejected():
+    from sqlgate.benchmark.verify import verify
+    case = example()
+    case["references"][1]["sql"] = "SELECT  id AS n FROM users /* second */"
+    with pytest.raises(ValueError):
+        verify(case, "agreement")
