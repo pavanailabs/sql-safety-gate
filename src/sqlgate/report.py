@@ -11,6 +11,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
+from sqlgate._writes import WritePreview
 from sqlgate.inputs import ExpectedRows, load_case
 from sqlgate.plans import Plan, assess
 from sqlgate.policy import load_policy
@@ -68,25 +69,38 @@ def review(folder: Path, major: str, *, rejection: str | None = None) -> Report:
         case = load_case(folder, policy)
         if case.expected is not None:
             record["intent"] = "expectation not evaluated"
+
+        def observe(plan: Plan) -> None:
+            nonlocal step
+            record["plan"] = {
+                "original": plan.original, "root_cost": plan.root_cost,
+                "nodes": [{**asdict(node), "label": node.label} for node in plan.nodes],
+                "costliest": [node.path for node in plan.costliest],
+            }
+            findings.extend(assess(plan, policy.max_total_cost))
+            step = "write preview" if case.statement.target else "read"
+
         if case.statement.target:
             record["result"] = NA
             if case.statement.missing_where:
                 add("block", "missing_where", "Write missing WHERE.")
             if case.protected_write:
                 add("block", "protected", f"Write to protected table {case.statement.target}.")
-            add("error", "preview", "Write preview unavailable. No SQL was run.")
+
+            def capture(impact: WritePreview) -> None:
+                record["write"] = asdict(impact)
+
+            step = "sandbox setup"
+            with sandbox(major, previews=True) as stack:
+                step = "write preview"
+                stack.preview(case.statement.sql, on_plan=observe, on_impact=capture)
+                if record["plan"] == UNAVAILABLE or record["write"] == UNAVAILABLE:
+                    raise SandboxError("Missing preview evidence")
+                step = "cleanup"
+            # A verified rollback alone cannot approve the scope of a write.
+            add("error", "write_policy", "Write limits and expected ID checks are pending.")
         else:
             record["write"] = NA
-
-            def observe(plan: Plan) -> None:
-                nonlocal step
-                record["plan"] = {
-                    "original": plan.original, "root_cost": plan.root_cost,
-                    "nodes": [{**asdict(node), "label": node.label} for node in plan.nodes],
-                    "costliest": [node.path for node in plan.costliest],
-                }
-                findings.extend(assess(plan, policy.max_total_cost))
-                step = "read"
 
             step = "sandbox setup"
             with sandbox(major) as stack:
@@ -167,7 +181,17 @@ def terminal(record: Report) -> str:
                          f"inclusive cost {node['total_cost']}")
     else:
         lines.append(f"Plan | {plan}")
-    lines.append(f"Write | {record['write']}")
+    write = record["write"]
+    if isinstance(write, dict):
+        lines.append(f"Write | {write['operation']} on {write['target']} | "
+                     f"{write['before_count']} original rows | Rollback {write['rollback']}")
+        if write["affected_count"] is not None:
+            lines.append(f"Affected | {write['affected_count']} rows | IDs {_sample(write['ids'])}")
+            lines.append(f"Records | {_sample(write['rows'])}")
+        else:
+            lines.append("Affected | unavailable")
+    else:
+        lines.append(f"Write | {write}")
     lines.extend(f"{f['level']} | {f['message']}" for f in record["findings"])
     result = record["result"]
     if isinstance(result, dict):

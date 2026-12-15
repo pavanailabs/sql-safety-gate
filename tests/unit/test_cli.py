@@ -58,13 +58,20 @@ def test_check_validates_before_execution(tmp_path: Path) -> None:
     assert "No SQL was run" in rejected.stderr
 
 
-def test_check_reports_both_write_findings_without_a_preview(tmp_path: Path) -> None:
+def test_write_findings_survive_failed_preview_setup(tmp_path, monkeypatch, capsys):
+    from sqlgate import cli, report
+    from sqlgate.sandbox import SandboxError
+
+    def unavailable(major, *, previews):
+        assert previews
+        raise SandboxError("unavailable sandbox")
+
+    monkeypatch.setattr(report, "sandbox", unavailable)
     (tmp_path / "prompt.txt").write_text("Check a cleanup.")
     (tmp_path / "query.sql").write_text("DELETE FROM users /* WHERE */")
     (tmp_path / "expected.json").write_text('{"ids":[]}')
-    result = sqlgate("check", str(tmp_path), "--pg-version", "17")
-    assert result.returncode == 2
-    assert "protected" in result.stderr and "users" in result.stderr
-    assert "missing WHERE" in result.stderr
-    assert "intent not verified" not in result.stderr
-    assert "No SQL was run" in result.stderr
+    code = cli.main(["check", str(tmp_path), "--pg-version", "17"])
+    err = capsys.readouterr().err
+    assert code == 2 and "unavailable sandbox" in err
+    assert "protected" in err and "users" in err
+    assert "missing WHERE" in err and "intent not verified" not in err

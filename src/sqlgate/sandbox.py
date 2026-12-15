@@ -1,4 +1,4 @@
-"""Job-scoped private PostgreSQL stack. Restricted reads on fresh clones."""
+"""Job-scoped private PostgreSQL stack. Restricted reads and rolled-back previews."""
 
 import json
 import re
@@ -6,14 +6,15 @@ import signal
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from importlib.resources import files
 from types import FrameType
 from uuid import uuid4
 
 from psycopg import sql
 
-from sqlgate import _reads
-from sqlgate._compose import DATA, SandboxError, configuration, docker, inspect_stack
+from sqlgate import _reads, _writes
+from sqlgate._compose import DATA, SandboxError, configuration, docker, inspect_stack, preview_image
 from sqlgate._explain import decode_plan
 from sqlgate._seed import IMAGES, seed_script
 from sqlgate.plans import Plan
@@ -68,13 +69,15 @@ ROLLBACK;
 class Stack:
     """Owned by sandbox(). Use case() for a single isolated clone."""
 
-    def __init__(self, version: str, sample: str):
+    def __init__(self, version: str, sample: str, *, previews: bool = False):
         if version not in IMAGES or sample not in ("one-item", "multi-item", *BOUNDARIES):
             raise ValueError("Unsupported PostgreSQL version or shop sample")
         self._project = "sqlgate_" + uuid4().hex
         self.version = version
         self.sample = sample
         self._config = configuration(self.project, version)
+        self._previews = previews
+        self._worker_image = None
         self._lock = threading.Lock()
         self._failed = False
         self._closed = False
@@ -100,8 +103,11 @@ class Stack:
         )
 
     def start(self) -> None:
+        if self._previews:
+            self._worker_image = preview_image(self.version)
+            self._config = configuration(self.project, self.version, self._worker_image)
         self._compose("up", "--wait", "--wait-timeout", "60")
-        self._db, self._worker_id, self._ip = inspect_stack(self.project, self.version)
+        self._db, self._worker_id, self._ip = inspect_stack(self.project, self.version, self._worker_image)
         self._admin("""
             CREATE ROLE sqlgate LOGIN NOINHERIT;
             ALTER ROLE sqlgate SET default_transaction_read_only = on;
@@ -109,6 +115,11 @@ class Stack:
             CREATE DATABASE shop;
             REVOKE ALL ON DATABASE shop FROM PUBLIC;
         """)
+        if self._previews:
+            self._admin("""
+                CREATE ROLE sqlgate_preview LOGIN NOINHERIT;
+                ALTER ROLE sqlgate_preview SET default_transaction_read_only = on;
+            """)
         self._admin(seed_script(self.sample) + """
             REVOKE CREATE ON SCHEMA public FROM PUBLIC;
             GRANT SELECT ON ALL TABLES IN SCHEMA public TO sqlgate;
@@ -146,7 +157,7 @@ class Stack:
             return _reads.decode(output, request, case.counts)
 
     def _clone(self, name: str) -> Case:
-        if inspect_stack(self.project, self.version) != (self._db, self._worker_id, self._ip):
+        if inspect_stack(self.project, self.version, self._worker_image) != (self._db, self._worker_id, self._ip):
             raise SandboxError("Stack identity changed")
         if self._admin("""
             SELECT NOT datallowconn AND NOT EXISTS (
@@ -162,17 +173,96 @@ class Stack:
             GRANT CONNECT ON DATABASE {db} TO sqlgate;
             ALTER DATABASE {db} ALLOW_CONNECTIONS true;
         """).format(db=sql.Identifier(name)).as_string())
+        case = self._observe(name)
+        baseline = [[n, digest] for n, digest in zip(case.counts, case.digests, strict=True)]
+        if baseline != self._baseline:
+            raise SandboxError("Copy baseline mismatch")
+        return case
+
+    def _observe(self, name: str) -> Case:
         report = json.loads(self._worker(name))
         if (
             report["cluster"] != self.project or report["major"] != int(self.version)
             or report["database"] != name or report["role"] != "sqlgate"
             or report["databases"] != [name] or not report["read_only"]
-            or report["elevated"] or report["tables"] != self._baseline
+            or report["elevated"]
         ):
             raise SandboxError("Copy identity, privileges or baseline mismatch")
         counts, digests = zip(*report["tables"], strict=True)
         return Case(name, report["role"], report["databases"], report["read_only"],
                     report["elevated"], counts, digests)
+
+    def _grant_preview(self, database: str, request: _writes.WriteQuery) -> None:
+        if (not self._previews or not re.fullmatch(r"case_[0-9a-f]{32}", database)
+                or request.target not in Shop._fields):
+            raise SandboxError("Invalid preview grant")
+        privilege = {"update": sql.SQL("UPDATE"), "delete": sql.SQL("DELETE")}[request.operation]
+        # Local setup receives identifiers from the catalog and the generated
+        # clone name only. No statement, predicate or assignment reaches it.
+        grant = sql.SQL("""
+            GRANT SELECT, {} ON public.{} TO sqlgate_preview;
+            GRANT CONNECT ON DATABASE {} TO sqlgate_preview;
+        """).format(privilege, sql.Identifier(request.target), sql.Identifier(database))
+        docker("exec", "-i", self._db, "psql", "-XwqAt", "-v", "ON_ERROR_STOP=1",
+               "-h", DATA, "-U", "postgres", "-d", database, stdin=grant.as_string())
+
+    def _run_preview(self, database: str, request: _writes.WriteQuery) -> dict:
+        if not self._previews or not re.fullmatch(r"case_[0-9a-f]{32}", database):
+            raise SandboxError("Invalid preview destination")
+        code = files("sqlgate").joinpath("_preview_worker.py").read_text(encoding="utf-8")
+        payload = dict(asdict(request), database=database, ip=self._ip,
+                       project=self.project, major=int(self.version))
+        raw = docker("exec", "-i", self._worker_id, "python3.12", "-I", "-B", "-c", code,
+                     stdin=json.dumps(payload), timeout=90)
+        try:
+            result = json.loads(raw)
+            if not isinstance(result, dict):
+                raise ValueError
+            return result
+        except ValueError:
+            raise SandboxError("Invalid write response, rollback unconfirmed") from None
+
+    def preview(
+        self, query: str, *, on_plan: Callable[[Plan], None] | None = None,
+        on_impact: Callable[[_writes.WritePreview], None] | None = None,
+    ) -> _writes.WritePreview:
+        if not self._previews:
+            raise SandboxError("Read-only stack cannot preview writes")
+        request = _writes.prepare(query)
+        with self.case() as case:
+            self._grant_preview(case.database, request)
+            try:
+                outcome = self._run_preview(case.database, request)
+            except SandboxError:
+                # Keep the fresh fingerprint, but never infer rollback or zero
+                # affected rows from a missing worker acknowledgement.
+                outcome = {"error": "worker", "rolled_back": False}
+            finally:
+                # A separate observer connection also checks after a worker
+                # failure or cancellation. A lost acknowledgement still fails.
+                after = self._observe(case.database)
+            if outcome.get("plan") is not None:
+                plan = decode_plan(json.dumps(outcome["plan"]),
+                                   dict(zip(Shop._fields, case.counts, strict=True)))
+                if on_plan is not None:
+                    on_plan(plan)
+            index = Shop._fields.index(request.target)
+            impact = _writes.evidence(
+                request, outcome, (case.counts[index], case.digests[index]),
+                (after.counts[index], after.digests[index]), case == after,
+            )
+            if on_impact is not None:
+                on_impact(impact)
+            failure = outcome.get("error")
+            if impact.rollback != "verified":
+                if failure == "worker":
+                    raise SandboxError("Preview worker failed or timed out, rollback unconfirmed")
+                raise SandboxError("Write rollback unconfirmed")
+            if failure in ("identity", "planning", "execution", "capture"):
+                raise SandboxError(f"Write preview failed during {failure}")
+            if failure is not None or "error" not in outcome or outcome.get("plan") is None:
+                raise SandboxError("Incomplete write preview")
+            return impact
 
     def _drop(self, name: str) -> None:
         self._admin(sql.SQL("DROP DATABASE {};").format(sql.Identifier(name)).as_string())
@@ -216,11 +306,12 @@ def _terminate(signum: int, frame: FrameType | None) -> None:
 
 @contextmanager
 def sandbox(
-    version: str, *, sample: str = "multi-item", target: str | None = None
+    version: str, *, sample: str = "multi-item", target: str | None = None,
+    previews: bool = False,
 ) -> Iterator[Stack]:
     if target is not None:
         raise ValueError("External targets are forbidden")
-    stack = Stack(version, sample)
+    stack = Stack(version, sample, previews=previews)
     main = threading.current_thread() is threading.main_thread()
     if main:
         previous = signal.signal(signal.SIGTERM, _terminate)

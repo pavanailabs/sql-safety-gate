@@ -77,9 +77,9 @@ summary includes the first 20 cases. Display limits never affect comparisons.
 
 Read reviews include [estimated plans](../03-build/plans.md), warnings,
 the root cost check and measured results.
-Writes retain static findings and exit 2 without execution pending
-[#10](https://github.com/pavanailabs/sql-safety-gate/issues/10) and
-[#11](https://github.com/pavanailabs/sql-safety-gate/issues/11).
+[Write previews](../03-build/previews.md) retain static findings and
+rollback evidence. The CLI exits 2 for writes until the policy checks in
+[#11](https://github.com/pavanailabs/sql-safety-gate/issues/11) land.
 
 ## Pull request workflow
 
