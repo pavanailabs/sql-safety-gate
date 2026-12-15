@@ -63,6 +63,9 @@ def prepare(data: Record, second: Record, sheet: str, author: str, grader: str) 
     pairs = []
     for task in data["tasks"]:
         key = task["pair"]
+        required = ["one-item", "multi-item"] if task["family"] == "result" else ["multi-item"]
+        if sorted(task["samples"]) != sorted(required):
+            raise ValueError(f"{key} missing or duplicate fixture")
         first, other = baseline[key], second["queries"][key]
         try:
             primary, secondary = parse_statement(first), parse_statement(other)
@@ -111,13 +114,16 @@ def write_answers(impact: WritePreview, original: ReadResult) -> list[str]:
     return answers
 
 
-def collect(pairs: list[Record], grader: str, verifier: str) -> Record:
+def collect(pairs: list[Record], grader: str, verifier: str, *, progress: Record | None = None) -> Record:
     """Record both sources on every required clone, never assigning a candidate grade."""
     if not verifier.strip() or not grader.strip() or not pairs or any(
         grader.strip() == ref["session"].strip() for pair in pairs for ref in pair["references"]
     ):
         raise ValueError("independent grading session and verifier required")
     records = {}
+    report = {} if progress is None else progress
+    report.update(status="incomplete", fixture_revision=_fixture_revision(),
+                  source_digest=digest(pairs), pairs=records, disputed=[])
     for pair in pairs:
         task = pair["task"]
         records[task["pair"]] = dict(
@@ -152,11 +158,23 @@ def collect(pairs: list[Record], grader: str, verifier: str) -> Record:
                         contract = all([list(c) for c in r.columns] == task["columns"] for r in reads)
                     record["outputs"][key] = answers
                     if not contract or not _agree(answers, write):
+                        if not record["conflicts"]:
+                            report["disputed"].extend(task["case_ids"])
                         record["conflicts"].append(key)
-    disputed = [case for pair in pairs if records[pair["task"]["pair"]]["conflicts"]
-                for case in pair["task"]["case_ids"]]
-    return dict(fixture_revision=_fixture_revision(), source_digest=digest(pairs),
-                pairs=records, disputed=disputed)
+    report["status"] = "disputed" if report["disputed"] else "agreement"
+    return report
+
+
+def save(pairs: list[Record], grader: str, verifier: str, path: Path) -> Record:
+    """Keep any earlier disagreements even if execution or teardown later fails."""
+    report = {"status": "incomplete"}
+    with path.open("x", encoding="utf-8") as output:
+        try:
+            collect(pairs, grader, verifier, progress=report)
+        finally:
+            json.dump(report, output, indent=2, allow_nan=False)
+            output.write("\n")
+    return report
 
 
 def main() -> None:
@@ -171,12 +189,9 @@ def main() -> None:
         data = json.loads((ROOT / "tasks.json").read_text(), object_pairs_hook=_unique)
         second = json.loads((ROOT / "second-queries.json").read_text(), object_pairs_hook=_unique)
         pairs = prepare(data, second, args.sheet.read_text(), args.author, args.grader)
-        if args.output.exists():
-            raise ValueError("preserve prior evidence and choose a new output")
-        report = collect(pairs, args.grader, args.verifier)
-        with args.output.open("x", encoding="utf-8") as output:
-            json.dump(report, output, indent=2, allow_nan=False)
-            output.write("\n")
+        report = save(pairs, args.grader, args.verifier, args.output)
+    except FileExistsError:
+        parser.error("preserve prior evidence and choose a new output")
     except (ValueError, SandboxError) as error:
         parser.error(str(error))
     except (KeyError, OSError, TypeError):
