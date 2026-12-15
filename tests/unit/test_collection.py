@@ -156,3 +156,36 @@ def test_write_requires_verified_capture_and_unique_original_ids(problem):
         rows += rows
     with pytest.raises(ValueError):
         write_answers(impact, ReadResult((("id", "integer"),), rows))
+
+
+def test_late_failure_retains_disagreements_without_claiming_completion(monkeypatch, tmp_path):
+    from sqlgate.benchmark import references
+    from sqlgate.sandbox import SandboxError
+
+    @contextmanager
+    def sandbox(major, *, sample, previews):
+        def read(sql):
+            return ReadResult((("n", "bigint"),), ((int("count(id)" in sql),),))
+        yield SimpleNamespace(read=read)
+        raise SandboxError("cleanup unconfirmed")
+
+    monkeypatch.setattr(references, "sandbox", sandbox)
+    pairs = references.prepare(*example(), "author", "grader")
+    path = tmp_path / "evidence.json"
+    with pytest.raises(SandboxError):
+        references.save(pairs, "grader", "fixture comparator", path)
+    saved = json.loads(path.read_text())
+    assert saved["status"] == "incomplete"
+    assert saved["disputed"] == ["trial-a", "trial-b"]
+    assert saved["pairs"]["trial"]["conflicts"] == ["16/multi-item"]
+    with pytest.raises(FileExistsError):
+        references.save(pairs, "grader", "fixture comparator", path)
+    assert json.loads(path.read_text()) == saved
+
+
+def test_empty_fixture_list_cannot_claim_agreement():
+    from sqlgate.benchmark.references import prepare
+    data, second, sheet = example()
+    data["tasks"][0]["samples"] = []
+    with pytest.raises(ValueError):
+        prepare(data, second, sheet, "author", "grader")
