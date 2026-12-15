@@ -12,10 +12,10 @@ from pathlib import Path
 from typing import Any
 
 from sqlgate._writes import WritePreview
-from sqlgate.inputs import ExpectedRows, load_case
+from sqlgate.inputs import ExpectedIDs, ExpectedRows, load_case
 from sqlgate.plans import Plan, assess
-from sqlgate.policy import load_policy
-from sqlgate.results import compare
+from sqlgate.policy import load_policy, write_limits
+from sqlgate.results import compare, compare_ids
 from sqlgate.sandbox import SandboxError, sandbox
 from sqlgate.shop import SEED
 
@@ -88,17 +88,39 @@ def review(folder: Path, major: str, *, rejection: str | None = None) -> Report:
                 add("block", "protected", f"Write to protected table {case.statement.target}.")
 
             def capture(impact: WritePreview) -> None:
+                # Keep all measured findings even if copy removal subsequently fails.
                 record["write"] = asdict(impact)
+                count = impact.affected_count
+                if count is None or impact.ids is None or impact.rows is None:
+                    return
+                limits = write_limits(policy, impact.before_count, count)
+                record["write"].update(asdict(limits))
+                if limits.exceeds_rows:
+                    add("block", "max_affected_rows",
+                        f"{count} affected rows exceed the limit of {policy.max_affected_rows}.")
+                if limits.exceeds_percent:
+                    add("block", "max_affected_percent",
+                        f"{count} of {impact.before_count} rows exceed the "
+                        f"{policy.max_affected_percent}% limit.")
+                if case.expected is None:
+                    record["comparison"] = NA
+                    return
+                if not isinstance(case.expected, ExpectedIDs):
+                    raise ValueError("invalid write expectation")
+                diff = compare_ids(impact.ids, case.expected)
+                record["comparison"] = asdict(diff)
+                record["intent"] = "expectation mismatch" if diff.blocked else "expectation matched"
+                if diff.blocked:
+                    add("block", "wrong_ids", "Affected IDs differ from the expected IDs.")
 
             step = "sandbox setup"
             with sandbox(major, previews=True) as stack:
                 step = "write preview"
                 stack.preview(case.statement.sql, on_plan=observe, on_impact=capture)
-                if record["plan"] == UNAVAILABLE or record["write"] == UNAVAILABLE:
+                if (record["plan"] == UNAVAILABLE or record["comparison"] == UNAVAILABLE
+                        or record["write"]["rollback"] != "verified"):
                     raise SandboxError("Missing preview evidence")
                 step = "cleanup"
-            # A verified rollback alone cannot approve the scope of a write.
-            add("error", "write_policy", "Write limits and expected ID checks are pending.")
         else:
             record["write"] = NA
 
@@ -185,8 +207,15 @@ def terminal(record: Report) -> str:
     if isinstance(write, dict):
         lines.append(f"Write | {write['operation']} on {write['target']} | "
                      f"{write['before_count']} original rows | Rollback {write['rollback']}")
-        if write["affected_count"] is not None:
-            lines.append(f"Affected | {write['affected_count']} rows | IDs {_sample(write['ids'])}")
+        if "effective_allowance" in write:
+            percent = write["affected_percent"]
+            display = "undefined" if percent is None else f"{percent}%"
+            lines.append(f"Affected | {write['affected_count']} rows | {display} | "
+                         f"IDs {_sample(write['ids'])}")
+            lines.append(f"Limits | {record['limits']['max_affected_rows']} rows | "
+                         f"{record['limits']['max_affected_percent']}% | "
+                         f"Allowance {write['effective_allowance']} rows "
+                         f"(limited by {write['limiting_rule']})")
             lines.append(f"Records | {_sample(write['rows'])}")
         else:
             lines.append("Affected | unavailable")
@@ -209,7 +238,10 @@ def terminal(record: Report) -> str:
     else:
         lines.append(f"Result | {result}")
     diff = record["comparison"]
-    if isinstance(diff, dict):
+    if isinstance(diff, dict) and "expected_ids" in diff:
+        lines.extend([f"Missing IDs | {_sample(diff['missing_ids'])}",
+                      f"Unexpected IDs | {_sample(diff['unexpected_ids'])}"])
+    elif isinstance(diff, dict):
         if diff["column_mismatch"]:
             lines.append(f"Expected columns | {_sample(diff['expected']['columns'])}")
         if diff["order_mismatch"]:
