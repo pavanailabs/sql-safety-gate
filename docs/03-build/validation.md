@@ -47,8 +47,9 @@ expects zero rows.
 For an update or delete, use `{"ids": [11]}` to specify the intended
 records. IDs are distinct 32-bit integers. `{"ids": []}` expects no
 changes. A read cannot supply IDs and a write cannot supply rows.
-The [read comparator](reads.md) accepts loaded read expectations. Write
-comparisons follow [write previews](previews.md) in issue #11.
+The [read comparator](reads.md) accepts loaded read expectations.
+[Write previews](previews.md) compare the full set of affected IDs with
+the supplied IDs. An empty list means no row should change.
 
 ## Policy and SQL
 
