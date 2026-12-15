@@ -119,8 +119,14 @@ def test_bad_verification_or_cleanup_discards_stack(failure, monkeypatch):
     drop = Mock(side_effect=SandboxError("drop failed") if failure == "cleanup" else None)
     monkeypatch.setattr(stack, "_drop", drop)
     monkeypatch.setattr(stack, "close", Mock())
+    captured = []
     with pytest.raises(SandboxError):
-        stack.preview("DELETE FROM orders WHERE id=1")
+        stack.preview("DELETE FROM orders WHERE id=1", on_impact=captured.append)
+    impact, = captured
+    assert impact.before_count == 19 and impact.after_count == verified.counts[2]
+    assert impact.rollback == ("verified" if failure == "cleanup" else "unconfirmed")
+    if failure in ("lost", "timeout"):
+        assert impact.affected_count is None
     verify.assert_called_once_with(original.database)
     drop.assert_called_once()
     stack.close.assert_called()
