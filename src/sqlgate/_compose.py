@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 from ipaddress import IPv4Address
 
@@ -28,12 +29,28 @@ def docker(*args: str, stdin: str | None = None, timeout: int = 30) -> str:
 DATA = "/var/lib/postgresql/data/shop"
 
 
-def configuration(project: str, version: str) -> str:
+def preview_image(version: str) -> str:
+    """Build only from pinned images and packages, without a checkout build context."""
+    recipe = f"""
+FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS client
+RUN python -m pip install --only-binary=:all: --no-cache-dir --no-deps psycopg==3.3.10 psycopg-binary==3.3.10 typing-extensions==4.16.0
+FROM {IMAGES[version]}
+COPY --from=client /usr/local/ /usr/local/
+RUN python3.12 -I -c 'import psycopg'
+"""
+    image = docker("build", "--quiet", "-", stdin=recipe, timeout=300)
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+        raise SandboxError("Preview worker image identity unavailable")
+    return image
+
+
+def configuration(project: str, version: str, worker_image: str | None = None) -> str:
     # The setup role can log in only by local peer authentication.
     # Only the limited role may connect over the two-service network.
+    roles = "sqlgate,sqlgate_preview" if worker_image else "sqlgate"
     boot = f"""
 initdb -D {DATA} --no-locale --encoding=UTF8 --auth-local=peer --auth-host=reject
-printf '%s\\n' 'local all postgres peer' 'host all sqlgate all trust' > {DATA}/pg_hba.conf
+printf '%s\\n' 'local all postgres peer' 'host all {roles} all trust' > {DATA}/pg_hba.conf
 exec postgres -D {DATA} -k {DATA} -c listen_addresses='*' -c cluster_name={project} \\
     -c timezone=UTC -c statement_timeout=30000 -c idle_in_transaction_session_timeout=30000
 """
@@ -61,7 +78,8 @@ exec postgres -D {DATA} -k {DATA} -c listen_addresses='*' -c cluster_name={proje
                 },
             },
             "worker": {
-                **common, "mem_limit": "128m",
+                **common, "image": worker_image or IMAGES[version],
+                "mem_limit": "384m" if worker_image else "128m",
                 "tmpfs": [tmpfs + "1m,mode=1777"],
                 "entrypoint": ["sleep", "infinity"],
             },
@@ -69,7 +87,9 @@ exec postgres -D {DATA} -k {DATA} -c listen_addresses='*' -c cluster_name={proje
     })
 
 
-def inspect_stack(project: str, version: str) -> tuple[str, str, str]:
+def inspect_stack(
+    project: str, version: str, worker_image: str | None = None
+) -> tuple[str, str, str]:
     """Return exact container IDs and the private database IP, or fail closed."""
     network, = json.loads(docker("network", "inspect", f"{project}_default"))
     members = network["Containers"]
@@ -79,11 +99,16 @@ def inspect_stack(project: str, version: str) -> tuple[str, str, str]:
     for info in json.loads(docker("inspect", *members)):
         config = info["Config"]
         labels = config["Labels"]
+        service = labels["com.docker.compose.service"]
+        if service == "worker" and worker_image:
+            if info["Image"] != worker_image:
+                raise SandboxError("Unexpected preview worker image")
+        elif config["Image"] != IMAGES[version]:
+            raise SandboxError("Unexpected PostgreSQL image")
         host = info["HostConfig"]
         networks = info["NetworkSettings"]["Networks"]
         if (
             labels["com.docker.compose.project"] != project
-            or config["Image"] != IMAGES[version]
             or config["User"] != "postgres"
             or not info["State"]["Running"]
             or list(networks) != [network["Name"]]
