@@ -75,8 +75,8 @@ and differences are retained. Terminal and Markdown summaries show up to
 five entries per list, five joins and 512 characters per line. The job
 summary includes the first 20 cases. Display limits never affect comparisons.
 
-Current checks cover input validation and read results. Estimated plans
-remain unavailable until [#9](https://github.com/pavanailabs/sql-safety-gate/issues/9).
+Read reviews include [estimated plans](../03-build/plans.md), warnings,
+the root cost check and measured results.
 Writes retain static findings and exit 2 without execution pending
 [#10](https://github.com/pavanailabs/sql-safety-gate/issues/10) and
 [#11](https://github.com/pavanailabs/sql-safety-gate/issues/11).
