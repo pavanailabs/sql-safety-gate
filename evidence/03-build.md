@@ -439,3 +439,78 @@ Python 3.12.14. Local image probes reported PostgreSQL 16.16 and 17.12.
 `python -m pip check`, local documentation links and `git diff --check`
 passed. No `sqlgate_` containers, networks or volumes remained after
 the local runs.
+
+## [#10 · Write previews with mandatory rollback](https://github.com/pavanailabs/sql-safety-gate/issues/10)
+
+15 December 2026 · [PR #27](https://github.com/pavanailabs/sql-safety-gate/pull/27)
+from `stage/03-build/10-write-previews` into `main` at `6fb5582`.
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort, confirmed
+in the session metadata. I needed to trace a write through validation,
+privilege checks, capture, forced rollback, independent verification
+and cleanup, including a lost acknowledgement at each boundary. I used
+the terminal to inspect the pinned Psycopg transaction implementation,
+run pytest, build the private worker and exercise the installed CLI.
+The GitHub connector supplied the issue, PR and checks. I used the
+GitHub CLI to inspect the two workflow artifacts.
+
+### Tests before enabling writes
+
+- [First test commit](https://github.com/pavanailabs/sql-safety-gate/commit/ff0b809ccb0d65a7189e5c817abc6237baf85f09)
+  produced 23 unit failures and five integration failures per version.
+  The [protocol tests](../tests/unit/test_write_protocol.py) cover
+  invalid statements, forced rollback without a commit path, identity,
+  planning, execution, capture, driver counts, cancellation, session
+  loss, digest mismatch and unconfirmed cleanup.
+- The [database tests](../tests/integration/test_write_previews.py)
+  capture updated rows and deleted originals on distinct clones and
+  verify zero matches. They check the limited role, a protected update
+  without a filter, a constraint error and a simulated failure to drop
+  the copy. The last two cases also check that reuse is refused.
+- [Two further failures](https://github.com/pavanailabs/sql-safety-gate/commit/35a35700e9b04a0d5df68e8c9f37be7647d8b1bf)
+  showed that a lost worker or timeout discarded the fresh observation.
+  The [fix](https://github.com/pavanailabs/sql-safety-gate/commit/7cf5c522670fc248caca54cabe6723fb1a8444c2)
+  retains the verification counts, marks rollback unconfirmed and
+  leaves affected rows unknown.
+
+### Decisions and observed behavior
+
+The original worker had only `psql`. To follow the
+[forced rollback decision](../docs/02-plan/decisions/003-write-previews.md),
+write stacks build a worker with pinned Python and Psycopg using no
+checkout build context. The owner verifies its image ID. The existing
+read role keeps SELECT access. Setup grants the separate preview role
+SELECT and the requested operation on one table in the current clone.
+Only the restricted worker receives the candidate statement.
+
+I ran the [CLI walkthrough](../docs/03-build/previews.md) on both full
+synthetic shops. Each preview captured one order, ID 11, with the new
+status `cancelled`. A new read-only connection found all 40,000 original
+orders and the same ordered digest. The report showed verified rollback
+and **intent not verified**. No candidate write was committed.
+
+The CLI keeps write reviews incomplete (exit 2) pending the size limits
+and expected-ID checks in [#11](https://github.com/pavanailabs/sql-safety-gate/issues/11).
+This also leaves the Week 3 policy exit criterion open. Docker may cache
+the worker image. No policy or plan change was needed and no benchmark
+cases were graded.
+
+The separate [SQL review workflow](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49571015861)
+found no changes under `cases/`. I opened both status files and confirmed
+**no SQL was reviewed**. The proposed preview ran in the CI tests.
+
+### Verification at `0c7d535`
+
+[CI run 49571015602](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49571015602)
+on `ubuntu-latest` with Python 3.12.16 matched the local results with
+Python 3.12.14. Local image probes reported PostgreSQL 16.16 and 17.12.
+
+| Command | GitHub Actions |
+| --- | --- |
+| `python -m pytest tests/unit` | [275 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49571015602/job/152636256258) |
+| `python -m pytest tests/integration --pg-version=16` | [34 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49571015602/job/152636256330) |
+| `python -m pytest tests/integration --pg-version=17` | [34 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49571015602/job/152636255683) |
+
+`python -m pip check`, local documentation links and `git diff --check`
+passed. The final Docker inventory found zero remaining `sqlgate_`
+containers, networks or volumes.
