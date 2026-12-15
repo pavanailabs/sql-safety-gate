@@ -57,6 +57,5 @@ cost, or the root for a one-node tree. See `plan.costliest` for their
 paths. The [boundary test](../../tests/integration/test_estimates.py)
 checks the observed cost and its neighbors without changing shared policy.
 
-Write reviews still exit 2 without executing a write. Collecting the
-original write plan belongs to the
-[isolated preview](../02-plan/decisions/003-write-previews.md).
+[Write previews](previews.md) plan the validated update or delete before
+adding the runner's returning projection to the executed statement.

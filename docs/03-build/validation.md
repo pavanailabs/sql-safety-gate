@@ -48,7 +48,7 @@ For an update or delete, use `{"ids": [11]}` to specify the intended
 records. IDs are distinct 32-bit integers. `{"ids": []}` expects no
 changes. A read cannot supply IDs and a write cannot supply rows.
 The [read comparator](reads.md) accepts loaded read expectations. Write
-comparisons will accompany the write preview work.
+comparisons follow [write previews](previews.md) in issue #11.
 
 ## Policy and SQL
 
@@ -80,5 +80,5 @@ including quoted identifiers, aliases and an optional `public` schema.
 The [server grammar test](../../tests/integration/test_grammar.py) sends
 only fixed synthetic examples to the restricted worker on fresh copies.
 It uses PREPARE and DEALLOCATE in a read-only transaction. It never calls
-EXECUTE. The [read tests](reads.md) exercise execution separately. Write previews
-remain future work.
+EXECUTE. The [read tests](reads.md) exercise execution separately. See [write previews](previews.md)
+for updates and deletes.

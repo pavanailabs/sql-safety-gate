@@ -28,8 +28,9 @@ with sandbox("16", sample="multi-item") as stack:
 1. The host sends a [generated Compose configuration](../../src/sqlgate/_compose.py)
    to Docker under a unique project name. Only the server and worker join
    the internal network. Neither exposes a host port or mounts host data.
-   Both use the same pinned image with read-only roots, temporary storage,
-   dropped capabilities and CPU, process and memory limits.
+   Both have read-only roots, temporary storage, dropped capabilities
+   and CPU, process and memory limits. Write stacks add pinned Python
+   and Psycopg to the worker image. The owner verifies its image ID.
 2. Setup connects by local peer authentication inside the server. It loads
    the six tables, runs `ANALYZE`, records counts and ordered row digests,
    disconnects and disables connections to the shop database.
@@ -37,7 +38,7 @@ with sandbox("16", sample="multi-item") as stack:
    open or occupied template, a leftover case or concurrent use. It clones
    the shop with connections disabled, restricts access, then opens the copy.
 4. The worker uses the inspected server address and the `sqlgate` role.
-   Only this role can log in over the internal network. It needs no secret
+   This read-only role needs no secret
    and can connect only to the current copy. It has SELECT on the shop
    tables. A fixed read-only check verifies the cluster, PostgreSQL major,
    copy name, privileges and all six table counts and digests before the
@@ -49,11 +50,10 @@ with sandbox("16", sample="multi-item") as stack:
 
 ## Limits
 
-Use [stack.read](reads.md) for validated reads. The worker accepts
-only the supported read subset through this interface. Setup never runs
-candidate SQL. Forced rollback for writes belongs to a
-[later issue](../02-plan/milestones.md). The digest comparison checks
-repeatability of invented rows.
+Use [stack.read](reads.md) for validated reads. Only stacks created
+with `previews=True` also permit the restricted `sqlgate_preview` role
+for [write previews](previews.md). Setup never runs candidate SQL.
+A fresh read-only session verifies the synthetic shop after rollback.
 
 The [integration tests](../../tests/integration/test_case_copies.py)
 cover exceptions, SIGINT and SIGTERM during a live case. Use the main
