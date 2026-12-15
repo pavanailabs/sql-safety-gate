@@ -146,7 +146,10 @@ def _expectations(text: str, write: bool) -> ExpectedRows | ExpectedIDs:
 
 
 def load_review(folder: Path, policy_path: Path) -> Review:
-    policy = load_policy(policy_path)
+    return load_case(folder, load_policy(policy_path))
+
+
+def load_case(folder: Path, policy: Policy) -> Review:
     try:
         directory = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     except OSError:

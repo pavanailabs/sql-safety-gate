@@ -67,26 +67,24 @@ the lifecycle below.
 check the changed file list and run `git diff --check` before staging and
 `git diff --cached --check` after staging. Do not claim product test results.
 
-**Stage 3 · Read measurements.** The package, shop, sandbox, validation and read tests are available.
+**Stage 8 · CLI and pull request review.** Read reviews are available on both versions.
 Keep this section synchronized with the actual commands as they land.
 
 1. Install Git, Python 3.12 and the GitHub CLI. Check `python3.12 --version`. Integration tests also require a running Docker daemon and the Compose plugin (v2 or newer). Check `docker info` and `docker compose version`.
 2. From the repository root run `python3.12 -m venv .venv` and `source .venv/bin/activate` in a POSIX shell. Install the pinned development environment with `python -m pip install -r requirements-dev.txt` and the package with `python -m pip install --no-deps -e .`.
 3. Run `python -m pip check`, then `python -m pytest tests/unit`. The unit suite runs without Docker.
 4. Run `python -m pytest tests/integration --pg-version=16` and `python -m pytest tests/integration --pg-version=17` separately. Each run checks the [seven shop samples](docs/03-build/shop.md) in network-disabled containers and [case copies](docs/03-build/sandbox.md) on private Compose networks. The first run can download the pinned image. Missing Docker or unconfirmed removal fails the suite. Report either version left untested.
-5. From the reviewed repository root, run `sqlgate check CASE_DIRECTORY --pg-version 16` and repeat with 17. The command checks the [case format, policy and SQL subset](docs/03-build/validation.md) without running SQL. Until execution and reporting land, even valid inputs exit 2 for an incomplete review.
-6. To measure a read, use the [Python example](docs/03-build/reads.md) or run `python -m pytest tests/integration/test_reads.py --pg-version=16` and repeat with 17.
+5. From the reviewed repository root, run `sqlgate check CASE_DIRECTORY --pg-version 16` and repeat with 17. Use `--json` for the full report. Follow the [CLI and Action walkthrough](docs/08-automate/review.md) to reproduce exits 0, 1 and 2. Writes remain incomplete and never execute.
+6. Run `python -m pytest tests/integration/test_report_parity.py --pg-version=16` and repeat with 17 to compare full CLI and job reports.
 
-[CI](.github/workflows/ci.yml) runs the unit suite and both integration
-targets in three independent jobs on every pull request and push to `main`.
-It tests the proposed tooling with read-only access. Keep the planned
-[SQL review Action](docs/02-plan/decisions/006-review-interface.md) separate.
+[CI](.github/workflows/ci.yml) tests proposed tooling on every PR and push
+to main. The separate [SQL review workflow](.github/workflows/sql-review.yml)
+reviews changed `cases/<name>/` directories using only the base CLI and
+policy. Keep both jobs read-only and use no supplied secrets.
 
 Use the shop test loader only for trusted setup and fixture assertions.
 Use `sqlgate.sandbox.sandbox` as a context manager for case copies.
 Keep setup privileges and shell commands out of candidate execution.
-Once reviews are available, reproduce each case on both versions with
-the same reviewed policy and sample revision as CI.
 
 ## Coding and review rules
 

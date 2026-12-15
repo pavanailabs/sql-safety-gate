@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sysconfig
 from pathlib import Path
@@ -21,12 +22,15 @@ def test_installed_check_help() -> None:
 
 
 @pytest.mark.parametrize("major", ["16", "17"])
-def test_check_cannot_claim_a_review_yet(major: str, tmp_path: Path) -> None:
+def test_incomplete_input_has_json_evidence(major: str, tmp_path: Path) -> None:
     (tmp_path / "prompt.txt").write_text("List shop orders.")
-    (tmp_path / "query.sql").write_text("SELECT id FROM orders")
-    result = sqlgate("check", str(tmp_path), "--pg-version", major)
+    result = sqlgate("check", str(tmp_path), "--pg-version", major, "--json")
     assert result.returncode == 2
-    assert "review is not implemented" in result.stderr
+    report = json.loads(result.stdout)
+    assert report["verdict"] == "incomplete" and report["pg_version"] == major
+    assert report["intent"] == "intent not verified"
+    assert report["result"] == "unavailable" and len(report["policy_digest"]) == 64
+    assert "query.sql" in report["findings"][0]["message"]
 
 
 @pytest.mark.parametrize(
@@ -50,11 +54,8 @@ def test_check_validates_before_execution(tmp_path: Path) -> None:
     rejected = sqlgate("check", str(tmp_path), "--pg-version", "16")
     assert rejected.returncode == 2
     assert "query.sql" in rejected.stderr
-    query.write_text("SELECT id FROM orders")
-    valid = sqlgate("check", str(tmp_path), "--pg-version", "16")
-    assert valid.returncode == 2
-    assert "intent not verified" in valid.stderr
-    assert "No SQL was run" in valid.stderr
+    assert "intent not verified" in rejected.stderr
+    assert "No SQL was run" in rejected.stderr
 
 
 def test_check_reports_both_write_findings_without_a_preview(tmp_path: Path) -> None:

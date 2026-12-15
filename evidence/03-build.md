@@ -351,3 +351,12 @@ locally.
 `python -m pip check`, local documentation links and `git diff --check`
 passed. The post-run count found zero remaining `sqlgate_` containers,
 networks or volumes.
+
+## Week 2 handoff to [#8](https://github.com/pavanailabs/sql-safety-gate/issues/8)
+
+15 December 2026 · [PR #25](https://github.com/pavanailabs/sql-safety-gate/pull/25)
+connects the read runner to the CLI and pull request check. I used
+`gpt-6.3-astra` with `high` effort to separate trusted policy from
+proposed data and preserve failed checks. Both PostgreSQL versions passed
+the CLI and Action JSON comparison. The [Stage 8 evidence](08-automate.md)
+records the tests, job links and remaining live demonstration after merge.

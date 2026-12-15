@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from sqlgate import PG_VERSIONS
-from sqlgate.inputs import load_review
+from sqlgate.report import review, serialize, terminal
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -12,25 +12,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(required=True)
     check = commands.add_parser(
         "check",
-        help="Validate one case without executing SQL",
-        description="Validate one case using sqlgate.toml in the current directory.",
+        help="Review one synthetic shop case",
+        description="Review one case using sqlgate.toml in the current directory.",
         allow_abbrev=False,
     )
     check.add_argument("case_directory", type=Path, metavar="CASE_DIRECTORY")
     check.add_argument("--pg-version", choices=PG_VERSIONS, required=True)
+    check.add_argument("--json", action="store_true", help="Print the full JSON report")
     args = parser.parse_args(argv)
+    record = review(args.case_directory, args.pg_version)
     try:
-        review = load_review(args.case_directory, Path.cwd() / "sqlgate.toml")
-    except ValueError as error:
-        check.error(f"{error}. No SQL was run.")
+        if args.json:
+            print(serialize(record), flush=True)
+        else:
+            stream = sys.stderr if record["exit_code"] else sys.stdout
+            print(terminal(record), file=stream, flush=True)
+    except (OSError, ValueError, TypeError):
+        return 2
+    return record["exit_code"]
 
-    messages = [f"Static validation only (PostgreSQL {args.pg_version})."]
-    if review.statement.missing_where:
-        messages.append("Write missing WHERE.")
-    if review.protected_write:
-        messages.append(f"Write to protected table {review.statement.target}.")
-    if review.expected is None:
-        messages.append("intent not verified")
-    messages.append("Full review is not implemented yet. No SQL was run.")
-    print(*messages, sep="\n", file=sys.stderr)
-    return 2
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -57,9 +57,8 @@ The [runner](../../src/sqlgate/_reads.py) validates the full read before
 cloning. The restricted worker describes the columns, fetches rows and
 measures each join in one read-only, repeatable-read transaction.
 It rolls back before the copy is dropped. The expected answer stays
-outside the worker. The CLI still performs static validation until the
-[shared report and Action](https://github.com/pavanailabs/sql-safety-gate/issues/8)
-are available.
+outside the worker. The [CLI and pull request workflow](../08-automate/review.md)
+now use the same read checks.
 
 ## Interpret the measurements
 
