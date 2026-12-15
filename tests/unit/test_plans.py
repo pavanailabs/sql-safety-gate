@@ -123,3 +123,13 @@ def test_incomplete_plan_stops_worker_before_candidate_execution(monkeypatch):
         stack.read("SELECT id FROM orders", on_plan=Mock())
     worker.assert_called_once()
     assert worker.call_args.args[0] == case.database
+
+
+def test_example_case_uses_the_unindexed_batch_filter():
+    from pathlib import Path
+    from sqlgate.inputs import load_review
+
+    case = load_review(Path("cases/batch-count"), Path("sqlgate.toml"))
+    assert case.expected is None
+    assert case.statement.kind == "select" and case.statement.sources == (("orders", "orders"),)
+    assert "batch_id = 9001" in case.statement.sql

@@ -10,10 +10,7 @@ def test_observed_root_cost_boundary_and_selective_scan(pg_version, postgres_ver
 
     assert postgres_version.startswith(f"postgres (PostgreSQL) {pg_version}.")
     policy = Path("sqlgate.toml").read_text()
-    folder = tmp_path / "selective"
-    folder.mkdir()
-    (folder / "prompt.txt").write_text("Count orders in the reserved batch.")
-    (folder / "query.sql").write_text("SELECT count(*) FROM orders WHERE batch_id = 9001;")
+    folder = Path("cases/batch-count").resolve()
     monkeypatch.chdir(tmp_path)
 
     def check(limit):
