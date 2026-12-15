@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from sqlgate.inputs import ExpectedRows, load_case
+from sqlgate.plans import Plan, assess
 from sqlgate.policy import load_policy
 from sqlgate.results import compare
 from sqlgate.sandbox import SandboxError, sandbox
@@ -76,10 +77,23 @@ def review(folder: Path, major: str, *, rejection: str | None = None) -> Report:
             add("error", "preview", "Write preview unavailable. No SQL was run.")
         else:
             record["write"] = NA
+
+            def observe(plan: Plan) -> None:
+                nonlocal step
+                record["plan"] = {
+                    "original": plan.original, "root_cost": plan.root_cost,
+                    "nodes": [{**asdict(node), "label": node.label} for node in plan.nodes],
+                    "costliest": [node.path for node in plan.costliest],
+                }
+                findings.extend(assess(plan, policy.max_total_cost))
+                step = "read"
+
             step = "sandbox setup"
             with sandbox(major) as stack:
-                step = "read"
-                result = stack.read(case.statement.sql)
+                step = "planning"
+                result = stack.read(case.statement.sql, on_plan=observe)
+                if record["plan"] == UNAVAILABLE:
+                    raise SandboxError("Missing plan evidence")
                 step = "comparison"
                 expected = case.expected
                 if expected is not None and not isinstance(expected, ExpectedRows):
@@ -141,8 +155,19 @@ def terminal(record: Report) -> str:
         f"{record['verdict'].upper()} | {record['case_id']} | PostgreSQL {record['pg_version']}",
         f"Intent | {record['intent']}",
         f"Policy SHA-256 | {record['policy_digest']}",
-        f"Plan | {record['plan']} | Write | {record['write']}",
     ]
+    plan = record["plan"]
+    if isinstance(plan, dict):
+        lines.append(f"Plan | {plan['nodes'][0]['label']} | Root cost {plan['root_cost']} "
+                     f"planner units | Limit {record['limits']['max_total_cost']}")
+        nodes = {node["path"]: node for node in plan["nodes"]}
+        for path in plan["costliest"]:
+            node = nodes[path]
+            lines.append(f"Estimate | {node['label']} | {node['estimated_rows']} rows, "
+                         f"inclusive cost {node['total_cost']}")
+    else:
+        lines.append(f"Plan | {plan}")
+    lines.append(f"Write | {record['write']}")
     lines.extend(f"{f['level']} | {f['message']}" for f in record["findings"])
     result = record["result"]
     if isinstance(result, dict):
