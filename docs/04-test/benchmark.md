@@ -3,8 +3,9 @@
 [Issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
 depends on the [#5 collection](https://github.com/pavanailabs/sql-safety-gate/issues/5).
 There are **0 of 30 verified pairs** in this checkout. No benchmark has
-been frozen. This procedure implements the [Stage 2 protocol](../02-plan/benchmark.md).
-Keep the same Stage 4 branch and PR open for independent verification.
+been frozen. Start with the [baseline worksheet and grading handoff](collection.md)
+before following the [Stage 2 protocol](../02-plan/benchmark.md).
+The tooling PR has merged. Collection continues on the Stage 4 branch.
 
 ## Run the tooling tests
 
