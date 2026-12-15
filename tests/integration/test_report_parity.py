@@ -59,6 +59,9 @@ def test_cli_and_action_agree_on_paid_day(pg_version, postgres_version, tmp_path
         assert record["policy_digest"] == hashlib.sha256(Path("sqlgate.toml").read_bytes()).hexdigest()
         assert record["intent"] == ("expectation mismatch" if case == "expected"
                                     else "intent not verified")
+        assert record["plan"]["root_cost"] == record["plan"]["original"][0]["Plan"]["Total Cost"]
+        assert any(n["relation"] == "orders" for n in record["plan"]["nodes"])
+        assert not any(f["code"] == "join_expansion" for f in record["findings"])
         assert record["result"]["duplicates"] == 0
         assert record["result"]["filtered"]["rows"] == 3
         assert record["result"]["filtered"]["sources"][0]["repeated"] == [1]
