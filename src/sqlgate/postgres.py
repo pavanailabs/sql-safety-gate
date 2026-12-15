@@ -231,6 +231,11 @@ class _Scope:
         return table
 
 
+def same_statement(left: str, right: str) -> bool:
+    """Compare validated statement trees independently of comments and spacing."""
+    return parse_sql(left)[0].stmt == parse_sql(right)[0].stmt
+
+
 def parse_statement(query: str) -> Statement:
     if not query or "\x00" in query or len(query) > 65536:
         _reject("empty, oversized or NUL-containing SQL")

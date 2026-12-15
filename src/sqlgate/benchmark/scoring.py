@@ -60,6 +60,9 @@ def _credit(case: Record, report: Record) -> Record | None:
 def _complete(report: Record) -> bool:
     if not report or report.get("verdict") == "incomplete":
         return False
+    if (report["mode"] != "without" and report.get("intent") not in
+            ("expectation matched", "expectation mismatch")):
+        return False
     levels = {f["level"] for f in report["findings"]}
     expected = "block" if "block" in levels else "warn" if levels else "pass"
     return (levels <= {"block", "warn"} and report["verdict"] == expected
@@ -73,6 +76,8 @@ def score(cases: list[Record], reports: list[Record], major: str, mode: str) -> 
     required = {(c["id"], sample) for c in cases for sample in c["samples"]}
     selected = {}
     for report in reports:
+        if report["pg_version"] not in MAJORS or report["mode"] not in MODES:
+            raise ValueError("unknown report major or mode")
         if report["pg_version"] != major or report["mode"] != mode:
             continue
         key = report["case_id"], report["sample"]

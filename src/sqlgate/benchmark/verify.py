@@ -6,7 +6,7 @@ from random import Random
 from sqlgate.benchmark.scoring import MAJORS, Record, check_key
 from sqlgate.benchmark.timing import classify, digest, validate_run
 from sqlgate.inputs import ExpectedIDs, ExpectedRows, _expectations
-from sqlgate.postgres import parse_statement
+from sqlgate.postgres import parse_statement, same_statement
 from sqlgate.results import ReadResult, compare
 
 
@@ -46,7 +46,7 @@ def verify(case: Record, reason: str) -> None:
         if query["session"].strip() == case["grader"].strip():
             raise ValueError("author cannot grade")
         parse_statement(query["sql"])
-    if refs[0]["sql"].strip() == refs[1]["sql"].strip():
+    if same_statement(refs[0]["sql"], refs[1]["sql"]):
         raise ValueError("identical references")
     required = {f"{v}/{s}" for v in MAJORS for s in case["samples"]}
     outputs = case.get("outputs", {})
@@ -95,14 +95,14 @@ def admit(manifest: Record) -> None:
                 or case["family"] == "plan" and case["samples"] != ["multi-item"]):
             raise ValueError("need full shop fixtures")
         write = case["family"] == "write"
-        for query in [candidate, *refs]:
+        for query in [candidate, refs[0]]:
             if bool(parse_statement(query["sql"]).target) != write:
                 raise ValueError("wrong statement family")
         if write:
             _required(case, "rollback_evidence", "policy_evidence")
         if case["pair"] in pairs:
             other = pairs[case["pair"]]
-            if (other["candidate"]["sql"].strip() == candidate["sql"].strip()
+            if (same_statement(other["candidate"]["sql"], candidate["sql"])
                     or any(case[k] != other[k] for k in ("task", "references", "outputs"))):
                 raise ValueError("pair must share its task and answers with distinct candidates")
         pairs[case["pair"]] = case
