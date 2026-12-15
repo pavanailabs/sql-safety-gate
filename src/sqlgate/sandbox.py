@@ -233,6 +233,10 @@ class Stack:
             self._grant_preview(case.database, request)
             try:
                 outcome = self._run_preview(case.database, request)
+            except SandboxError:
+                # Keep the fresh fingerprint, but never infer rollback or zero
+                # affected rows from a missing worker acknowledgement.
+                outcome = {"error": "worker", "rolled_back": False}
             finally:
                 # A separate observer connection also checks after a worker
                 # failure or cancellation. A lost acknowledgement still fails.
@@ -249,9 +253,11 @@ class Stack:
             )
             if on_impact is not None:
                 on_impact(impact)
-            if impact.rollback != "verified":
-                raise SandboxError("Write rollback unconfirmed")
             failure = outcome.get("error")
+            if impact.rollback != "verified":
+                if failure == "worker":
+                    raise SandboxError("Preview worker failed or timed out, rollback unconfirmed")
+                raise SandboxError("Write rollback unconfirmed")
             if failure in ("identity", "planning", "execution", "capture"):
                 raise SandboxError(f"Write preview failed during {failure}")
             if failure is not None or "error" not in outcome or outcome.get("plan") is None:
