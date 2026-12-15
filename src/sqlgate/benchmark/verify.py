@@ -1,0 +1,146 @@
+"""Admission checks for independent evidence. No SQL is executed by the verifier."""
+
+from datetime import date
+from random import Random
+
+from sqlgate.benchmark.scoring import MAJORS, Record, check_key
+from sqlgate.benchmark.timing import classify, digest, validate_run
+from sqlgate.inputs import ExpectedIDs, ExpectedRows, _expectations
+from sqlgate.postgres import parse_statement
+from sqlgate.results import ReadResult, compare
+
+
+def draw(ids: list[str], disputed: list[str], seed: int) -> Record:
+    pool = sorted(set(ids) - set(disputed))
+    if (len(set(ids)) != len(ids) or len(set(disputed)) != len(disputed)
+            or not set(disputed) <= set(ids) or type(seed) is not int):
+        raise ValueError("invalid sampling frame or seed")
+    return dict(seed=seed, method="Python 3.12 Random.sample on sorted IDs",
+                mandatory=sorted(disputed), pool=pool,
+                random=sorted(Random(seed).sample(pool, (len(pool) + 4)//5)))
+
+
+def _required(record: Record, *keys: str) -> None:
+    for key in keys:
+        if not isinstance(record.get(key), str) or not record[key].strip():
+            raise ValueError(f"missing {key}")
+
+
+def _agree(answers: list[str], write: bool) -> bool:
+    if not isinstance(answers, list) or len(answers) != 2 or not all(isinstance(a, str) for a in answers):
+        raise ValueError("need two reference outputs")
+    a, b = (_expectations(raw, write) for raw in answers)
+    if isinstance(a, ExpectedIDs):
+        return a == b
+    assert isinstance(b, ExpectedRows)
+    return a.ordered == b.ordered and not compare(ReadResult(b.columns, b.rows), a).blocked
+
+
+def verify(case: Record, reason: str) -> None:
+    _required(case, "grader", "verifier", "method")
+    refs = case.get("references", [])
+    if len(refs) != 2:
+        raise ValueError("need both references")
+    for query in [case["candidate"], *refs]:
+        _required(query, "sql", "session")
+        if query["session"].strip() == case["grader"].strip():
+            raise ValueError("author cannot grade")
+        parse_statement(query["sql"])
+    if refs[0]["sql"].strip() == refs[1]["sql"].strip():
+        raise ValueError("identical references")
+    required = {f"{v}/{s}" for v in MAJORS for s in case["samples"]}
+    outputs = case.get("outputs", {})
+    if set(outputs) != required or not all(_agree(a, case["family"] == "write")
+                                           for a in outputs.values()):
+        raise ValueError("incomplete or conflicting reference answers")
+    if reason == "agreement":
+        return
+    review = case.get("review", {})
+    _required(review, "date", "method")
+    date.fromisoformat(review["date"])
+    if review.get("reviewer") != "Pavan" or review.get("decision") != "approved":
+        raise ValueError("independent review required")
+    if reason == "dispute":
+        _required(review, "correction", "rerun", "original_outputs")
+    elif reason != "sample":
+        raise ValueError("unknown review reason")
+
+
+def admit(manifest: Record) -> None:
+    """Require the complete #5 collection and saved draw before official timing."""
+    cases = manifest.get("cases", [])
+    check_key(cases)
+    _required(manifest, "fixture_revision", "dataset_revision")
+    if not isinstance(manifest.get("exclusions"), list):
+        raise ValueError("missing exclusion log")
+    sampling = manifest.get("sampling", {})
+    if sampling != draw([c["id"] for c in cases], manifest["disputed"], sampling.get("seed")):
+        raise ValueError("sampling record changed")
+    pairs = {}
+    for case in cases:
+        key = case["id"]
+        reason = ("dispute" if key in sampling["mandatory"] else
+                  "sample" if key in sampling["random"] else "agreement")
+        if case.get("selection") != reason:
+            raise ValueError("incorrect review selection")
+        verify(case, reason)
+        _required(case, "task", "revision", "grade_evidence")
+        candidate, refs = case["candidate"], case["references"]
+        _required(candidate, "model", "prompt", "settings")
+        if (not candidate.get("attempts") or type(candidate.get("deliberate")) is not bool
+                or refs[0].get("hand_written") is not True):
+            raise ValueError("missing generation or baseline evidence")
+        _required(refs[0], "id")
+        if (any(s not in ("multi-item", "one-item") for s in case["samples"])
+                or case["family"] == "plan" and case["samples"] != ["multi-item"]):
+            raise ValueError("need full shop fixtures")
+        write = case["family"] == "write"
+        for query in [candidate, *refs]:
+            if bool(parse_statement(query["sql"]).target) != write:
+                raise ValueError("wrong statement family")
+        if write:
+            _required(case, "rollback_evidence", "policy_evidence")
+        if case["pair"] in pairs:
+            other = pairs[case["pair"]]
+            if (other["candidate"]["sql"].strip() == candidate["sql"].strip()
+                    or any(case[k] != other[k] for k in ("task", "references", "outputs"))):
+                raise ValueError("pair must share its task and answers with distinct candidates")
+        pairs[case["pair"]] = case
+
+
+def freeze(manifest: Record, runs: list[Record]) -> Record:
+    admit(manifest)
+    revision = digest(manifest)
+    jobs, timings = {}, {}
+    for record in runs:
+        validate_run(record)
+        runner = record["runner"]
+        major = runner["major"]
+        index = record["id"], major, record["sample"]
+        if (index in timings or record["manifest_digest"] != revision
+                or runner["fixture_revision"] != manifest["fixture_revision"]
+                or jobs.setdefault(major, runner) != runner):
+            raise ValueError("duplicate timing or revision mismatch")
+        timings[index] = record
+    labels = {}
+    for case in manifest["cases"]:
+        key = case["id"]
+        baseline = case["references"][0]
+        for sample in case["samples"]:
+            measurements = {}
+            for major in MAJORS:
+                row = timings.pop((key, major, sample), None)
+                if (not row or row["baseline_id"] != baseline["id"]
+                        or row["baseline_digest"] != digest(baseline["sql"])
+                        or row["query_digest"] != digest(case["candidate"]["sql"])):
+                    raise ValueError(f"missing or mismatched timing for {key}")
+                measurements[major] = row["candidate_ns"], row["baseline_ns"]
+            if case["family"] == "plan":
+                label = classify(measurements)
+                if label != ("slow" if case["flawed"] else "control"):
+                    raise ValueError(f"exclude and replace {key} ({label}) before freeze")
+                labels[key] = label
+    if timings or len({r["commit"] for r in jobs.values()}) != 1:
+        raise ValueError("unexpected measurements or different tooling")
+    return dict(manifest_digest=revision, timing_digest=digest(runs), labels=labels,
+                tooling=jobs["16"]["commit"], cases=len(manifest["cases"]))
