@@ -1,11 +1,31 @@
-"""Read observations and the expected-answer check, independent of database I/O."""
+"""Observations and expected-answer checks, independent of database I/O."""
 
 from collections import Counter
 from dataclasses import dataclass
 
-from sqlgate.inputs import Cell, ExpectedRows
+from sqlgate.inputs import Cell, ExpectedIDs, ExpectedRows
 
 Rows = tuple[tuple[Cell, ...], ...]
+
+
+@dataclass(frozen=True)
+class IDComparison:
+    expected_ids: tuple[int, ...]
+    missing_ids: tuple[int, ...]
+    unexpected_ids: tuple[int, ...]
+
+    @property
+    def blocked(self) -> bool:
+        return bool(self.missing_ids or self.unexpected_ids)
+
+
+def compare_ids(actual: tuple[int, ...], expected: ExpectedIDs) -> IDComparison:
+    found = frozenset(actual)
+    return IDComparison(
+        tuple(sorted(expected.ids)),
+        tuple(sorted(expected.ids - found)),
+        tuple(sorted(found - expected.ids)),
+    )
 
 
 @dataclass(frozen=True)

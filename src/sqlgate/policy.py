@@ -1,9 +1,9 @@
-"""Load the caller's reviewed policy independently of case data."""
+"""Load reviewed policy independently of case data and evaluate write limits."""
 
 import hashlib
 import tomllib
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 from pathlib import Path
 
 from sqlgate.shop import Shop
@@ -16,6 +16,37 @@ class Policy:
     protected_tables: frozenset[str]
     max_total_cost: Decimal
     digest: str
+
+
+@dataclass(frozen=True)
+class WriteLimits:
+    affected_percent: Decimal | None
+    effective_allowance: int
+    limiting_rule: str
+    exceeds_rows: bool
+    exceeds_percent: bool
+
+
+def write_limits(policy: Policy, before_count: int, affected_count: int) -> WriteLimits:
+    """Compare in hundredths of a row before rounding down the allowance."""
+    cap = policy.max_affected_rows
+    percent = policy.max_affected_percent
+    # Keep every digit in the product, even for a long decimal in TOML.
+    with localcontext() as context:
+        context.prec = len(str(before_count)) + len(percent.as_tuple().digits)
+        scaled_limit = before_count * percent
+        allowance = min(cap, int(scaled_limit / 100))
+    if cap * 100 == scaled_limit:
+        rule = "both"
+    else:
+        rule = "rows" if cap * 100 < scaled_limit else "percent"
+    return WriteLimits(
+        affected_percent=Decimal(affected_count * 100) / before_count if before_count else None,
+        effective_allowance=allowance,
+        limiting_rule=rule,
+        exceeds_rows=affected_count > cap,
+        exceeds_percent=affected_count * 100 > scaled_limit,
+    )
 
 
 def _keys(data: object, section: str, required: set[str]) -> None:
