@@ -35,9 +35,9 @@ cat > "$work/paid-day/expected.json" <<'JSON'
 {"columns":[{"name":"revenue","type":"numeric"}],"rows":[[100]]}
 JSON
 for pg in 16 17; do
-  status=0
-  sqlgate check "$work/paid-day" --pg-version "$pg" --json > "$work/$pg.json" || status=$?
-  printf 'PostgreSQL %s exit %s\n' "$pg" "$status"
+  review_exit=0
+  sqlgate check "$work/paid-day" --pg-version "$pg" --json > "$work/$pg.json" || review_exit=$?
+  printf 'PostgreSQL %s exit %s\n' "$pg" "$review_exit"
 done
 ```
 
