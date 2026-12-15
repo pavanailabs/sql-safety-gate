@@ -1,0 +1,66 @@
+name: Benchmark timings
+
+"on":
+  pull_request:
+    paths:
+      - ".github/workflows/benchmark.yml"
+      - "benchmark/manifest.json"
+      - "src/sqlgate/benchmark/**"
+      - "src/sqlgate/_preview_worker.py"
+      - "src/sqlgate/sandbox.py"
+      - "evidence/04-test.md"
+  workflow_dispatch:
+    inputs:
+      reference:
+        description: Use the reviewed benchmark/manifest.json instead of the practice check
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: Measure on PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["16", "17"]
+    env:
+      BENCHMARK_LABEL: ubuntu-latest
+      MAJOR: ${{ matrix.postgres }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install reviewed dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m pip install --no-deps .
+          .venv/bin/python -m pip check
+      - name: Time the practice query or independently verified pairs
+        env:
+          REFERENCE: ${{ github.event_name == 'workflow_dispatch' && inputs.reference }}
+          STAGE_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'stage/04-test' }}
+        run: |
+          args=()
+          if [ "$REFERENCE" = true ]; then
+            test "$GITHUB_REF" = refs/heads/main
+            args+=(--manifest benchmark/manifest.json)
+          elif [ "$STAGE_BRANCH" = true ] && test -f benchmark/manifest.json; then
+            args+=(--manifest benchmark/manifest.json)
+          fi
+          .venv/bin/python -I -m sqlgate.benchmark time "$MAJOR" "times-$MAJOR.json" "${args[@]}"
+      - name: Retain timings and incomplete measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: timings-${{ matrix.postgres }}-${{ github.run_attempt }}
+          path: times-${{ matrix.postgres }}.json
+          if-no-files-found: error

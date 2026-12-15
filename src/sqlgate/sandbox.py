@@ -18,6 +18,7 @@ from sqlgate._compose import DATA, SandboxError, configuration, docker, inspect_
 from sqlgate._explain import decode_plan
 from sqlgate._seed import IMAGES, seed_script
 from sqlgate.plans import Plan
+from sqlgate.postgres import parse_statement
 from sqlgate.results import ReadResult
 from sqlgate.shop import BOUNDARIES, Shop
 
@@ -207,10 +208,13 @@ class Stack:
                "-h", DATA, "-U", "postgres", "-d", database, stdin=grant.as_string())
 
     def _run_preview(self, database: str, request: _writes.WriteQuery) -> dict:
+        return self._run_worker(database, asdict(request))
+
+    def _run_worker(self, database: str, statement: dict) -> dict:
         if not self._previews or not re.fullmatch(r"case_[0-9a-f]{32}", database):
             raise SandboxError("Invalid preview destination")
         code = files("sqlgate").joinpath("_preview_worker.py").read_text(encoding="utf-8")
-        payload = dict(asdict(request), database=database, ip=self._ip,
+        payload = dict(statement, database=database, ip=self._ip,
                        project=self.project, major=int(self.version))
         raw = docker("exec", "-i", self._worker_id, "python3.12", "-I", "-B", "-c", code,
                      stdin=json.dumps(payload), timeout=90)
@@ -220,11 +224,35 @@ class Stack:
                 raise ValueError
             return result
         except ValueError:
-            raise SandboxError("Invalid write response, rollback unconfirmed") from None
+            raise SandboxError("Invalid worker response, rollback unconfirmed") from None
+
+    def measure(self, query: str) -> tuple[int, str]:
+        """Time execution through fetch in the restricted worker, excluding setup and plan."""
+        if not self._previews:
+            raise SandboxError("Measurement requires the Psycopg worker")
+        statement = parse_statement(query)
+        if statement.target:
+            timings = []
+            plans = []
+            self.preview(query, on_plan=plans.append, on_timing=timings.append)
+            elapsed, = timings
+            plan, = plans
+        else:
+            with self.case() as case:
+                response = self._run_worker(case.database, dict(
+                    operation="select", original=statement.sql, max_rows=_reads.MAX_ROWS,
+                ))
+                sizes = dict(zip(Shop._fields, case.counts, strict=True))
+                plan = decode_plan(json.dumps(response["plan"]), sizes)
+                elapsed = response.get("elapsed_ns")
+        if type(elapsed) is not int or elapsed <= 0:
+            raise SandboxError("Missing execution time")
+        return elapsed, str(plan.root_cost)
 
     def preview(
         self, query: str, *, on_plan: Callable[[Plan], None] | None = None,
         on_impact: Callable[[_writes.WritePreview], None] | None = None,
+        on_timing: Callable[[int], None] | None = None,
     ) -> _writes.WritePreview:
         if not self._previews:
             raise SandboxError("Read-only stack cannot preview writes")
@@ -262,6 +290,8 @@ class Stack:
                 raise SandboxError(f"Write preview failed during {failure}")
             if failure is not None or "error" not in outcome or outcome.get("plan") is None:
                 raise SandboxError("Incomplete write preview")
+            if on_timing is not None:
+                on_timing(outcome["elapsed_ns"])
             return impact
 
     def _drop(self, name: str) -> None:

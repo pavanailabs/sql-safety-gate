@@ -1,0 +1,290 @@
+"""Invented judgments only. No benchmark answers, timings or review attestations."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+
+def judgments():
+    cases, reports = [], []
+    for family, code in (("result", "wrong_result"), ("plan", "selective_full_scan"),
+                         ("write", "wrong_ids")):
+        for i in range(10):
+            for flawed in (True, False):
+                pair = f"{family}-{i}"
+                key = pair + ("-bad" if flawed else "-good")
+                samples = ["multi-item", "one-item"] if family == "result" else ["multi-item"]
+                expected = dict(code=code, sample="multi-item")
+                if family == "plan":
+                    expected["path"] = "0.1"
+                cases.append(dict(id=key, pair=pair, family=family, flawed=flawed,
+                                  samples=samples, findings=[expected] if flawed else []))
+                for sample in samples:
+                    found = flawed and sample == "multi-item"
+                    warn = found and family == "plan"
+                    finding = dict(code=code, level="warn" if warn else "block", path="0.1")
+                    reports.append(dict(case_id=key, sample=sample, pg_version="16", mode="first",
+                                        intent="expectation matched", exit_code=int(found and not warn),
+                                        findings=[finding] if found else [],
+                                        verdict="warn" if warn else "block" if found else "pass"))
+    return cases, reports
+
+
+def test_frozen_denominators_wrong_reasons_and_errors():
+    from sqlgate.benchmark.scoring import score
+    cases, reports = judgments()
+    reports[0]["findings"][0]["code"] = "protected"
+    reports[4]["verdict"] = "incomplete"
+    reports[4]["exit_code"] = 2
+    reports[40]["findings"][0]["path"] = "0.2"
+    reports[2]["verdict"] = reports[3]["verdict"] = "incomplete"
+    reports[2]["exit_code"] = reports[3]["exit_code"] = 2
+    result = score(cases, reports, "16", "first")
+    assert result["catches"] == 27 and result["catch_percent"] == 90
+    assert result["by_family"] == {"plan": 9, "write": 10, "result": 8}
+    assert result["false_alarms"] == ["result-0-good"]
+    assert result["clean_passes"] == 29 and result["false_alarm_percent"] == pytest.approx(100/30)
+    assert set(result["misses"]) == {"result-0-bad", "result-1-bad", "plan-0-bad"}
+    assert len(result["incomplete"]) == 2
+    assert "plan-1-bad" in result["evidence"]
+
+
+def test_missing_fixture_even_after_detection_and_missing_control():
+    from sqlgate.benchmark.scoring import score
+    cases, reports = judgments()
+    result = score(cases, reports[:1] + reports[3:], "16", "first")
+    assert result["catches"] == 29 and result["clean_passes"] == 29
+    assert sorted(result["incomplete"]) == ["result-0-bad", "result-0-good"]
+
+
+def test_replays_cannot_overwrite_the_first_verdict():
+    from sqlgate.benchmark.scoring import score
+    cases, reports = judgments()
+    replay = [dict(r, mode="without", intent="intent not verified") for r in reports]
+    replay[0].update(verdict="pass", findings=[], exit_code=0)
+    repeat = [dict(r, mode="repeat") for r in reports]
+    combined = replay + repeat + reports
+    assert score(cases, combined, "16", "without")["catches"] == 29
+    assert score(cases, combined, "16", "first")["catches"] == 30
+    assert score(cases, combined, "16", "repeat")["catches"] == 30
+    assert score(cases, combined, "17", "first")["catches"] == 0
+    with pytest.raises(ValueError):
+        score(cases, combined + reports[:1], "16", "first")
+    replay[0]["intent"] = "expectation matched"
+    with pytest.raises(ValueError):
+        score(cases, replay, "16", "without")
+
+
+@pytest.mark.parametrize("problem", ["duplicate", "missing", "two-clean", "wrong-family"])
+def test_reject_invalid_key(problem):
+    from sqlgate.benchmark.scoring import score
+    cases, reports = judgments()
+    if problem == "duplicate":
+        cases[1]["id"] = cases[0]["id"]
+    if problem == "missing":
+        cases.pop()
+    if problem == "two-clean":
+        cases[0].update(flawed=False, findings=[])
+    if problem == "wrong-family":
+        cases[0]["findings"][0]["code"] = "protected"
+    with pytest.raises(ValueError):
+        score(cases, reports, "16", "first")
+
+
+def test_stable_review_draw_excludes_prior_disputes():
+    from sqlgate.benchmark.verify import draw
+    ids = [f"case-{i}" for i in range(60)]
+    group = draw(ids, ids[:3], 44)
+    assert group == draw(ids[::-1], ids[:3], 44)
+    assert group["seed"] == 44 and group["method"]
+    assert len(set(group["random"])) == 12
+    assert set(group["mandatory"]) == set(ids[:3])
+    assert set(group["random"]) <= set(ids[3:])
+    assert set(group["pool"]) == set(ids[3:])
+    with pytest.raises(ValueError):
+        draw(ids + ids[:1], [], 44)
+
+
+def example():
+    answer = json.dumps({"columns": [{"name": "n", "type": "integer"}],
+                         "rows": [[None], [2], [2]]})
+    return dict(id="example", samples=["one-item", "multi-item"], family="result",
+                candidate=dict(sql="SELECT id AS n FROM orders", session="writer"),
+                grader="grader", verifier="fixture comparator", method="typed rows",
+                references=[dict(sql="SELECT id AS n FROM users", session="ref-a"),
+                            dict(sql="SELECT id AS n FROM products", session="ref-b")],
+                outputs={f"{major}/{sample}": [answer, answer]
+                         for major in ("16", "17") for sample in ("one-item", "multi-item")})
+
+
+@pytest.mark.parametrize("problem", ["missing", "author", "reference", "duplicate", "fixture",
+                                     "disagreement", "sample", "dispute", "identity", "empty"])
+def test_incomplete_verification_rejected(problem):
+    from sqlgate.benchmark.verify import verify
+    case = example()
+    reason = "agreement"
+    if problem == "missing":
+        case["references"].pop()
+    elif problem == "author":
+        case["grader"] = "writer"
+    elif problem == "reference":
+        case["grader"] = "ref-b"
+    elif problem == "duplicate":
+        case["references"][1] = case["references"][0]
+    elif problem == "fixture":
+        del case["outputs"]["16/one-item"]
+    elif problem == "disagreement":
+        case["outputs"]["17/one-item"][1] = case["outputs"]["17/one-item"][1].replace(", [2]", "", 1)
+    elif problem in ("sample", "dispute"):
+        reason = problem
+    elif problem == "identity":
+        case["verifier"] = ""
+    elif problem == "empty":
+        case["outputs"]["17/one-item"] = ["", ""]
+    with pytest.raises(ValueError):
+        verify(case, reason)
+
+
+def test_order_and_personal_review():
+    from sqlgate.benchmark.verify import verify
+    case = example()
+    pair = case["outputs"]["17/one-item"]
+    pair[1] = pair[1].replace("[null], [2]", "[2], [null]")
+    verify(case, "agreement")
+    case["review"] = dict(reviewer="Pavan", date="2026-12-15", decision="approved",
+                          method="test fixture only")
+    verify(case, "sample")
+    with pytest.raises(ValueError):
+        verify(case, "dispute")
+    pair[:] = [a.replace('{"columns"', '{"ordered": true, "columns"') for a in pair]
+    with pytest.raises(ValueError):
+        verify(case, "sample")
+
+
+def test_freeze_refuses_shortfall_or_missing_provenance():
+    from sqlgate.benchmark.verify import freeze
+    for cases in ([], judgments()[0]):
+        with pytest.raises(ValueError):
+            freeze(dict(cases=cases), [])
+
+
+def test_five_runs_after_warmup_and_both_costs():
+    from sqlgate.benchmark.timing import measure
+    calls = []
+    durations = iter([500, 700, 12, 3, 11, 3, 20, 3, 10, 3, 13, 3])
+
+    def execute(query):
+        calls.append(query)
+        return next(durations) * 1_000_000, "15.4" if query == "a" else "0.9"
+
+    data = measure(execute, "a", "b")
+    assert calls == ["a", "b"] * 6
+    assert data["candidate_ns"] == [n * 1_000_000 for n in (12, 11, 20, 10, 13)]
+    assert data["candidate_ms"] == 12 and data["baseline_ms"] == 3
+    assert data["ratio"] == 4 and data["difference_ms"] == 9
+    assert data["candidate_cost"] == "15.4" and data["baseline_cost"] == "0.9"
+
+
+@pytest.mark.parametrize("value,label", [(25, "slow"), (24.999, "unstable"), (10, "control"),
+                                         (10.01, "unstable"), (30, "slow")])
+def test_both_slow_thresholds_on_both_versions(value, label):
+    from sqlgate.benchmark.timing import classify
+    runs = {major: ([int(value * 1e6)] * 5, [5_000_000] * 5) for major in ("16", "17")}
+    assert classify(runs) == label
+    runs["17"] = ([5_000_000] * 5, [1_000_000] * 5)
+    assert classify(runs) == "unstable"
+    runs["17"] = ([24_000_000] * 5, [5_000_000] * 5)
+    assert classify(runs) == "unstable"
+
+
+@pytest.mark.parametrize("bad", [[], [1]*4, [1]*6, [0]*5, [-1]*5, [True]*5])
+def test_invalid_baseline(bad):
+    from sqlgate.benchmark.timing import classify
+    with pytest.raises(ValueError):
+        classify({major: ([12]*5, bad) for major in ("16", "17")})
+
+
+def test_runner_identity_and_failures():
+    from sqlgate.benchmark.timing import validate_run
+    for invalid in ({}, {"candidate_job": "16", "baseline_job": "17"}, {"error": "timeout"}):
+        with pytest.raises(ValueError):
+            validate_run(deepcopy(invalid))
+
+
+def test_timing_workflow_is_unprivileged_and_independent():
+    workflow = yaml.safe_load(Path(".github/workflows/benchmark.yml").read_text())
+    assert workflow["permissions"] == {"contents": "read"}
+    job = workflow["jobs"]["measure"]
+    assert job["runs-on"] == "ubuntu-latest"
+    assert job["strategy"]["fail-fast"] is False
+    assert job["strategy"]["matrix"]["postgres"] == ["16", "17"]
+    assert any(s.get("if") == "always()" and "upload-artifact" in s.get("uses", "")
+               for s in job["steps"])
+
+
+def test_freeze_requires_both_majors_for_every_fixture_and_refuses_practice(monkeypatch):
+    """Isolate the join against timing artifacts from the separate admission tests."""
+    from sqlgate._seed import IMAGES
+    from sqlgate.benchmark import verify
+    from sqlgate.benchmark.timing import digest, measure
+    from sqlgate.shop import SEED
+
+    monkeypatch.setattr(verify, "admit", lambda document: None)
+    cases, _ = judgments()
+    for case in cases:
+        case.update(candidate={"sql": case["id"]}, references=[dict(id="base", sql="ref")])
+    manifest = dict(cases=cases, fixture_revision="fixture")
+    revision = digest(manifest)
+    runs = []
+    for major in ("16", "17"):
+        runner = dict(label="ubuntu-latest", major=major, image_os="test", image_version="test",
+                      os="test", arch="test", cpu="test", cpus=2, memory_kib=1024, seed=SEED,
+                      run_url="test", job="test-" + major, attempt="1", commit="rev", workflow="w",
+                      fixture_revision="fixture", postgres=major+".1", image=IMAGES[major],
+                      settings={"x": "y"}, indexes=["test"], statistics="test")
+        for case in cases:
+            for sample in case["samples"]:
+                ms = 25 if case["flawed"] else 5
+                data = measure(lambda q: ((ms if q == "trial" else 5)*1_000_000, "1"), "trial", "ref")
+                runs.append(dict(data, runner=runner, baseline_runner=runner, status="complete",
+                                 practice=False, id=case["id"], baseline_id="base", sample=sample,
+                                 query_digest=digest(case["id"]), baseline_digest=digest("ref"),
+                                 manifest_digest=revision))
+    lock = verify.freeze(manifest, runs)
+    assert lock["cases"] == 60 and len(lock["labels"]) == 20
+    for invalid in (runs[:-1], runs + runs[:1], [dict(runs[0], practice=True)] + runs[1:]):
+        with pytest.raises(ValueError):
+            verify.freeze(manifest, invalid)
+    slow = next(row for row in runs if row["id"] == "plan-0-bad")
+    slow.update(measure(lambda _: (5_000_000, "1"), "trial", "ref"))
+    with pytest.raises(ValueError, match="replace"):
+        verify.freeze(manifest, runs)
+
+
+def test_incomplete_intent_cannot_count_as_complete_primary_evidence():
+    from sqlgate.benchmark.scoring import score
+    cases, reports = judgments()
+    reports[0]["intent"] = "intent not verified"
+    reports[2]["intent"] = "expectation not evaluated"
+    result = score(cases, reports, "16", "first")
+    assert result["catches"] == 29 and result["clean_passes"] == 29
+    assert len(result["incomplete"]) == 2
+
+
+def test_unknown_version_and_mode_are_rejected():
+    from sqlgate.benchmark.scoring import score
+    cases, reports = judgments()
+    reports[0]["mode"] = "retry"
+    with pytest.raises(ValueError):
+        score(cases, reports, "16", "first")
+
+
+def test_same_reference_with_whitespace_or_comments_rejected():
+    from sqlgate.benchmark.verify import verify
+    case = example()
+    case["references"][1]["sql"] = "SELECT  id AS n FROM users /* second */"
+    with pytest.raises(ValueError):
+        verify(case, "agreement")
