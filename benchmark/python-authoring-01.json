@@ -1,0 +1,123 @@
+{
+  "issue": 5,
+  "author_session": "python-01-15d17bdb-cd58-4489-bd1d-e269b7abcbf4",
+  "role": "Independent Python calculation author",
+  "model": "GPT-6 (Codex)",
+  "reasoning_effort": "unavailable",
+  "frozen_checkout": "963c214709cdc4b154421ddf72b36371993b0b90",
+  "task_file": "benchmark/tasks.json",
+  "task_file_sha256": "c2aca93f4686c11799ea0005f9c070094a27ddca850be8c5aed01d015c49ad4b",
+  "approved_task_ids": [
+    "R01",
+    "R03",
+    "R05",
+    "R06",
+    "R09",
+    "P02",
+    "P03",
+    "P07",
+    "P08",
+    "P09"
+  ],
+  "calculation_source": "src/sqlgate/benchmark/python_calculations.py",
+  "calculation_source_sha256": "9f8fd55c8c3f7a3ee91dd6069372e70ee7c26a323641164cab050831318c51ce",
+  "test_source": "tests/unit/test_python_calculations.py",
+  "test_source_sha256": "59fcd4c35f938801fd28af7eb6b57a62b5f26be3707fb3e8ce41a457651e5dd7",
+  "requirements_dev_sha256": "c43b67a3d5f09a75c580c41b93e08c19ad1b10cf1b32ef12a0fbe1bc48106efa",
+  "python_version": "3.12.14",
+  "calculations": {
+    "R01": {
+      "function": "r01",
+      "derivation": "Start each selected order at zero and add quantities from its lines."
+    },
+    "R03": {
+      "function": "r03",
+      "derivation": "Look up line frequencies for each existing product in the range."
+    },
+    "R05": {
+      "function": "r05",
+      "derivation": "Count each user by region, keeping None as a distinct key."
+    },
+    "R06": {
+      "function": "r06",
+      "derivation": "Exclude only the literal east region so unknown regions count."
+    },
+    "R09": {
+      "function": "r09",
+      "derivation": "Project each qualifying line once, retaining its original Decimal price."
+    },
+    "P02": {
+      "function": "p02",
+      "derivation": "Accumulate order 317 quantities, leaving an empty sum as NULL."
+    },
+    "P03": {
+      "function": "p03",
+      "derivation": "Count one occurrence for every line of product 173."
+    },
+    "P07": {
+      "function": "p07",
+      "derivation": "Count lines whose order IDs fall within the closed interval."
+    },
+    "P08": {
+      "function": "p08",
+      "derivation": "Accumulate quantities only for requested products seen on a line."
+    },
+    "P09": {
+      "function": "p09",
+      "derivation": "Collect user 117's order IDs and count lines belonging to those orders."
+    }
+  },
+  "assumptions": [
+    "R01 asks for each existing order in the range. An order with no lines has zero units. Missing order IDs produce no row.",
+    "P02 asks for a scalar sum. No matching lines yield one NULL value. Neither task explicitly specifies the empty sum convention.",
+    "R06 treats east as the literal lowercase label.",
+    "Rows satisfy schema constraints, including foreign keys. Line lookups may use the IDs on the items directly.",
+    "Unordered groups and projections are sorted for reproducibility. Their order has no semantic significance."
+  ],
+  "inputs_accessed": [
+    "User assignment and AGENTS.md.",
+    "Local Git status, remote identity and HEAD only. Status listed existing untracked filenames. No contents of those files were inspected.",
+    "benchmark/tasks.json hashed in full and filtered in memory by pair. Only the ten approved definitions were displayed and used.",
+    "src/sqlgate/shop/schema.sql and the Shop, Order and OrderItem type declarations from src/sqlgate/shop/__init__.py.",
+    "ReadResult and associated row type information from src/sqlgate/results.py. Python AST filtering selected type information without displaying generator code.",
+    "docs/04-test/collection.md section 'Python verification for approved reads' only.",
+    "requirements-dev.txt for hashing only and the existing .venv for Python version, selective inspection, tests and handoff verification.",
+    "New source and tests with independently invented miniature rows only. No benchmark fixtures, SQL references, answers, grading material or approval rationales were consulted."
+  ],
+  "commands": [
+    "git status --short --branch",
+    "git remote -v",
+    "git rev-parse HEAD",
+    "shasum -a 256 benchmark/tasks.json",
+    "cat AGENTS.md",
+    ".venv/bin/python --version",
+    "cat src/sqlgate/shop/schema.sql",
+    ".venv/bin/python -B - (inline scripts for session UUID, filtered JSON, type declarations and guide section)",
+    "shasum -a 256 requirements-dev.txt",
+    "cat src/sqlgate/benchmark/python_calculations.py",
+    "git status --short --untracked-files=all -- src/sqlgate/benchmark/python_calculations.py tests/unit/test_python_calculations.py benchmark/python-authoring-01.json",
+    "shasum -a 256 src/sqlgate/benchmark/python_calculations.py tests/unit/test_python_calculations.py requirements-dev.txt benchmark/tasks.json",
+    ".venv/bin/python -B - (inline verification of handoff JSON, hashes, signatures and revision)"
+  ],
+  "test_runs": [
+    {
+      "phase": "Initial tests before module creation",
+      "command": ".venv/bin/python -B -m pytest -p no:cacheprovider --noconftest -q tests/unit/test_python_calculations.py",
+      "exit_code": 2,
+      "outcome": "1 collection error in 0.04s. ImportError: cannot import name 'python_calculations' from 'sqlgate.benchmark'."
+    },
+    {
+      "phase": "Complete test file with ten NotImplementedError stubs",
+      "command": ".venv/bin/python -B -m pytest -p no:cacheprovider --noconftest -q tests/unit/test_python_calculations.py --tb=no",
+      "exit_code": 1,
+      "outcome": "22 failed in 0.03s"
+    },
+    {
+      "phase": "Complete implementations",
+      "command": ".venv/bin/python -B -m pytest -p no:cacheprovider --noconftest -q tests/unit/test_python_calculations.py",
+      "exit_code": 0,
+      "outcome": "22 passed in 0.03s"
+    }
+  ],
+  "scope": "Local authoring only. Independent review, registration and grading remain separate."
+}

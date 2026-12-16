@@ -327,3 +327,39 @@ unavailable for this record. All ten are reads and their 20 reserved
 IDs remain in the mandatory group. Git whitespace checks passed.
 No functions were registered and no benchmark SQL was run. All 38
 personal reviews, answer verification and the freeze remain pending.
+
+## [#5 · Ten registered Python calculations](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+
+16 December 2026 · [Draft PR #35](https://github.com/pavanailabs/sql-safety-gate/pull/35)
+from `stage/04-test` at the PR #34 merge `963c214`.
+
+The [independent handoff](../benchmark/python-authoring-01.json) records
+GPT-6 (Codex), reasoning effort unavailable, and session
+`python-01-15d17bdb-cd58-4489-bd1d-e269b7abcbf4`. I preserved the
+author's source, miniature tests and handoff byte for byte. For registration
+I used Codex, Git, Python and the GitHub connector to check provenance
+and bind the exact functions to Pavan's decisions. Model build and effort
+for this review were unavailable. Session separation matters because the
+reviewer has seen the SQL. The input declaration is the author's account.
+Hashes verify the files but cannot prove what the author saw.
+
+The [registry](../src/sqlgate/benchmark/crosscheck.py) pins the ten task
+digests, session, reasons and decision links. I inspected imports and
+function bodies for external access, mutations and reuse of answers.
+The functions read supplied rows and return typed results. Two cases
+remain unspecified for empty inputs. R01 gives zero for an existing order
+without lines. P02 gives NULL for an empty sum. The fresh grader should
+record any scope concern before admitting an answer.
+
+- The author's 22 miniature tests passed. The 11 new registration tests
+  failed against the empty registry. I committed tests first, then the
+  unchanged handoff and registration. `python -m pip check` and
+  `python -m pytest -q tests/unit` passed (436 tests).
+- `python -m pytest -q tests/integration/test_reference_transport.py tests/integration/test_benchmark.py --pg-version=16`
+  and the same command with `--pg-version=17` each passed four practice
+  tests on disposable copies. I checked local links and Git whitespace.
+- No benchmark queries were graded here. Follow the
+  [independent regrade](../docs/04-test/regrade.md) after merge. The ten
+  registrations require 30 additional Python answers across 80 SQL
+  comparisons. Keep all 38 mandatory reviews, candidate collection and
+  the #12 freeze pending.
