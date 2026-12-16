@@ -86,6 +86,8 @@ def prepare(data: Record, second: Record, sheet: str, author: str, grader: str) 
 
 
 def _cell(value: Cell) -> str:
+    if isinstance(value, float):
+        raise ValueError("use Decimal for exact numeric answers")
     if isinstance(value, Decimal):
         if not value.is_finite():
             raise ValueError("non-finite answer")
