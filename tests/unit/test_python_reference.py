@@ -140,3 +140,45 @@ def test_unregistered_python_claim_cannot_be_ignored():
                 outputs={v + "/multi-item": [answer, answer] for v in ("16", "17")})
     with pytest.raises(ValueError):
         verify(case, "agreement")
+
+
+def test_approved_pair_cannot_disappear_from_collection(practice):
+    other = deepcopy(practice)
+    other["task"]["pair"] = "renamed"
+    with pytest.raises(ValueError, match="missing approved"):
+        references.collect([other], "grader", "practice")
+
+
+@pytest.mark.parametrize("problem", ["missing", "fixture", "different run", "valid"])
+def test_manifest_requires_shared_evidence(practice, monkeypatch, problem):
+    from sqlgate.benchmark import verify as validator
+    from sqlgate.report import _fixture_revision
+
+    # Isolate the admission rules from the separately tested 60-case denominator.
+    monkeypatch.setattr(validator, "check_key", lambda cases: None)
+    practice["references"][0]["id"] = "practice-base"
+    first = collected(practice)
+    first.update(grade_evidence="practice", revision="trial", selection="agreement")
+    first["candidate"].update(model="practice", prompt="practice", settings="practice",
+                              attempts=["practice"], deliberate=False)
+    second = deepcopy(first)
+    second["id"] = "trial-b"
+    second["candidate"]["sql"] = "SELECT count(*) AS n FROM audit_log"
+    draw = validator.draw(["trial-a", "trial-b"], [], 3)
+    for case in (first, second):
+        if case["id"] in draw["random"]:
+            case.update(selection="sample", review=dict(reviewer="Pavan", date="2026-12-15",
+                                                       decision="approved", method="test only"))
+    manifest = dict(cases=[first, second], dataset_revision="practice", exclusions=[],
+                    fixture_revision=_fixture_revision(), disputed=[], sampling=draw)
+    if problem == "valid":
+        validator.admit(manifest)
+        return
+    if problem == "missing":
+        first["pair"] = second["pair"] = "renamed"
+    elif problem == "fixture":
+        manifest["fixture_revision"] = "stale"
+    else:
+        second["python_check"]["grader"] = "other-grader"
+    with pytest.raises(ValueError):
+        validator.admit(manifest)

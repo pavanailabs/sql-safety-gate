@@ -32,3 +32,28 @@ def test_python_input_matches_private_copy(pg_version, postgres_version):
         with stack.case() as copy:
             assert fingerprints(build_shop("multi-item")) == (copy.counts, copy.digests)
             assert fingerprints(build_shop("one-item")) != (copy.counts, copy.digests)
+
+
+def test_practice_three_way_collection(pg_version, postgres_version, monkeypatch):
+    from sqlgate.benchmark import crosscheck, references
+    from sqlgate.benchmark.timing import digest
+    from sqlgate.results import ReadResult
+
+    def practice(shop):
+        return ReadResult((("n", "bigint"),), ((len(shop.users),),))
+
+    task = dict(pair="practice", task="Practice user count", family="plan",
+                case_ids=["practice-a", "practice-b"], samples=["multi-item"],
+                columns=[["n", "bigint"]], ordered=False)
+    pair = dict(task=task, references=[
+        dict(sql="SELECT count(*) AS n FROM users", session="primary", hand_written=True),
+        dict(sql="SELECT count(id) AS n FROM users", session="secondary")])
+    monkeypatch.setattr(references, "MAJORS", (pg_version,))
+    monkeypatch.setattr(crosscheck, "APPROVED", {"practice": crosscheck.Approval(
+        digest(task), "offline", "test only", "practice count", practice)})
+    result = references.collect([pair], "practice-grader", "test")
+    assert result["status"] == "agreement"
+    record = result["pairs"]["practice"]
+    key = pg_version + "/multi-item"
+    assert len(record["outputs"][key]) == 2
+    assert json.loads(record["python_check"]["runs"][key]["answer"])["rows"] == [[5000]]
