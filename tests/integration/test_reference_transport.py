@@ -22,3 +22,13 @@ def test_reference_transport_on_practice_copies(pg_version, postgres_version):
         assert preview.rollback == "verified"
         with stack.case() as fresh:
             assert fresh.counts[2] == preview.before_count == preview.after_count
+
+
+def test_python_input_matches_private_copy(pg_version, postgres_version):
+    from sqlgate.benchmark.crosscheck import fingerprints
+    from sqlgate.shop import build_shop
+
+    with sandbox(pg_version, sample="multi-item") as stack:
+        with stack.case() as copy:
+            assert fingerprints(build_shop("multi-item")) == (copy.counts, copy.digests)
+            assert fingerprints(build_shop("one-item")) != (copy.counts, copy.digests)
