@@ -396,3 +396,38 @@ the decisions for a future grader. Model build and reasoning effort were
 unavailable for this documentation pass. Git whitespace checks passed.
 No new grading, registration, candidate collection, sampling or freeze
 took place.
+
+## [#5 · R07 and R08 registration](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+
+16 December 2026 · [Draft PR #37](https://github.com/pavanailabs/sql-safety-gate/pull/37)
+from `stage/04-test` after PR #36 merged at `a30e75e`.
+
+The [second handoff](../benchmark/python-authoring-02.json) records
+Codex (GPT-6), unavailable reasoning effort and author session
+`codex-issue5-python-02-3f8de1ee-6eea-4fc8-99cd-0962a1f2a566`.
+I preserved the three supplied files byte for byte. I used Codex with
+Python and Git to compare the task, source, test and dependency hashes,
+check session labels and register each function against its own approval.
+I used the GitHub connector to open the review. Exact model build and
+reasoning effort were unavailable for this registration pass. Hashes
+verify the artifacts. Independence relies on the author's declaration.
+
+The [module](../src/sqlgate/benchmark/python_date_calculations.py) uses
+only standard library imports and project types. R07 uses payment dates
+and Decimal amounts, with NULL for an empty sum. R08 counts orders by
+placement date and emits populated days in chronological order. Miniature
+tests cover both endpoints, adjacent dates, different payment and order
+values, missing days, reversed inputs and reduced ambient precision.
+A fresh grader must independently assess those assumptions.
+
+- The eight supplied tests passed. [Four registration checks](https://github.com/pavanailabs/sql-safety-gate/commit/c15e42f6ad136041d8b0580b272ae208ff7a9957)
+  failed before registration. The tests cover both handoffs and typed
+  transport on invented rows. `python -m pip check` and
+  `python -m pytest -q tests/unit` passed (449 tests).
+- `python -m pytest -q tests/integration/test_reference_transport.py tests/integration/test_benchmark.py --pg-version=16`
+  and the same command with `--pg-version=17` each passed four practice
+  tests. Local links and Git whitespace checks passed.
+- [Attempt 05](../docs/04-test/regrade.md) requires 38 Python answers
+  alongside 80 SQL comparisons. No benchmark SQL was graded here.
+  All [38 mandatory reviews](#attempt-03-review-group) remain pending,
+  as do candidate collection and the #12 freeze.
