@@ -155,3 +155,56 @@ sampling. Pavan reviews every dispute and the seeded 20% of the rest.
   [PostgreSQL 16](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49712862096/job/153137355984)
   and [PostgreSQL 17](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49712862096/job/153137356398).
   See the PR for final checks on the evidence commit.
+
+## [#5 · Secondary reference revisions](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+
+16 December 2026 · [Draft PR #31](https://github.com/pavanailabs/sql-safety-gate/pull/31)
+from `stage/04-test` after #30 merged into `main` at `c01424c`.
+
+### Inputs retained
+
+The two independent attempts recorded measured agreement and retained
+nine tasks for review. Their combined mandatory group includes both
+reserved IDs for each of R03, R04, R05, R06, P01, P04, P05, P06 and P10.
+Keep all 18 IDs in that group after correction. No Pavan decision, new
+grade or random draw is recorded here. The worksheet and original
+attempts remain local. Their SHA-256 digests identify the handoff.
+
+| Input | SHA-256 |
+| --- | --- |
+| Attempt 01 | `61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01` |
+| Attempt 02 | `c57c75ce484dbc110da913c942112136dd95c4b57805bd3d0d5d725f15118ac5` |
+| Revised primary worksheet | `a3be2d611b31891fc9c895c6fdb7d36c6cca6a7c0062a7b9151a666b5b5cea22` |
+| [Prior secondary file](https://github.com/pavanailabs/sql-safety-gate/blob/c01424c1808ffdf1644fd0abe57e825e56b251c3/benchmark/second-queries.json) | `a3446ba1b975641420b822e2ba705a5fe736c6cac1eb8190f0af83d86b0f7150` |
+| [Revised secondary file](https://github.com/pavanailabs/sql-safety-gate/blob/669000089be3c07bf2a941a3a810398008a64e9f/benchmark/second-queries.json) | `343307c782f8c795926403fee94cc253f0d428eb08fea4bf913556ab446e1384` |
+
+### Authoring and checks
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort to examine
+the SQL subset, identify shared logic and design alternate derivations.
+The author label remains `shop-05-reference-author-01`. I used the
+terminal for Git, hashing, parser checks and pytest, and the GitHub
+connector for the PR and workflow checks.
+
+- [Three failing tests](https://github.com/pavanailabs/sql-safety-gate/commit/8811cec3336b7ca611d0d69fc935a0acd95f592e)
+  exposed the fixed R06 vocabulary and the missing revision and
+  supplemental records. R06 now excludes only east while retaining nulls.
+- `python -m pip check` and `python -m pytest tests/unit` passed
+  (374 tests). Static checks confirmed exactly nine revised queries,
+  30 distinct primary/secondary syntax-tree pairs, read column aliases,
+  requested ordering clauses and parser round trips. I checked both
+  original attempts, both preflights, the worksheet and the tasks by
+  digest. Local documentation links and `git diff --check` passed.
+- [Supplemental checks](../benchmark/reference-checks.json) provide
+  18 read-only statements for use after the fresh grader's independent
+  assessment. R03 and R05 still group on the same keys as the baselines.
+  P01 and P04 use catalog prices, and P10 uses the total of a billed
+  order. The grader must check these fixture assumptions and decide
+  whether the alternatives are sufficiently independent.
+
+No benchmark SQL was executed or graded by this author. Follow the
+[regrading instructions](../docs/04-test/regrade.md) in a fresh session.
+The two-query requirement remains unchanged. If a task still cannot
+support a sufficiently different derivation, propose a task replacement
+or a documented protocol amendment for Pavan to decide before admission.
+Candidate generation and the #12 freeze remain pending.
