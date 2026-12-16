@@ -153,7 +153,7 @@ Leave slow labels and the freeze pending under
 ## Test the handoff without grading benchmark queries
 
 ```sh
-python -m pytest tests/unit/test_collection.py tests/unit/test_python_reference.py tests/unit/test_python_calculations.py tests/unit/test_python_registration.py
+python -m pytest tests/unit/test_collection.py tests/unit/test_python_reference.py tests/unit/test_python_calculations.py tests/unit/test_python_date_calculations.py tests/unit/test_python_registration.py
 python -m pytest tests/integration/test_reference_transport.py --pg-version=16
 python -m pytest tests/integration/test_reference_transport.py --pg-version=17
 ```
