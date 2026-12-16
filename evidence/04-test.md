@@ -443,7 +443,8 @@ A fresh grader must independently assess those assumptions.
 
 ## Attempt 05 reference verification
 
-16 December 2026 · [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+16 December 2026 · [Draft PR #38](https://github.com/pavanailabs/sql-safety-gate/pull/38)
+· [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 · [Frozen checkout after PR #37](https://github.com/pavanailabs/sql-safety-gate/tree/2f2f82fbc909f0eeea4d6044deb3416777b81519)
 
 **Ready for candidate collection.** The independent grader found no
