@@ -21,7 +21,10 @@ the benchmark.
    [task contracts](../../benchmark/tasks.json) and the shop schema.
    Identify shared reasoning, assumptions about generated values, nulls,
    absent matches and cases the samples cannot distinguish. A different
-   parsed tree alone cannot establish independence.
+   parsed tree alone cannot establish independence. Apply the
+   [independence criteria](../02-plan/benchmark.md#decide-whether-the-references-are-independent)
+   and record a [coverage witness](../02-plan/benchmark.md#check-fixture-assumptions-and-coverage)
+   for each intended defect. Keep prior review lists closed during this step.
 3. Run the collector using the completed worksheet, the actual revision
    author label and a new output path. Use both required Docker majors and
    every required sample. Capture both outputs, exact types, duplicates,
@@ -40,7 +43,9 @@ the benchmark.
    reserved IDs for each newly disputed task. Preserve author labels per
    revision, changed inputs, conflicts, rerun evidence and outstanding
    decisions. Only Pavan can record his personal review. Use a new,
-   non-overwriting report path for the combined record.
+   non-overwriting report path for the combined record. Check the union
+   against the [retained review group](../../evidence/04-test.md#attempt-03-review-group)
+   only after saving the blind record. Record any new disputes separately.
 
 Report measured agreement by family and version, independent derivation
 concerns, unsupported generalizations, rollback and cleanup evidence,

@@ -208,3 +208,66 @@ The two-query requirement remains unchanged. If a task still cannot
 support a sufficiently different derivation, propose a task replacement
 or a documented protocol amendment for Pavan to decide before admission.
 Candidate generation and the #12 freeze remain pending.
+
+## [#5 · Reference verification protocol](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+
+16 December 2026 · Stage 4 follow-up to merged PR #31 at `6f4934a`.
+
+### Attempt 03 review group
+
+The fresh grader recorded 40 matching comparisons per major on PostgreSQL
+16 and 17, including ten verified write rollbacks on each. All 50
+supplemental reads agreed with the blind assessment. The grader reported
+GPT-6 in Codex, with exact build and reasoning effort unavailable. Successful
+context exits confirmed cleanup. The grader checked assignment literals
+in the source. The collector does not capture post-update values.
+
+These 38 reserved case IDs remain mandatory across all attempts. They
+identify pending reviews. No human decision or random draw has occurred.
+
+| Reason | IDs |
+| --- | --- |
+| Earlier dispute, technical concern addressed | R04-a, R04-b, P05-a, P05-b, P06-a, P06-b |
+| Earlier dispute, shared calculation | R03-a, R03-b, R05-a, R05-b, R06-a, R06-b |
+| Earlier dispute, fixture assumption | P01-a, P01-b, P04-a, P04-b, P10-a, P10-b |
+| New, shared calculation | R01-a, R01-b, R09-a, R09-b, P02-a, P02-b, P03-a, P03-b, P07-a, P07-b, P08-a, P08-b, P09-a, P09-b |
+| New, fixture assumption | R02-a, R02-b, R07-a, R07-b |
+| New, partial check | R08-a, R08-b |
+
+Local evidence remains outside Git. Use SHA-256 to identify each artifact.
+
+| File | SHA-256 |
+| --- | --- |
+| `reference-attempt-03.json` | `80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a` |
+| `reference-blind-assessment-03.json` | `0054d44070458ab1490a4eb9207354a6830bf99b17c18d9ef7130553db5c1c20` |
+| `reference-digests-03.json` | `a106917dc910ae67253d7d24ec6ef81e4f8a02e1e54f5d7ed59750f6090a8e65` |
+| `reference-reconciliation-03.json` | `0682dfea2771d5fa77f9a1e6cd4c0c6e06a3f1849eaad7e2b827a05a5585f7ce` |
+| `reference-supplemental-03.json` | `506cd79c4ee32d70f3a8590ab600751c05c690c1b07662f991c31ec24d5dc1b1` |
+
+### Protocol decision for review
+
+The graders differed on whether alternate syntax and guaranteed joins
+provide independent evidence. The [protocol](../docs/02-plan/benchmark.md#decide-whether-the-references-are-independent)
+now asks which mistake each method can expose and where it would appear
+in the sample. Only R10 changed its expected result between samples.
+A stable correct answer can still reveal an incorrect calculation.
+
+The proposed Python method would supply a separate derivation for
+limited reads while retaining two SQL executions. It requires a separate
+decision and tested tooling before use. No prior dispute is waived.
+Candidate collection and the [#12 freeze](https://github.com/pavanailabs/sql-safety-gate/issues/12)
+remain blocked.
+
+I used Codex with GitHub issue inspection, Git and local Python to trace
+the requirements through the collector and validator and reconcile the
+records. Exact model build and reasoning effort were unavailable for
+this documentation pass. I checked all 38 IDs against the task file and
+the union of prior and blind disputes, the five local digests, relative
+links and `git diff --check`. The following command passed 71 tests.
+
+```sh
+python -m pytest -q tests/unit/test_collection.py tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py
+```
+
+This documentation change adds no executable behavior. I did not grade
+the queries or rerun the database comparisons in the authoring session.

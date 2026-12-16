@@ -49,6 +49,80 @@ once across versions and fixtures. For example, with three disagreements,
 Pavan reviews those three plus 12 randomly chosen from the remaining 57.
 Resolve any problems he finds before freezing the benchmark.
 
+### Decide whether the references are independent
+
+Apply this test to every task before collecting candidates. In the blind
+record, name the fact being checked, how each reference obtains it, a
+specific error one method could catch in the other and the evidence that
+would reveal it. Assess all material parts of the task. Two methods can
+share the same table or grouping key. A different syntax tree, redundant
+foreign-key join, equivalent predicate or aggregate spelling alone provides
+no independent check.
+
+| Decision | Evidence required | Action |
+| --- | --- | --- |
+| Independent | Both fit the contract and a different calculation or source checks the material risk. For example, subtract distinct owners from the full population to cross-check an anti-join. | Retain both derivations and compare every required output. |
+| Conditional | An alternate source relies on an equality guaranteed only by the pinned generator. | Follow the fixture checks below and obtain Pavan's explicit scope decision. |
+| Insufficient | A shared error could survive both methods on the material risk, or only part of the contract is checked. | Keep both IDs disputed. Revise the second query or propose a replacement task and rerun in a fresh session. |
+
+For writes, derive membership from the task on the original shop and
+compare it with the IDs from the disposable mutation. Check target,
+operation, assigned values, pre-write counts, protection and both limits
+separately. Matching predicates alone cannot verify intent. Keep rollback
+and cleanup evidence even when the IDs agree.
+
+### Check fixture assumptions and coverage
+
+For a conditional reference, state the exact invariant, the generator
+revision and a counterexample outside its scope. Verify it over the full
+relevant population on each required sample and major. Save counts,
+missing and duplicate matches, null handling and differences. For example,
+a catalog price can stand in for a stored price only if every relevant
+line has exactly one matching product and equal prices. Reject a proxy
+that assumes away the very error the task tests. Missing evidence or a
+failed invariant blocks admission. Recheck after any input revision.
+
+For each intended defect, record the affected fixture, a concrete witness
+(row, group, boundary or missing match) and how the wrong result would
+differ. A split order can preserve the correct sum of units while changing
+a mistaken count of lines. The correct output need not change between
+samples. If neither sample exposes the error, revise the fixture or task
+before collection and reverify affected references. Keep all previous
+disputes. Use the task and fixture facts for this check, without consulting
+candidate output or the gate.
+
+### Proposed Python cross-check for simple reads
+
+**Pending approval and implementation.** The current rule requires a
+differently derived second SQL query. Where the supported SQL subset
+forces the same calculation for a lookup or aggregate, allow an independent
+Python calculation to supply the alternative derivation. Retain both
+distinct SQL queries and require three-way agreement. This proposal
+excludes writes and leaves the hand-written timing baseline unchanged.
+
+1. Before collection, document why a different SQL derivation is impractical
+   and obtain Pavan's decision for the task. Give a separate author only
+   the task, schema and frozen synthetic input rows. Keep SQL, prior
+   answers, grader notes and gate output hidden. Implement from those
+   rows without reusing the generator's answer logic or running SQL.
+2. Pin the implementation, dependencies, input digests and author session.
+   A different grader verifies row provenance against each required shop
+   copy and runs the reviewed calculation offline. Never execute candidate
+   code. Compare both SQL outputs on each major and sample with the saved
+   typed Python answer, preserving exact decimals, nulls, multiplicity
+   and requested order. Save all three outputs and comparison results.
+3. Block missing evidence, overlapping sessions or disagreement. Preserve
+   conflicts and rerun after correction under the same review rules.
+   Existing supplemental checks and prior grading notes cannot qualify
+   retroactively.
+
+Before using this route, amend [issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+and the project instructions, align the success criteria and milestones,
+and add tested support for the extra evidence in the collector and
+manifest validator. Tests must reject stale inputs, missing samples,
+author overlap and a wrong Python answer even when both SQL outputs agree.
+Until then, keep insufficient derivations blocked.
+
 ### What the benchmark file must record
 
 | Per-case record | Required evidence |
