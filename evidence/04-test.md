@@ -211,7 +211,8 @@ Candidate generation and the #12 freeze remain pending.
 
 ## [#5 · Reference verification protocol](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 
-16 December 2026 · Stage 4 follow-up to merged PR #31 at `6f4934a`.
+16 December 2026 · [Draft PR #32](https://github.com/pavanailabs/sql-safety-gate/pull/32)
+follows merged PR #31 at `6f4934a`.
 
 ### Attempt 03 review group
 
