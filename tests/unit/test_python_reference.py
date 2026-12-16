@@ -35,6 +35,7 @@ def practice(monkeypatch):
     shop = build_shop("orders-19")
     monkeypatch.setattr(cc, "build_shop", lambda sample: deepcopy(shop))
     monkeypatch.setattr(cc, "tasks", lambda: {"trial": task})
+    monkeypatch.setattr(cc, "APPROVED", {})
     monkeypatch.setitem(cc.APPROVED, "trial", cc.Approval(
         digest(task), "calculator", "practice decision", "limited SQL", count_users))
 
@@ -182,3 +183,8 @@ def test_manifest_requires_shared_evidence(practice, monkeypatch, problem):
         second["python_check"]["grader"] = "other-grader"
     with pytest.raises(ValueError):
         validator.admit(manifest)
+
+
+def test_calculator_cannot_silently_round_a_float():
+    with pytest.raises(ValueError):
+        references.encode_rows(ReadResult((("price", "numeric"),), ((0.1,),)), ordered=False)
