@@ -308,3 +308,22 @@ or prove independence. No benchmark query was authored or graded in this
 pass. The [38 reserved IDs](#attempt-03-review-group) stay mandatory.
 Task decisions, independent authorship, regrading, candidate collection
 and the #12 freeze are outstanding.
+
+## [#5 · Method approvals for ten reads](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+
+16 December 2026 · [Draft PR #34](https://github.com/pavanailabs/sql-safety-gate/pull/34)
+
+Pavan approved the Python verification method for R01, R03, R05, R06,
+R09, P02, P03, P07, P08 and P09. For future registration, use the
+[pinned decision record](https://github.com/pavanailabs/sql-safety-gate/blob/84f91d8000a522caf10c8dd6a8daaf981f8f0d62/evidence/04-test-python-approval.md)
+with the task heading as the fragment, for example
+[R01](https://github.com/pavanailabs/sql-safety-gate/blob/84f91d8000a522caf10c8dd6a8daaf981f8f0d62/evidence/04-test-python-approval.md#r01).
+Keep the rationale separate from the independent author's task packet.
+
+I used Codex with Python to compare the exact approved list and ten
+task digests against the PR #33 checkout, Git to pin the decision and
+GitHub to open the review. Model build and reasoning effort were
+unavailable for this record. All ten are reads and their 20 reserved
+IDs remain in the mandatory group. Git whitespace checks passed.
+No functions were registered and no benchmark SQL was run. All 38
+personal reviews, answer verification and the freeze remain pending.
