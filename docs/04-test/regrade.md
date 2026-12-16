@@ -28,9 +28,16 @@ the benchmark.
    Save and hash the blind assessment before reading the Python functions,
    authoring notes, registration source or task decisions.
 3. For [registered reads](collection.md#python-verification-for-approved-reads),
-   inspect the [functions](../../src/sqlgate/benchmark/python_calculations.py)
-   after sealing the assessment. Verify the source, tests, task file and
-   dependency digests against the [handoff](../../benchmark/python-authoring-01.json).
+   inspect both modules after sealing the assessment. Check each module
+   and its tests against its own handoff. Verify the common task file and
+   dependency lock against both records. Keep the two Python author
+   sessions distinct from each other, the SQL authors and the grader.
+
+   | Batch | Source | Provenance |
+   | --- | --- | --- |
+   | 01 | [Ten calculations](../../src/sqlgate/benchmark/python_calculations.py) | [First handoff](../../benchmark/python-authoring-01.json) |
+   | 02 | [Two date calculations](../../src/sqlgate/benchmark/python_date_calculations.py) | [Second handoff](../../benchmark/python-authoring-02.json) |
+
    Check the author session, function names and decision links using
    metadata only. Keep the rationales and prior grades closed. Run the
    collector using the completed worksheet, the actual revision
@@ -40,8 +47,8 @@ the benchmark.
    rollback and cleanup. Check the task independently of both queries.
    Save the blind assessment and raw collector output separately. Record
    their digests before reading any prior decisions. The current registry
-   covers five result tasks on two samples and five plan tasks on
-   one sample per major. Expect 30 Python answers alongside the 80 SQL
+   covers seven result tasks on two samples and five plan tasks on
+   one sample per major. Expect 38 Python answers alongside the 80 SQL
    comparisons across both majors. Check each registered pair's
    `python_check.runs` for every required key and compare all three answers.
    Do not count a third answer as another benchmark case.
@@ -52,6 +59,9 @@ the benchmark.
    with your saved assessment and retain any counterexample or unverified
    assumption. Never use a supplemental check to waive either SQL reference.
 5. Match each registration to its pinned decision and rationale.
+   Review the [scope decisions after Attempt 04](../../evidence/04-test-attempt-04-decisions.md#scope-decisions)
+   against the sealed assessment. Keep limitations separate from measured
+   agreement. Method approval does not count as personal case review.
    Reconcile with all earlier attempts. Carry forward the union of all
    original disputed case IDs, even when a correction succeeds. Add both
    reserved IDs for each newly disputed task. Preserve author labels per

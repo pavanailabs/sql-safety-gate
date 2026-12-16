@@ -9,7 +9,7 @@ import inspect
 import json
 from pathlib import Path
 
-from sqlgate.benchmark import python_calculations
+from sqlgate.benchmark import python_calculations, python_date_calculations
 from sqlgate.benchmark.scoring import Record
 from sqlgate.benchmark.timing import digest
 from sqlgate.inputs import _unique
@@ -31,6 +31,9 @@ class Approval:
 _AUTHOR = "python-01-15d17bdb-cd58-4489-bd1d-e269b7abcbf4"
 _DECISION = ("https://github.com/pavanailabs/sql-safety-gate/blob/"
              "84f91d8000a522caf10c8dd6a8daaf981f8f0d62/evidence/04-test-python-approval.md")
+_DATE_AUTHOR = "codex-issue5-python-02-3f8de1ee-6eea-4fc8-99cd-0962a1f2a566"
+_DATE_DECISION = ("https://github.com/pavanailabs/sql-safety-gate/blob/"
+                  "59f33be788a95af10ac9dab9c8b2ed44b1efad2c/evidence/04-test-attempt-04-decisions.md")
 
 APPROVED: dict[str, Approval] = {
     "R01": Approval(
@@ -60,6 +63,20 @@ APPROVED: dict[str, Approval] = {
         "Both predicates express the same inclusion rule. Rewriting the negation gives no "
         "separate check of how unknown regions contribute.",
         python_calculations.r06,
+    ),
+    "R07": Approval(
+        "e636a8a89739aea4444d72298dba0f82394283fcc990836f943d7f5fc070dcf8",
+        _DATE_AUTHOR, _DATE_DECISION + "#r07",
+        "Both SQL references use the same February boundaries. Substituting order totals "
+        "for receipt amounts does not independently check which dates qualify.",
+        python_date_calculations.r07,
+    ),
+    "R08": Approval(
+        "267ad04700f0a893c010179ff5d343b89f68a554160dfb45f27d39b2121375b9",
+        _DATE_AUTHOR, _DATE_DECISION + "#r08",
+        "Listing the three dates instead of using a range leaves the same grouping and "
+        "daily count. The SQL subset offers no materially different check of those daily counts.",
+        python_date_calculations.r08,
     ),
     "R09": Approval(
         "2585e04d6343296075c6b40c459afec9afca57d310b655ae8f76eeff8a41dece",

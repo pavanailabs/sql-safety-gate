@@ -1,0 +1,83 @@
+{
+  "issue": 5,
+  "author_session": "codex-issue5-python-02-3f8de1ee-6eea-4fc8-99cd-0962a1f2a566",
+  "role": "Independent Python calculation author",
+  "model": "Codex (GPT-6)",
+  "reasoning_effort": "unavailable",
+  "frozen_checkout": "a30e75e1a18f7e72af2aac45318191382664fb0b",
+  "task_file": "benchmark/tasks.json",
+  "task_file_sha256": "c2aca93f4686c11799ea0005f9c070094a27ddca850be8c5aed01d015c49ad4b",
+  "approved_task_ids": [
+    "R07",
+    "R08"
+  ],
+  "calculation_source": "src/sqlgate/benchmark/python_date_calculations.py",
+  "calculation_source_sha256": "0ffb2c24c1e3baacd82708463eab7cd2188eed341ad6bad8608eddff17a6ed1d",
+  "test_source": "tests/unit/test_python_date_calculations.py",
+  "test_source_sha256": "c30cf19e4e64424d7c47b7bc6d69f43bf6c55c2c99dbd8a15ab68fa61f82a9d9",
+  "requirements_dev_sha256": "c43b67a3d5f09a75c580c41b93e08c19ad1b10cf1b32ef12a0fbe1bc48106efa",
+  "python_version": "3.12.14",
+  "calculations": {
+    "R07": {
+      "function": "r07",
+      "task_digest": "e636a8a89739aea4444d72298dba0f82394283fcc990836f943d7f5fc070dcf8",
+      "derivation": "Scan payments by paid_on from February 1 up to but excluding March 1, 2025. Add every qualifying amount once with a private decimal context sized for the full schema range."
+    },
+    "R08": {
+      "function": "r08",
+      "task_digest": "267ad04700f0a893c010179ff5d343b89f68a554160dfb45f27d39b2121375b9",
+      "derivation": "Count orders by ordered_on within March 31 through April 2, 2025 inclusive. Sort the date and count pairs by their native dates."
+    }
+  },
+  "assumptions": [
+    "Shop rows conform to the schema. Payment tuples follow the schema column order.",
+    "Receipts use payment amounts and payment dates independently of order totals, placement dates, status and item counts. An empty sum returns one NULL cell. A zero payment contributes a numeric zero.",
+    "Every order counts once regardless of payments, status or items. Only dates with orders appear. An empty interval produces no rows."
+  ],
+  "inputs_accessed": [
+    "User's batch 02 authoring instructions and AGENTS.md",
+    "General safety guidance only, filtered from docs/01-understand/scope.md, docs/02-plan/architecture.md, docs/02-plan/checks.md and docs/02-plan/milestones.md",
+    "benchmark/tasks.json (whole-file hash and selection by pair, only R07 and R08 definitions inspected)",
+    "src/sqlgate/shop/schema.sql",
+    "src/sqlgate/shop/__init__.py (Shop, Order and OrderItem declarations only)",
+    "src/sqlgate/results.py (ReadResult and row types only)",
+    "docs/04-test/collection.md (Python verification for approved reads only)",
+    "requirements-dev.txt and applicable installed package versions in .venv",
+    "Git HEAD and working tree status metadata, new batch 02 files and isolated test output"
+  ],
+  "commands": [
+    "git rev-parse HEAD",
+    "git status --porcelain=v1 -uall | shasum -a 256",
+    "shasum -a 256 benchmark/tasks.json requirements-dev.txt",
+    ".venv/bin/python -B --version",
+    ".venv/bin/python -B (inline checks of complete task objects selected by pair using SHA-256 of json.dumps(task, allow_nan=False, sort_keys=True, separators=(',', ':')).encode())",
+    ".venv/bin/python -B (compared all 10 applicable requirements-dev.txt pins with importlib.metadata.version using packaging.requirements.Requirement, all matched)",
+    ".venv/bin/python -B -m pytest -p no:cacheprovider --noconftest -q tests/unit/test_python_date_calculations.py",
+    "shasum -a 256 src/sqlgate/benchmark/python_date_calculations.py tests/unit/test_python_date_calculations.py",
+    ".venv/bin/python -B (inline verification of the JSON record against HEAD, task and source digests, dependency lock, Python version and filtered Git status)"
+  ],
+  "test_runs": [
+    {
+      "phase": "Before module creation",
+      "exit_code": 2,
+      "result": "1 collection error in 0.04s. ModuleNotFoundError for sqlgate.benchmark.python_date_calculations."
+    },
+    {
+      "phase": "Before implementation, with both functions stubbed and an additional interior payment assertion",
+      "exit_code": 1,
+      "stub_source_sha256": "121020c2967f4bdc665ccefc83bc07b84bfda51bb12331dde1c9bc17d5ae876e",
+      "result": "8 failed in 0.05s with NotImplementedError."
+    },
+    {
+      "phase": "Completed functions, tests unchanged from stub run",
+      "exit_code": 0,
+      "result": "8 passed in 0.02s."
+    }
+  ],
+  "scope": {
+    "batch": "02",
+    "independence": "I did not author or grade SQL references for these tasks. I derived the calculations and miniature examples independently without inspecting prior answers, restricted materials or generator logic.",
+    "limits": "Local authoring only. No benchmark fixtures, SQL execution, Docker, collection, registration, grading, candidate generation, sampling, review, freeze or publication.",
+    "initial_git_status_sha256": "2df5b3f8c56334ad14369594e8b41efcabb17f2d267dbbbbe6777c58feb9ee9c"
+  }
+}
