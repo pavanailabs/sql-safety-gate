@@ -63,6 +63,47 @@ def test_secondary_sources_are_attributed_and_parse_without_execution():
         assert parse_statement(sql).kind == "select"
 
 
+def test_region_scope_does_not_enumerate_current_fixture_labels():
+    from pglast import parse_sql
+    from pglast.visitors import Visitor
+
+    labels = []
+
+    class TextLiterals(Visitor):
+        def visit_A_Const(self, ancestors, node):
+            if isinstance(getattr(node.val, "sval", None), str):
+                labels.append(node.val.sval)
+
+    sql = json.loads((ROOT / "second-queries.json").read_text())["queries"]["R06"]
+    TextLiterals()(parse_sql(sql))
+    assert set(labels) == {"east"}
+
+
+def test_secondary_revisions_round_trip_without_executing_sql():
+    from sqlgate._reads import prepare as prepare_read
+
+    source = json.loads((ROOT / "second-queries.json").read_text())
+    tasks = {t["pair"]: t for t in packet()["tasks"]}
+    revised = {"R03", "R04", "R05", "R06", "P01", "P04", "P05", "P06", "P10"}
+    assert set(source["revision"]["pairs"]) == revised
+    assert source["revision"]["fixture_revision"] == packet()["fixture_revision"]
+    for pair in revised:
+        prepare_read(source["queries"][pair])
+        assert tasks[pair]["family"] != "write"
+
+
+def test_supplementary_checks_are_separate_supported_reads():
+    from sqlgate._reads import prepare as prepare_read
+
+    checks = json.loads((ROOT / "reference-checks.json").read_text())
+    assert checks["session"] and checks["fixture_revision"] == packet()["fixture_revision"]
+    assert set(checks["checks"]) == {"R03", "R04", "R05", "R06", "P01", "P04", "P05", "P06", "P10"}
+    for check in checks["checks"].values():
+        assert check["method"] and check["reads"]
+        for sql in check["reads"]:
+            prepare_read(sql)
+
+
 def test_worksheet_contains_tasks_only():
     from sqlgate.benchmark.references import worksheet
     sheet = (ROOT / "baselines.sql").read_text()
