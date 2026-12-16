@@ -81,7 +81,7 @@ Keep this section synchronized with the actual commands as they land.
 
 **Stage 4 · Test.** Run `python -m pytest tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py` and `python -m pytest tests/integration/test_benchmark.py --pg-version=16`, then repeat the integration test with 17. Follow the [benchmark procedure](docs/04-test/benchmark.md) for review sampling, hosted measurements and offline scoring. Practice timings are excluded from the freeze.
 
-For #5, use the [collection guide](docs/04-test/collection.md) to keep the hand-written worksheet independent of the secondary queries. Run `python -m pytest tests/unit/test_collection.py tests/unit/test_python_reference.py` and `python -m pytest tests/integration/test_reference_transport.py --pg-version=16`, then repeat the integration test with 17. These tests never grade benchmark SQL.
+For #5, use the [collection guide](docs/04-test/collection.md) to keep the hand-written worksheet independent of the secondary queries. Run `python -m pytest tests/unit/test_collection.py tests/unit/test_python_reference.py tests/unit/test_python_calculations.py tests/unit/test_python_registration.py` and `python -m pytest tests/integration/test_reference_transport.py --pg-version=16`, then repeat the integration test with 17. These tests never grade benchmark SQL.
 
 [CI](.github/workflows/ci.yml) tests proposed tooling on every PR and push
 to main. The separate [SQL review workflow](.github/workflows/sql-review.yml)
