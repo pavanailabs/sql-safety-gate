@@ -667,7 +667,8 @@ and scoring remain pending.
 
 ## Batch 02 plan pairs
 
-16 December 2026 · [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+16 December 2026 · [Draft PR #40](https://github.com/pavanailabs/sql-safety-gate/pull/40)
+· [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 · [Grading checkout](https://github.com/pavanailabs/sql-safety-gate/tree/9f784334a1e33c88404f4f354c9e9864df89db7d)
 
 **All ten pairs qualify for timing review.** Both statements in every
