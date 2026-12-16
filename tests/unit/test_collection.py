@@ -161,6 +161,7 @@ def test_exact_answer_transport_preserves_duplicates_nulls_and_decimal_type():
 
 def test_disagreement_is_retained_on_one_version_and_fixture(monkeypatch):
     from sqlgate.benchmark import references
+    monkeypatch.setattr(references.crosscheck, "APPROVED", {})
 
     @contextmanager
     def sandbox(major, *, sample, previews):
@@ -201,6 +202,7 @@ def test_write_requires_verified_capture_and_unique_original_ids(problem):
 
 def test_late_failure_retains_disagreements_without_claiming_completion(monkeypatch, tmp_path):
     from sqlgate.benchmark import references
+    monkeypatch.setattr(references.crosscheck, "APPROVED", {})
     from sqlgate.sandbox import SandboxError
 
     @contextmanager

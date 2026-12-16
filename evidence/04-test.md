@@ -272,3 +272,39 @@ python -m pytest -q tests/unit/test_collection.py tests/unit/test_benchmark.py t
 
 This documentation change adds no executable behavior. I did not grade
 the queries or rerun the database comparisons in the authoring session.
+
+## [#5 · Python verification for approved reads](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+
+16 December 2026 · [Draft PR #33](https://github.com/pavanailabs/sql-safety-gate/pull/33)
+from `stage/04-test` after PR #32 merged at `c9d35e6`.
+
+I used Codex for repository inspection, test design, Python implementation,
+private Docker checks, issue alignment and PR preparation. Comparing the
+collector with the offline validator exposed where evidence could be
+silently lost. Exact model build and reasoning effort were unavailable
+for this pass.
+
+- [Initial failing tests](https://github.com/pavanailabs/sql-safety-gate/commit/ca9856695106ea65609f830ca69ffc2bbd3950f1)
+  showed that an unregistered Python claim passed verification. Further
+  regressions caught a missing approved pair and acceptance of floating
+  point answers. I corrected a practice test that counted an empty product
+  table and therefore agreed with its deliberately wrong zero. It now
+  counts a populated user table.
+- [Collection](../docs/04-test/collection.md#python-verification-for-approved-reads)
+  keeps both SQL outputs. The Python calculation can supply independence
+  for an approved read. Evidence includes the task, source, dependency
+  lock, input and reference digests. Admission checks every required
+  answer and both case records. Writes and reference timings are unchanged.
+- `python -m pip check` and `python -m pytest -q tests/unit` passed
+  (403 tests). `python -m pytest -q tests/integration/test_reference_transport.py --pg-version=16`
+  and the same command with `--pg-version=17` passed three tests per major.
+  These checks compared full synthetic shops with private copies, detected
+  a different sample and collected practice counts through all three
+  methods. Local Markdown links and Git whitespace checks passed.
+
+The reviewed registry starts empty. An in-process function must be trusted
+before registration. The validator cannot authenticate a human decision
+or prove independence. No benchmark query was authored or graded in this
+pass. The [38 reserved IDs](#attempt-03-review-group) stay mandatory.
+Task decisions, independent authorship, regrading, candidate collection
+and the #12 freeze are outstanding.

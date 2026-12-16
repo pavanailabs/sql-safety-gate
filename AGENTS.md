@@ -81,7 +81,7 @@ Keep this section synchronized with the actual commands as they land.
 
 **Stage 4 · Test.** Run `python -m pytest tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py` and `python -m pytest tests/integration/test_benchmark.py --pg-version=16`, then repeat the integration test with 17. Follow the [benchmark procedure](docs/04-test/benchmark.md) for review sampling, hosted measurements and offline scoring. Practice timings are excluded from the freeze.
 
-For #5, use the [collection guide](docs/04-test/collection.md) to keep the hand-written worksheet independent of the secondary queries. Run `python -m pytest tests/unit/test_collection.py` and `python -m pytest tests/integration/test_reference_transport.py --pg-version=16`, then repeat the integration test with 17. These tests never grade benchmark SQL.
+For #5, use the [collection guide](docs/04-test/collection.md) to keep the hand-written worksheet independent of the secondary queries. Run `python -m pytest tests/unit/test_collection.py tests/unit/test_python_reference.py` and `python -m pytest tests/integration/test_reference_transport.py --pg-version=16`, then repeat the integration test with 17. These tests never grade benchmark SQL.
 
 [CI](.github/workflows/ci.yml) tests proposed tooling on every PR and push
 to main. The separate [SQL review workflow](.github/workflows/sql-review.yml)
@@ -98,7 +98,7 @@ Keep setup privileges and shell commands out of candidate execution.
 - Use typed Python at module boundaries. Keep PostgreSQL-specific parsing and database I/O in the adapter and runner. Pass observations to a deterministic policy engine. Keep renderers and the Action free of duplicate policy rules.
 - Validate the whole parsed statement against the supported subset. Bind data values and compose identifiers safely. Never interpolate candidate text into shell commands.
 - Keep policy in `sqlgate.toml`. Test equality and both sides of a limit. A missing expectation gets **intent not verified**. Never infer correctness from a successful execution.
-- Follow the [benchmark protocol](docs/02-plan/benchmark.md#verify-expected-answers). Never write and grade a query in the same session. Verify every answer with a hand-written reference and a differently written second query. Pavan reviews all disagreements and a random 20% of the rest. Record who verified each case and how in the benchmark file.
+- Follow the [benchmark protocol](docs/02-plan/benchmark.md#verify-expected-answers). Never write and grade a query in the same session. Verify every answer with a hand-written reference and a differently written second query. For an approved simple read only, an [independent offline calculation](docs/04-test/collection.md#python-verification-for-approved-reads) can supply the different derivation. Keep both SQL checks and require all three answers to agree. Keep the Python author separate from SQL authors and graders. Pavan reviews all disagreements and a random 20% of the rest. Record who verified each case and how in the benchmark file.
 - Collect reference timings on GitHub Actions `ubuntu-latest`. Report five-run medians relative to a same-job baseline, plan costs and runner details for each result. Record revisions, errors and exclusions. Never tune on scored flaws. Document calibration in the [calibration record](docs/01-understand/success.md#plan-cost-calibration).
 
 ## Branches and pull requests

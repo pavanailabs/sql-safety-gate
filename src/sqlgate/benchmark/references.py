@@ -8,6 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from sqlgate._writes import WritePreview
+from sqlgate.benchmark import crosscheck
 from sqlgate.benchmark.scoring import MAJORS, Record
 from sqlgate.benchmark.timing import digest
 from sqlgate.benchmark.verify import _agree
@@ -85,6 +86,8 @@ def prepare(data: Record, second: Record, sheet: str, author: str, grader: str) 
 
 
 def _cell(value: Cell) -> str:
+    if isinstance(value, float):
+        raise ValueError("use Decimal for exact numeric answers")
     if isinstance(value, Decimal):
         if not value.is_finite():
             raise ValueError("non-finite answer")
@@ -120,6 +123,8 @@ def collect(pairs: list[Record], grader: str, verifier: str, *, progress: Record
         grader.strip() == ref["session"].strip() for pair in pairs for ref in pair["references"]
     ):
         raise ValueError("independent grading session and verifier required")
+    if not crosscheck.APPROVED.keys() <= {p["task"]["pair"] for p in pairs}:
+        raise ValueError("missing approved Python pair")
     records = {}
     report = {} if progress is None else progress
     report.update(status="incomplete", fixture_revision=_fixture_revision(),
@@ -131,12 +136,22 @@ def collect(pairs: list[Record], grader: str, verifier: str, *, progress: Record
             grader=grader, verifier=verifier,
             method="original IDs and rollback" if task["family"] == "write" else "typed rows",
         )
+        if task["pair"] in crosscheck.APPROVED:
+            record = records[task["pair"]]
+            details = crosscheck.metadata(task, record["references"], grader)
+            record.update(method="typed rows with Python", python_check=dict(details, runs={}))
     samples = sorted({s for p in pairs for s in p["task"]["samples"]})
     for major in MAJORS:
         for sample in samples:
             selected = [p["task"] for p in pairs if sample in p["task"]["samples"]]
             writes = any(t["family"] == "write" for t in selected)
             with sandbox(major, sample=sample, previews=writes) as stack:
+                if any(t["pair"] in crosscheck.APPROVED for t in selected):
+                    shop = crosscheck.build_shop(sample)
+                    with stack.case() as copy:
+                        if crosscheck.fingerprints(shop) != (copy.counts, copy.digests):
+                            raise ValueError("Python inputs differ from private copy")
+                    input_hash = crosscheck.input_digest(shop)
                 for task in selected:
                     record = records[task["pair"]]
                     key = major + "/" + sample
@@ -157,6 +172,14 @@ def collect(pairs: list[Record], grader: str, verifier: str, *, progress: Record
                         answers = [encode_rows(r, ordered=task["ordered"]) for r in reads]
                         contract = all([list(c) for c in r.columns] == task["columns"] for r in reads)
                     record["outputs"][key] = answers
+                    if "python_check" in record:
+                        calculation = crosscheck.APPROVED[task["pair"]].calculate
+                        result = calculation(shop)
+                        if crosscheck.input_digest(shop) != input_hash:
+                            raise ValueError("calculation changed its input")
+                        third = encode_rows(result, ordered=task["ordered"])
+                        record["python_check"]["runs"][key] = dict(input_digest=input_hash, answer=third)
+                        contract = contract and _agree([answers[0], third], False)
                     if not contract or not _agree(answers, write):
                         if not record["conflicts"]:
                             report["disputed"].extend(task["case_ids"])

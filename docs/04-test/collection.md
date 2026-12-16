@@ -92,6 +92,47 @@ including an unknown region. The generator's named regions do not
 restrict the domain of the nullable text column. A passing run on the
 fixed vocabulary alone cannot establish coverage of a new region.
 
+## Python verification for approved reads
+
+Use this option only when a simple lookup or aggregate cannot support
+a materially different SQL derivation. Both SQL statements remain
+mandatory. Writes always follow the original procedure.
+
+1. Record Pavan's dated decision for the exact task, why SQL alone falls
+   short and an immutable link to that decision. Keep every earlier dispute.
+   A separate author receives the task, schema and synthetic rows only.
+   They write a self-contained, pure function accepting `Shop` and returning
+   `ReadResult`. Use exact integers, dates and Decimal values. No SQL,
+   files, network, candidate imports, mutations or shared answer logic.
+2. Review the function and its imports as trusted tooling before running it.
+   Use a dedicated source file with only standard library and project types.
+   Pin the checkout, Python 3.12 environment and `requirements-dev.txt`.
+   Register the reviewed function in
+   [APPROVED](../../src/sqlgate/benchmark/crosscheck.py) under its pair ID.
+   Construct `Approval(task_digest, author, decision, reason, calculate)`
+   with the literal digest of the complete task object from
+   `benchmark/tasks.json` using `sqlgate.benchmark.timing.digest`, the
+   independent author session, decision link, rationale and function.
+   Never compute the approval digest dynamically at import time.
+3. A fresh grader runs the existing collector command from the reviewed
+   root. No extra flag or script path is accepted. On each major and sample
+   the collector compares all six generated table counts and fingerprints
+   with a private copy. It computes a SHA-256 digest of the synthetic rows,
+   runs the function on those rows and detects changed inputs. Direct
+   Python calls run in the grader process. The Docker sandbox protects SQL
+   execution only. Never register unreviewed or candidate-supplied code.
+4. Keep both SQL strings in `outputs[major/sample]`. Copy the separate
+   `python_check` record unchanged into both manifest cases. It binds the
+   task, references, fixture, decision, sessions, function, source file and
+   dependency lock to `runs[major/sample]` with `input_digest` and typed
+   `answer`. Retain the raw report and its conflicts. Any disagreement
+   keeps both IDs disputed. A missing run or failed copy check blocks use.
+   Rerun after changes. Admission checks the saved evidence without calling
+   the calculation. Reviewers still verify identity, code and raw records.
+
+The [practice tests](../../tests/unit/test_python_reference.py) show
+registration using invented decisions. They confer no benchmark approvals.
+
 ## After reference agreement
 
 Only then collect two distinct unedited AI statements per task. Record
@@ -112,7 +153,7 @@ Leave slow labels and the freeze pending under
 ## Test the handoff without grading benchmark queries
 
 ```sh
-python -m pytest tests/unit/test_collection.py
+python -m pytest tests/unit/test_collection.py tests/unit/test_python_reference.py
 python -m pytest tests/integration/test_reference_transport.py --pg-version=16
 python -m pytest tests/integration/test_reference_transport.py --pg-version=17
 ```

@@ -25,7 +25,10 @@ the benchmark.
    [independence criteria](../02-plan/benchmark.md#decide-whether-the-references-are-independent)
    and record a [coverage witness](../02-plan/benchmark.md#check-fixture-assumptions-and-coverage)
    for each intended defect. Keep prior review lists closed during this step.
-3. Run the collector using the completed worksheet, the actual revision
+3. For [registered reads](collection.md#python-verification-for-approved-reads),
+   verify the separate Python author's provenance and the task decision.
+   Inspect the calculation after your blind analysis. Check all three
+   outputs on each required version and fixture. Run the collector using the completed worksheet, the actual revision
    author label and a new output path. Use both required Docker majors and
    every required sample. Capture both outputs, exact types, duplicates,
    ordering when requested, write targets, assignments, intended IDs,
