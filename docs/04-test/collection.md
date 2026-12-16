@@ -1,7 +1,10 @@
 # Prepare the synthetic shop references
 
 [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
-starts with 30 tasks. There are no verified pairs yet. Keep the
+has verified reference answers for all 30 tasks on the frozen shop.
+[Attempt 05](../../evidence/04-test.md#attempt-05-reference-verification)
+cleared the way for [candidate collection](#after-reference-agreement).
+No candidate pairs have been collected. Keep the
 [benchmark protocol](../02-plan/benchmark.md) in force throughout.
 
 ## For the hand-written baseline author
