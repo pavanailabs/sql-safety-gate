@@ -1,14 +1,14 @@
 # Stage 4 — Test
 
 15 December 2026 · [Issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
-· [Draft PR #29](https://github.com/pavanailabs/sql-safety-gate/pull/29)
+· [Merged PR #29](https://github.com/pavanailabs/sql-safety-gate/pull/29)
 from `stage/04-test` into `main` at `995cb32`.
 
 ## Status and dependency
 
 **0 of 30 verified pairs.** [#5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 is open. The [Week 1 verification criterion](../docs/02-plan/milestones.md)
-remains unmet. This draft keeps #12 open. No candidate collection,
+remains unmet. The tooling PR left #12 open. No candidate collection,
 independent grades, personal review by Pavan, slow labels, freeze,
 calibration or benchmark scores are claimed.
 
@@ -91,3 +91,67 @@ two artifacts. These are the original nanoseconds in execution order.
 
 Both [SQL review artifacts](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49591400365)
 said **no SQL was reviewed**. This tooling PR changed no case files.
+
+## [#5 · Prepare the shop tasks and second queries](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+
+16 December 2026 · [Draft PR #30](https://github.com/pavanailabs/sql-safety-gate/pull/30)
+from `stage/04-test` into `main` at `4fea7c5`. After #29 merged I
+fast-forwarded the existing Stage 4 branch and opened this follow-up PR
+for the requested preparation work. Issue #5 and the #12 freeze stay open.
+
+### Scope and authorship
+
+The [task register](../benchmark/tasks.json) reserves 60 neutral case
+IDs across 10 result, 10 plan and 10 write tasks. It pins the fixture
+digest, sample variations, output contracts or permitted write targets
+and sampling seed 20261215. The [blank worksheet](../benchmark/baselines.sql)
+keeps the baseline author separate from the secondary SQL. Use the
+[collection guide](../docs/04-test/collection.md) before reading the
+secondary queries.
+
+I used Codex with `gpt-6.3-astra` and `high` reasoning effort to design
+contrasting tasks, separate authorship from grading and test failure
+handling. I used the terminal for Git, pytest and Docker, the GitHub
+connector for dependency, PR and CI checks, and GitHub CLI to inspect
+workflow artifacts. Author session `shop-05-reference-author-01` wrote
+30 secondary queries. I checked their structure and supported syntax
+only. This session must never execute them for grading or approve their
+answers.
+
+**0 of 30 pairs verified.** The hand-written baselines and independent
+reference comparisons are pending. No candidate generation, selection,
+exclusions, disagreements, review draw, personal approvals or benchmark
+labels are claimed. A fresh grader must compare both sources across the
+required samples on both versions. Preserve all disputed IDs before
+sampling. Pavan reviews every dispute and the seeded 20% of the rest.
+
+### Tests and limitations
+
+- [Tests first](https://github.com/pavanailabs/sql-safety-gate/commit/d7bc7b3ea4d3fbcb9aadcce8e3045e1c0bf5b182)
+  produced 19 unit failures and one integration failure per major before
+  implementation. The [unit tests](../tests/unit/test_collection.py)
+  cover task coverage, distinct sessions, missing inputs, exact decimal
+  and null transport, conflicts, ID uniqueness and rollback evidence.
+- [Two more failing tests](https://github.com/pavanailabs/sql-safety-gate/commit/b57a464094bca2d443333594a186f84294c12e94)
+  preceded the fix for empty fixture lists and lost disagreements when
+  cleanup fails. Partial output stays incomplete and cannot overwrite
+  a previous attempt.
+- `python -m pip check`, `python -m pytest tests/unit` (371 passed),
+  `python -m pytest tests/unit/test_collection.py` (21 passed), local
+  documentation links and `git diff --check` passed. The
+  [practice transport test](../tests/integration/test_reference_transport.py)
+  passed separately with `--pg-version=16` and `--pg-version=17`.
+- The original local integration session was interrupted. Its results
+  are excluded. I verified the orphaned PostgreSQL 17 Compose project's
+  checkout, service identities and temporary storage before removing
+  those two containers and their private network. The project inventory
+  then confirmed no remaining containers, networks or volumes.
+- At `994ff53`, the two [SQL review artifacts](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49712862220)
+  reported **no SQL was reviewed**. The two [timing artifacts](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49712861727)
+  recorded only the existing batch-count self-comparison. Both were
+  correctly excluded from benchmark admission.
+- [PR CI at 994ff53](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49712862096)
+  runs the full integration suite independently on
+  [PostgreSQL 16](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49712862096/job/153137355984)
+  and [PostgreSQL 17](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49712862096/job/153137356398).
+  See the PR for final checks on the evidence commit.
