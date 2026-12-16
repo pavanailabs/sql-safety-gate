@@ -1,12 +1,21 @@
 # Stage 4 — Test
 
+## Current status
+
+[Attempt 05](#attempt-05-reference-verification) verified reference
+answers for all 30 tasks within the approved shop scope. Candidate
+collection can begin. No candidate pairs have been verified.
+
+## Scoring and timing tools
+
 15 December 2026 · [Issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
 · [Merged PR #29](https://github.com/pavanailabs/sql-safety-gate/pull/29)
 from `stage/04-test` into `main` at `995cb32`.
 
-## Status and dependency
+### Status and dependency
 
-**0 of 30 verified pairs.** [#5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+At the time of PR #29, the project had **0 of 30 verified candidate pairs**.
+[#5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 is open. The [Week 1 verification criterion](../docs/02-plan/milestones.md)
 remains unmet. The tooling PR left #12 open. No candidate collection,
 independent grades, personal review by Pavan, slow labels, freeze,
@@ -431,3 +440,98 @@ A fresh grader must independently assess those assumptions.
   alongside 80 SQL comparisons. No benchmark SQL was graded here.
   All [38 mandatory reviews](#attempt-03-review-group) remain pending,
   as do candidate collection and the #12 freeze.
+
+## Attempt 05 reference verification
+
+16 December 2026 · [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+· [Frozen checkout after PR #37](https://github.com/pavanailabs/sql-safety-gate/tree/2f2f82fbc909f0eeea4d6044deb3416777b81519)
+
+**Ready for candidate collection.** The independent grader found no
+remaining reference blockers within the approved scope. The 30 tasks
+cover ten result checks, ten plan checks and ten write checks.
+
+| Recorded check | PostgreSQL 16 | PostgreSQL 17 |
+| --- | ---: | ---: |
+| Result comparisons across two samples | 20/20 | 20/20 |
+| Plan answer comparisons | 10/10 | 10/10 |
+| Write ID comparisons | 10/10 | 10/10 |
+| Additional Python answers matching both SQL answers | 19/19 | 19/19 |
+| Verified write rollbacks | 10/10 | 10/10 |
+
+Each version covered the same tasks. The Python checks and rollbacks
+provide additional evidence for those comparisons. The grader also
+reported agreement on 26 supplemental checks from 50 reads.
+
+### How the references were checked
+
+| Method | Tasks |
+| --- | --- |
+| Both SQL references plus independent Python | R01, R03, R05, R06, R07, R08, R09, P02, P03, P07, P08, P09 |
+| Independently derived SQL | R04, R10, P05, P06 |
+| SQL relying on accepted shop assumptions | R02, P01, P04, P10 |
+| Original ID selection and rolled-back mutation | W01–W10 |
+
+[Batch 02](../benchmark/python-authoring-02.json) resolved the R07 and
+R08 date checks. R07 used receipt amounts and payment dates. The shop
+has no delayed or partial payments. R08 returned the populated dates in
+order. The database interval had no missing day.
+
+The [six scope decisions](04-test-attempt-04-decisions.md#scope-decisions)
+still apply. R01 excludes empty orders. P02 accepts NULL for an empty
+sum, which the selected database order did not exercise. R02 relies on
+the correspondence between paid status and receipt existence. P01 and
+P04 rely on unchanged catalog prices. P10 covers the paid lookup only.
+A candidate must still preserve an unpaid order with a NULL amount.
+The paid example alone cannot establish that behavior.
+
+The grader checked assignment literals in the SQL. The collector saved
+affected IDs and matching before/after counts and fingerprints. It did
+not capture updated values. Cleanup evidence comes from successful
+sandbox exits that require verified removal.
+
+### Verification record
+
+A fresh Codex session (`codex-grade05-b5a0afee-2ce5-4b5e-9dab-26578bf1aefe`)
+reported GPT-6 with exact build and reasoning effort unavailable. It
+[sealed the blind assessment](../docs/04-test/regrade.md) before inspecting
+the Python functions. It used Python 3.12.14 and the private Docker
+collector on both majors. Separate author and grader labels preserve
+the declared roles. File hashes alone cannot authenticate independence.
+
+For this evidence PR I used Codex with Python to check both authoring
+handoffs, task and source digests, typed answers against the sealed
+expectations, rollback records and dispute history. I used Git and the
+GitHub CLI to check the published diff and workflows. This kept the
+evidence audit separate from grading. Exact model build and reasoning
+effort were unavailable for this pass. I did not rerun benchmark SQL.
+
+All 146 Stage 4 unit tests passed with the following command. I also
+verified the relative links, all five hashes, the review group and
+Git whitespace checks.
+
+```sh
+python -m pytest -q tests/unit/test_collection.py tests/unit/test_python_registration.py tests/unit/test_python_reference.py tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py tests/unit/test_python_calculations.py tests/unit/test_python_date_calculations.py
+```
+
+The five files remain local under `benchmark/`. Use the frozen checkout
+above for historical hash checks, including the documentation and
+evidence log as they existed during grading.
+
+| Attempt 05 file | SHA-256 |
+| --- | --- |
+| `reference-attempt-05.json` | `e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d` |
+| `reference-blind-assessment-05.json` | `1a526111ad8335fce3feb9ee529e16de223df3451ea4a98183bb73778d771d6c` |
+| `reference-digests-05.json` | `ccbb09bf2ed96ed495883f9ba61d6aa12d93292b06d8448c59020684e3a41474` |
+| `reference-reconciliation-05.json` | `5c7a1ca337178f26b99d5da6e3b442d75f3186e71b0f9a926eaba389231909d0` |
+| `reference-supplemental-05.json` | `0c9f707a099dff04f9d1ce83f8b8a5258b553d72e1ef13f5e109e2939e447028` |
+
+### Remaining work
+
+[Collect two distinct, unedited AI outputs per task](../docs/04-test/collection.md#after-reference-agreement)
+and grade them in a separate session. No new disputes arose.
+All [38 mandatory case IDs](#attempt-03-review-group) remain pending
+personal review. If no further disputes arise, the seeded draw will
+add five of the other 22 cases. No draw or personal review has occurred.
+Hosted performance labels, calibration and the
+[#12 freeze](https://github.com/pavanailabs/sql-safety-gate/issues/12)
+remain pending.

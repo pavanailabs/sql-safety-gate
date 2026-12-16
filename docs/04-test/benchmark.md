@@ -2,10 +2,11 @@
 
 [Issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
 depends on the [#5 collection](https://github.com/pavanailabs/sql-safety-gate/issues/5).
-There are **0 of 30 verified pairs** in this checkout. No benchmark has
-been frozen. Start with the [baseline worksheet and grading handoff](collection.md)
-before following the [Stage 2 protocol](../02-plan/benchmark.md).
-The tooling PR has merged. Collection continues on the Stage 4 branch.
+[Attempt 05](../../evidence/04-test.md#attempt-05-reference-verification)
+verified the references for **30 of 30 tasks**. There are **0 of 30
+verified candidate pairs**. The next step is to
+[collect unedited outputs](collection.md#after-reference-agreement).
+Hosted labels, calibration and the benchmark freeze remain pending.
 
 ## Run the tooling tests
 
