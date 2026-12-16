@@ -4,9 +4,11 @@
 
 [Attempt 05](#attempt-05-reference-verification) verified reference
 answers for all 30 tasks within the approved shop scope.
-[Batch 01](#batch-01-result-pairs) qualified **10 of 30 candidate pairs**
-for collection. The ten plan pairs, ten write pairs and personal reviews
-remain outstanding. The benchmark is still open for collection.
+Independent graders have checked **20 of 30 candidate pairs**.
+[Batch 01](#batch-01-result-pairs) qualified ten result pairs for
+collection. [Batch 02](#batch-02-plan-pairs) cleared ten plan pairs
+for later timing review. Performance labels remain pending.
+The next step is to collect and grade the ten write pairs.
 
 ## Scoring and timing tools
 
@@ -662,3 +664,117 @@ With no changes, seed `20261215` selects five of the other 22 cases.
 open. Hosted slow labels, calibration, the
 [#12 freeze](https://github.com/pavanailabs/sql-safety-gate/issues/12)
 and scoring remain pending.
+
+## Batch 02 plan pairs
+
+16 December 2026 · [Draft PR #40](https://github.com/pavanailabs/sql-safety-gate/pull/40)
+· [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+· [Grading checkout](https://github.com/pavanailabs/sql-safety-gate/tree/9f784334a1e33c88404f4f354c9e9864df89db7d)
+
+**All ten pairs qualify for timing review.** Both statements in every
+pair were supported, differed in their parsed structure and matched the
+[Attempt 05 answers](#attempt-05-reference-verification) on both majors.
+There were no missing observations, execution failures, exclusions,
+new disputes or replacements for correctness.
+
+| Independent grading on `multi-item` | PostgreSQL 16 | PostgreSQL 17 |
+| --- | ---: | ---: |
+| Typed results matching the verified answer | 20/20 | 20/20 |
+| Read-only rollbacks acknowledged | 20/20 | 20/20 |
+| Disposable copies removed | 20/20 | 20/20 |
+| Private stacks removed | 1/1 | 1/1 |
+
+The grader ran each statement once per major on a fresh synthetic shop
+copy with 100,000 order items. The 40 observations cover 20 statements.
+The grader used no gate verdicts, plans or timings.
+
+### What the grader checked
+
+| Standard | Deliberate inefficiency | Correctness check for both statements |
+| --- | --- | --- |
+| P01-a | P01-b | Return the selected line's quantity and stored unit price in that order. |
+| P02-a | P02-b | Sum all line quantities for order 317, including repeated quantities. |
+| P03-a | P03-b | Count each line for product 173 once, regardless of quantity. |
+| P04-a | P04-b | Include both endpoints and sum quantity times stored unit price across 50 lines. |
+| P05-a | P05-b | Retrieve the date and status from the selected line's single owning order. |
+| P06-a | P06-b | Follow the line's product key to one catalog name. |
+| P07-a | P07-b | Count every line for orders 12001 through 12010 inclusive. |
+| P08-a | P08-b | Group units by the requested products with sales, regardless of payment. |
+| P09-a | P09-b | Count each item line on orders placed by user 117 once. |
+| P10-a | P10-b | Retain the owning order when a receipt is absent and return a NULL amount. |
+
+The [approved scope](04-test-attempt-04-decisions.md#scope-decisions)
+limits what these matches establish. P01 and P04 use a shop where
+catalog and stored prices agree. P02 has matching lines, so the grader
+checked the empty sum's NULL result only by reading the SQL. P10 has
+a payment. The grader checked both left joins and their filters for
+unpaid-order retention. The run covered neither unpaid nor partial payments.
+
+### Batch 02 authorship and audit
+
+Each author produced ten unedited first attempts in a separate Codex
+session. Batch 02A used standard prompts. Batch 02B deliberately requested
+arithmetic on a stored identifier in a filter while preserving the task.
+This concentrates the sample on computed predicates. The prompts alone
+cannot establish a slowdown or show how often it occurs.
+
+| Role | Recorded session |
+| --- | --- |
+| 02A author | `codex-02A-01-f2c35ef34090477eb1475cb7afc46d81` |
+| 02B author | `plans-02B-01-4f15b72a-d060-4ff7-af56-0a40d3fba7aa` |
+| Independent grader | `codex-b02-a01-5395e1b6-f254-4f67-96d8-8b4b2cca1ebd` |
+
+The fresh grader received shuffled IDs, task contracts, unedited SQL and
+typed reference answers. It recorded task fit before comparing rows,
+then sealed the observations and grades. I verified the seal and the
+static assessment digest before opening the private mapping. I matched
+each blind ID to the original SQL bytes and reconstructed all 20 prompts.
+
+I used Codex with GPT-6 and Python 3.12.14 to reproduce the reconciliation
+from the saved evidence without rerunning candidate SQL. Python checked
+column names and types, dates, decimals, NULLs and row frequencies across
+all 40 comparisons. No task required row ordering. I used Git and GitHub
+to verify the proposed files and workflows. The authors and grader each
+reported a separate GPT-6 session. Exact model builds, reasoning effort
+and generation settings were unavailable.
+
+The audit checked 13 inputs, including the five
+[Attempt 05 records](#verification-record). The table lists the other
+eight inputs and the reconciliation under local `benchmark/` paths.
+The hashes allow integrity checks with the original files. Identity
+and cleanup rely on the recorded session and sandbox evidence.
+
+| Local file | SHA-256 |
+| --- | --- |
+| `batch-02-blind/INSTRUCTIONS.md` | `d4cbcb622d2329a855375e06f1f30294ef1f21e440852935b8beaeaed4726cf0` |
+| `batch-02-blind/SHA256SUMS-01.txt` | `06a1162d02a0caa9dbcd9dc69abc45b897a572991c4fc77f298b22a3520da6ba` |
+| `batch-02-blind/grades-01.json` | `ad1481a88652d4ce9ef0c69f7c61c2071480b96d2f9a1a18df63d1e49b41b49b` |
+| `batch-02-blind/observations-01.json` | `0b4653e347a898a02c8dd282ddc42d55e04a60baeb9cf862f17f8d124ce90a5f` |
+| `batch-02-blind/packet.json` | `355839c9f2f5c93dceaee308dd89cc592177209cf5c149bf30f1e6abc8e108eb` |
+| `batch-02-private/mapping.json` | `c8a0e3a4fd0eb050d86be935a5c036b1fd86c5da05180d1edf180225192e1c2f` |
+| `batch-02-private/reconciliation-01.json` | `543f25a4b4528dc5b41efd98d90840e1c2dffe08902c1d28699485a3bbd27a33` |
+| `candidate-plans-a-01.json` | `d538713f2aaa9021fb52ba168e18a270fd37abee441c72ff88ab21049d738e40` |
+| `candidate-plans-b-01.json` | `c46eebd13c749d385bdbe0148bbead7d9a9dcf6cda8f0a7108075194b5ab561e` |
+
+### Batch 02 checks and next steps
+
+I reran the [Stage 4 checks](#checks-and-remaining-work). The dependency
+check, 146 unit tests and four practice integration tests on each of
+PostgreSQL 16 and 17 passed. These tests exercise the tooling separately
+from the independent grading run.
+
+All 20 plan case IDs remain in the [38 mandatory reviews](#attempt-03-review-group).
+After collecting and grading W01–W10, combine any new disputes before the
+[seeded draw](../docs/04-test/benchmark.md#prepare-the-independent-record).
+If the pool stays unchanged, seed `20261215` selects five of the other 22
+cases. No draw or personal review has occurred.
+
+[Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5) stays
+open through collection and review. After manifest admission,
+[#12](https://github.com/pavanailabs/sql-safety-gate/issues/12) requires
+[hosted five-run medians](../docs/04-test/benchmark.md#collect-and-inspect-timings)
+against the same-job hand-written baseline. On both majors the slow
+candidate must take at least 5× as long and add at least 20 ms. Its
+control must stay within 2× on both. Until then, all ten pairs have
+performance labels pending. This PR has no manifest, so the timing
+workflow runs practice SQL only.

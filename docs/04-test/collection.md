@@ -4,8 +4,11 @@
 has verified reference answers for all 30 tasks on the frozen shop.
 [Attempt 05](../../evidence/04-test.md#attempt-05-reference-verification)
 cleared the way for [candidate collection](#after-reference-agreement).
-[Batch 01](../../evidence/04-test.md#batch-01-result-pairs) qualified all
-ten result pairs for collection. Plan and write pairs remain outstanding.
+[Batch 01](../../evidence/04-test.md#batch-01-result-pairs) qualified
+the ten result pairs for collection.
+[Batch 02](../../evidence/04-test.md#batch-02-plan-pairs) verified the
+correctness of both candidates in each plan pair. The ten write tasks
+W01–W10 remain to be collected and graded.
 Follow the [benchmark protocol](../02-plan/benchmark.md) throughout.
 
 ## For the hand-written baseline author
@@ -152,6 +155,13 @@ records. Preserve the observations and grades with their checksums before
 unblinding. Check the seal, coverage, comparisons and cleanup first.
 Then match the graded statements to the original bytes and record any
 exclusions or disputes. Keep these records outside the gate inputs.
+
+For plan pairs, check both statements against the task and the verified
+`multi-item` answer on PostgreSQL 16 and 17. Record which conditions the
+fixture actually exercises and which the grader checked only by reading
+the SQL. An intentionally inefficient prompt documents how a candidate
+was generated. Only [hosted measurements](benchmark.md#collect-and-inspect-timings)
+can establish a slow label.
 
 Combine all original disputes before the random draw. Use the preselected
 seed `20261215` and the [review procedure](benchmark.md#prepare-the-independent-record).
