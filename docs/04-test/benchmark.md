@@ -3,10 +3,12 @@
 [Issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
 depends on the [#5 collection](https://github.com/pavanailabs/sql-safety-gate/issues/5).
 [Attempt 05](../../evidence/04-test.md#attempt-05-reference-verification)
-verified the references for **30 of 30 tasks**. There are **0 of 30
-verified candidate pairs**. The next step is to
-[collect unedited outputs](collection.md#after-reference-agreement).
-Hosted labels, calibration and the benchmark freeze remain pending.
+verified the references for **30 of 30 tasks**.
+[Batch 01](../../evidence/04-test.md#batch-01-result-pairs) qualified
+**10 of 30 candidate pairs** for collection. These are the result tasks.
+[Collect unedited outputs](collection.md#after-reference-agreement)
+for the ten plan and ten write tasks before locking the review pool.
+Personal reviews, hosted labels, calibration and the freeze remain pending.
 
 ## Run the tooling tests
 
