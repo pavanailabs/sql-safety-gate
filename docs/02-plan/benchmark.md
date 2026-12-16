@@ -39,7 +39,7 @@ Give a fresh grading session the task, frozen queries and samples without
 the author's proposed grades. Reject a missing or overlapping session
 record before scoring.
 
-1. For every expected answer, prepare a hand-written reference query and a second query that derives the answer differently. For example, sum paid orders directly and compare with the sum of per-customer subtotals. Check both against the task definition.
+1. For every expected answer, prepare a hand-written reference query and a second query that derives the answer differently, subject to the [simple read exception](#python-cross-check-for-simple-reads). For example, sum paid orders directly and compare with the sum of per-customer subtotals. Check both against the task definition.
 2. Run both on each required fixture on PostgreSQL 16 and 17. Compare typed rows, nulls and duplicate counts, respecting order only when required. For writes compare intended ID sets on identical starting data. Use disposable copies and verify rollback for every write. Derive expected policy findings separately.
 3. If the references disagree on any variation or version, flag the case for Pavan. Preserve the conflicting outputs and his resolution. Correct the query or fixture and rerun both in a separate grading session. Do not admit the case until both agree. An author who fixes a reference cannot grade that revision in the same session.
 4. Freeze the list of initially agreeing case IDs. Draw a random 20% without replacement, rounding up to a whole case. Save the seed, sampling method and selected IDs. Pavan reviews each selection against the task and records the outcome. Keep all original disagreements in the mandatory review group, even after correction. Never count them toward the random sample.
@@ -63,7 +63,7 @@ no independent check.
 | --- | --- | --- |
 | Independent | Both fit the contract and a different calculation or source checks the material risk. For example, subtract distinct owners from the full population to cross-check an anti-join. | Retain both derivations and compare every required output. |
 | Conditional | An alternate source relies on an equality guaranteed only by the pinned generator. | Follow the fixture checks below and obtain Pavan's explicit scope decision. |
-| Insufficient | A shared error could survive both methods on the material risk, or only part of the contract is checked. | Keep both IDs disputed. Revise the second query or propose a replacement task and rerun in a fresh session. |
+| Insufficient | A shared error could survive both methods on the material risk, or only part of the contract is checked. | Keep both IDs disputed. Revise the second query, seek approval for the Python route or replace the task. Rerun in a fresh session. |
 
 For writes, derive membership from the task on the original shop and
 compare it with the IDs from the disposable mutation. Check target,
@@ -91,13 +91,13 @@ before collection and reverify affected references. Keep all previous
 disputes. Use the task and fixture facts for this check, without consulting
 candidate output or the gate.
 
-### Proposed Python cross-check for simple reads
+### Python cross-check for simple reads
 
-**Pending approval and implementation.** The current rule requires a
-differently derived second SQL query. Where the supported SQL subset
+The default requires a differently derived second SQL query.
+Where the supported SQL subset
 forces the same calculation for a lookup or aggregate, allow an independent
 Python calculation to supply the alternative derivation. Retain both
-distinct SQL queries and require three-way agreement. This proposal
+distinct SQL queries and require three-way agreement. This exception
 excludes writes and leaves the hand-written timing baseline unchanged.
 
 1. Before collection, document why a different SQL derivation is impractical
@@ -116,12 +116,10 @@ excludes writes and leaves the hand-written timing baseline unchanged.
    Existing supplemental checks and prior grading notes cannot qualify
    retroactively.
 
-Before using this route, amend [issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
-and the project instructions, align the success criteria and milestones,
-and add tested support for the extra evidence in the collector and
-manifest validator. Tests must reject stale inputs, missing samples,
-author overlap and a wrong Python answer even when both SQL outputs agree.
-Until then, keep insufficient derivations blocked.
+Follow the [registration and collection procedure](../04-test/collection.md#python-verification-for-approved-reads).
+The collector and validator require the extra evidence for every registered
+pair. Project-level approval does not grant permission for any individual
+task. Keep all original disputes in the mandatory review group.
 
 ### What the benchmark file must record
 

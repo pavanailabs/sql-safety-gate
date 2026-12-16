@@ -63,7 +63,7 @@ Report any missed exit criterion in the relevant stage PR.
 
 ## Benchmark decisions
 
-- [Verification](benchmark.md#verify-expected-answers) belongs to Pavan. Use two differently written queries for every expected answer, including a hand-written reference. Pavan reviews every disagreement and a random 20% of the rest. Record who verified each case and how. Never let a session grade a query it wrote.
+- [Verification](benchmark.md#verify-expected-answers) belongs to Pavan. Use two differently written queries for every expected answer, including a hand-written reference. For approved simple reads, require [three-way verification](../04-test/collection.md#python-verification-for-approved-reads) if Python supplies the alternate derivation. Pavan reviews every disagreement and a random 20% of the rest. Record who verified each case and how. Never let a session grade a query it wrote.
 - [Reference timings](benchmark.md#reference-timings) come from GitHub Actions `ubuntu-latest`. Report five-run medians, the ratio to a same-runner baseline, plan costs and runner details per result.
 
 ## Open questions

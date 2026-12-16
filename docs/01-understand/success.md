@@ -26,6 +26,9 @@ missing. Report the shortfall.
 
 Establish each answer with a hand-written reference query and a differently
 written second query before examining the AI output. Require agreement.
+For [approved simple reads](../04-test/collection.md#python-verification-for-approved-reads),
+a third, independently authored Python calculation can supply the alternate
+derivation. All three must agree on each required fixture and version.
 Pavan reviews every discrepancy and a random 20% of the remaining cases.
 Record the verifier and method per case. Never write and grade a query in
 the same session. Compare rows with duplicates intact,
