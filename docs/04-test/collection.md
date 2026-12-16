@@ -4,8 +4,9 @@
 has verified reference answers for all 30 tasks on the frozen shop.
 [Attempt 05](../../evidence/04-test.md#attempt-05-reference-verification)
 cleared the way for [candidate collection](#after-reference-agreement).
-No candidate pairs have been collected. Keep the
-[benchmark protocol](../02-plan/benchmark.md) in force throughout.
+[Batch 01](../../evidence/04-test.md#batch-01-result-pairs) qualified all
+ten result pairs for collection. Plan and write pairs remain outstanding.
+Follow the [benchmark protocol](../02-plan/benchmark.md) throughout.
 
 ## For the hand-written baseline author
 
@@ -143,6 +144,14 @@ the precise prompts, variants, model and settings, raw outputs, attempts,
 exclusions, deliberate error prompting, session IDs and revisions. A
 separate grading session verifies actual outputs without access to the
 author's predictions. Never use the gate's verdict to choose a pair.
+
+For each batch, keep a private mapping from shuffled IDs to the original
+case IDs, prompts and SQL hashes. Give the grader the task contracts,
+unaltered statements and verified answers without the mapping or author
+records. Preserve the observations and grades with their checksums before
+unblinding. Check the seal, coverage, comparisons and cleanup first.
+Then match the graded statements to the original bytes and record any
+exclusions or disputes. Keep these records outside the gate inputs.
 
 Combine all original disputes before the random draw. Use the preselected
 seed `20261215` and the [review procedure](benchmark.md#prepare-the-independent-record).

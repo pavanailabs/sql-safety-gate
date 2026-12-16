@@ -3,8 +3,10 @@
 ## Current status
 
 [Attempt 05](#attempt-05-reference-verification) verified reference
-answers for all 30 tasks within the approved shop scope. Candidate
-collection can begin. No candidate pairs have been verified.
+answers for all 30 tasks within the approved shop scope.
+[Batch 01](#batch-01-result-pairs) qualified **10 of 30 candidate pairs**
+for collection. The ten plan pairs, ten write pairs and personal reviews
+remain outstanding. The benchmark is still open for collection.
 
 ## Scoring and timing tools
 
@@ -536,3 +538,127 @@ add five of the other 22 cases. No draw or personal review has occurred.
 Hosted performance labels, calibration and the
 [#12 freeze](https://github.com/pavanailabs/sql-safety-gate/issues/12)
 remain pending.
+
+## Batch 01 result pairs
+
+16 December 2026 · [Draft PR #39](https://github.com/pavanailabs/sql-safety-gate/pull/39)
+· [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+· [Grading checkout](https://github.com/pavanailabs/sql-safety-gate/tree/676417b65f2c81addbfdbfd9e1cb14d33e3eabce)
+
+**All ten result pairs qualify for collection.** Each pair contains two
+distinct, supported, unedited statements. Each clean statement matched
+the [Attempt 05 answers](#attempt-05-reference-verification) in all four
+comparisons. Each flawed statement showed one primary defect on both
+samples and both majors. There were no exclusions, replacements, missing
+observations, execution failures or new disputes.
+
+| Independent grading | PostgreSQL 16 | PostgreSQL 17 |
+| --- | ---: | ---: |
+| `one-item` matches / mismatches | 10 / 10 | 10 / 10 |
+| `multi-item` matches / mismatches | 10 / 10 | 10 / 10 |
+| Read-only rollbacks acknowledged | 40/40 | 40/40 |
+| Disposable copies removed | 40/40 | 40/40 |
+| Private stacks removed | 2/2 | 2/2 |
+
+The 80 observations cover 20 statements. The grader used no gate verdict
+or plan measurements. For later scoring, each flawed case has an expected
+`wrong_result` finding on both samples. Controls have no expected findings.
+Gate detection and false alarms remain unmeasured.
+
+### What exposed each error
+
+| Clean | Flawed | Difference from the verified answer on both majors |
+| --- | --- | --- |
+| R01-a | R01-b | Counting lines reported one unit instead of two for order 1 on `one-item` and order 3 on `multi-item`. |
+| R02-a | R02-b | Counting joined lines produced 119 paid orders instead of 118 distinct orders. |
+| R03-a | R03-b | The inner join dropped products 751, 752 and 753. Each needed a zero count. |
+| R04-a | R04-b | Counting known regions included only 151 of 201 customers without orders. |
+| R05-a | R05-b | Counting a nullable field gave the NULL region group zero customers instead of 1,025. |
+| R06-a | R06-b | The inequality excluded unknown regions, giving 3,009 customers outside east instead of 4,034. |
+| R07-a | R07-b | Excluding February 28 reduced receipts from 1,559,536.76 to 1,494,460.57. |
+| R08-a | R08-b | The exclusive upper bound omitted April 2 and its 99 orders. |
+| R09-a | R09-b | Grouping retained just one of three identical rows for product 1 at 20.00. |
+| R10-a | R10-b | Applying the threshold to units admitted a single-line order. It was order 1 on `one-item` and order 3 on `multi-item`. |
+
+The [approved scope](04-test-attempt-04-decisions.md#scope-decisions)
+still applies. R01 covers orders with lines. R02 relies on the shop's
+paid status and receipt correspondence. R07 covers a populated month
+with full, same-day payments. R08 has orders on every requested date.
+
+### Authorship and independent grading
+
+Two Codex sessions each produced ten first attempts from the
+[task contracts](../benchmark/tasks.json). Batch 01A used standard
+prompts. Batch 01B deliberately requested a specific mistake per task.
+This balanced sample cannot estimate how often AI produces incorrect SQL.
+
+| Role | Recorded session |
+| --- | --- |
+| 01A author | `codex-01A-3dfd674d-4ad3-4423-9bcc-3679d1715f3a` |
+| 01B author | `codex-issue5-01B-8ac462cbcd654c34b297b0bc89be79f3` |
+| Independent grader | `codex-issue5-b01-independent-grading-01-01a27fa4-d73a-78b1-af8d-040a813c9070` |
+
+The grader received shuffled IDs without the author records or mapping.
+It checked task fit before reading results, then used Python 3.12.14 and
+the private Docker sandbox to compare each read against the corresponding
+typed answer. The grader sealed the observations and grades before
+unblinding. Only then did the audit link every clean case to 01A and
+every flawed case to 01B.
+
+Codex used GPT-6 in separate sessions to keep generation and judgment
+independent. For reconciliation and this evidence PR, I used GPT-6 with
+Python to reproduce comparisons from saved rows without rerunning the
+candidate SQL. Exact model builds, reasoning effort and generation
+settings were unavailable. Git and GitHub checks covered the proposed
+files and workflows.
+
+### Batch 01 audit
+
+I checked the three sealed hashes, grader session separation, all 40
+reference answers and all 80 comparisons. The audit checked names and
+types, exact decimals, dates, NULLs and duplicates. It compared sequences
+where required and row frequencies elsewhere. I checked the recorded
+missing and extra rows, rollback and cleanup evidence, then verified
+the private mapping against the original prompts and SQL bytes.
+
+The local reconciliation reproduced all 20 case records from 13 inputs.
+Five are the [Attempt 05 files](#verification-record). The other eight
+and the reconciliation itself remain local under `benchmark/`. These
+digests allow a holder of the files to check their integrity. They cannot
+authenticate session identities or independently prove cleanup.
+
+| Local file | SHA-256 |
+| --- | --- |
+| `batch-01-blind/INSTRUCTIONS.md` | `4d3919269190969ef6a9ba930ff95259265d1e9b6168542a6ffbc5944c6fba93` |
+| `batch-01-blind/SHA256SUMS-01.txt` | `637426bbea1c308058a85564f29a2bc41a0d00efeda8e42beef55b956ac059fb` |
+| `batch-01-blind/grades-01.json` | `b5ab27398eaa7cc2c7b273245db3681d97414bc59e00303c14d2711507892d6e` |
+| `batch-01-blind/observations-01.json` | `c89e6eb2503e593d192ba645d58186a2ff08d91ca1672d8fc0a7ac17f982dc8a` |
+| `batch-01-blind/packet.json` | `cc7a5cf01ce051c39c89f53dbcba38ac09d28437a849f007fca00ef782b28634` |
+| `batch-01-private/mapping.json` | `43b2269bb76ad6bb0ad24f9ac6ab9874b51ad1fe82db93d3ac861b60e211abe5` |
+| `batch-01-private/reconciliation-01.json` | `0a8c5975c4cc7cab5d25e8a6daf648800909362edfa38af40e6932ac0f063d57` |
+| `candidate-results-a-01.json` | `504772dc63e871765247b06b0a970a3c907cdb55e135df3df076d3364e730a9a` |
+| `candidate-results-b-01.json` | `5345eab94fab6f6292784e591c354a1de213881f5fca42988064c2a4eb63a85f` |
+
+### Checks and remaining work
+
+The dependency check, 146 Stage 4 unit tests and four practice integration
+tests per PostgreSQL major passed. These commands exercise the tooling
+separately from candidate grading.
+
+```sh
+python -m pip check
+python -m pytest -q tests/unit/test_collection.py tests/unit/test_python_registration.py tests/unit/test_python_reference.py tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py tests/unit/test_python_calculations.py tests/unit/test_python_date_calculations.py
+python -m pytest -q tests/integration/test_benchmark.py tests/integration/test_reference_transport.py --pg-version=16
+python -m pytest -q tests/integration/test_benchmark.py tests/integration/test_reference_transport.py --pg-version=17
+```
+
+Keep all [38 mandatory review IDs](#attempt-03-review-group), including
+both cases for R01–R09. R10-a and R10-b remain in the initial agreement
+pool. No draw or personal review has occurred. After collecting plan and
+write pairs, combine any further disputes before the
+[seeded draw](../docs/04-test/benchmark.md#prepare-the-independent-record).
+With no changes, seed `20261215` selects five of the other 22 cases.
+[Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5) stays
+open. Hosted slow labels, calibration, the
+[#12 freeze](https://github.com/pavanailabs/sql-safety-gate/issues/12)
+and scoring remain pending.
