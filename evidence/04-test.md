@@ -363,3 +363,36 @@ record any scope concern before admitting an answer.
   registrations require 30 additional Python answers across 80 SQL
   comparisons. Keep all 38 mandatory reviews, candidate collection and
   the #12 freeze pending.
+
+## [#5 · Decisions after Attempt 04](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+
+16 December 2026 · [Draft PR #36](https://github.com/pavanailabs/sql-safety-gate/pull/36)
+
+Pavan approved independent Python verification for
+[R07](https://github.com/pavanailabs/sql-safety-gate/blob/59f33be788a95af10ac9dab9c8b2ed44b1efad2c/evidence/04-test-attempt-04-decisions.md#r07)
+and [R08](https://github.com/pavanailabs/sql-safety-gate/blob/59f33be788a95af10ac9dab9c8b2ed44b1efad2c/evidence/04-test-attempt-04-decisions.md#r08).
+Use these pinned links when registering the separately authored functions.
+The [six scope decisions](https://github.com/pavanailabs/sql-safety-gate/blob/59f33be788a95af10ac9dab9c8b2ed44b1efad2c/evidence/04-test-attempt-04-decisions.md#scope-decisions)
+cover R01, R02, P01, P02, P04 and P10. The missing-receipt branch of
+P10 remains unverified. No task definition or registered function changed.
+
+Attempt 04 at `899ad3f` recorded 80 matching SQL comparisons, 30 matching
+Python answers and 20 verified rollbacks across PostgreSQL 16 and 17.
+The grader reported GPT-6 in Codex with exact build and effort unavailable.
+The local artifacts predate these decisions and remain unchanged.
+
+| Local record | SHA-256 |
+| --- | --- |
+| `reference-attempt-04.json` | `72213f33ee186974af962a382717631ea3b420a86f34335e06a57f684153b226` |
+| `reference-blind-assessment-04.json` | `dc13e91ad303c0776f122a6df3bdc4fd8f15971601e5d930ba61315755b76ece` |
+| `reference-digests-04.json` | `a6a3f5bb01120465821de592bddd60eab4b7f3be238a5abc5f0e5427753d34fc` |
+| `reference-reconciliation-04.json` | `3f3c5ed07da07871f364bbca742cda033a1ef65faef27251c4c4bc9c26895530` |
+| `reference-supplemental-04.json` | `42557b233b5f0502420f93e34500af654c6759ac617d478979f94e29352d07ec` |
+
+I used Codex with Python to check the eight task digests and compare the
+[mandatory group](#attempt-03-review-group) with both reconciliation
+records. All 38 IDs remain pending. I used Git and GitHub to pin and link
+the decisions for a future grader. Model build and reasoning effort were
+unavailable for this documentation pass. Git whitespace checks passed.
+No new grading, registration, candidate collection, sampling or freeze
+took place.
