@@ -79,6 +79,19 @@ evidence. No author or reviewer identity is authenticated by the program.
   isolation and cleanup failures before trying again. Preserve the
   original attempt and use a different output file.
 
+## Regrade a revised reference set
+
+Use a fresh session with the [regrading instructions](regrade.md).
+Keep the prior attempts, preflight records and each author's revision
+unchanged. The collector's agreement status covers measured outputs.
+Record semantic scope and independence separately. Even after output
+agreement, a derivation dispute still needs resolution and Pavan's review.
+
+For R06, “outside east” includes every region value other than `east`,
+including an unknown region. The generator's named regions do not
+restrict the domain of the nullable text column. A passing run on the
+fixed vocabulary alone cannot establish coverage of a new region.
+
 ## After reference agreement
 
 Only then collect two distinct unedited AI statements per task. Record
