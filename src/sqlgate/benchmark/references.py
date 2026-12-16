@@ -121,6 +121,8 @@ def collect(pairs: list[Record], grader: str, verifier: str, *, progress: Record
         grader.strip() == ref["session"].strip() for pair in pairs for ref in pair["references"]
     ):
         raise ValueError("independent grading session and verifier required")
+    if not crosscheck.APPROVED.keys() <= {p["task"]["pair"] for p in pairs}:
+        raise ValueError("missing approved Python pair")
     records = {}
     report = {} if progress is None else progress
     report.update(status="incomplete", fixture_revision=_fixture_revision(),

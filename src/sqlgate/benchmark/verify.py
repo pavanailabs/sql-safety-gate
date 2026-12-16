@@ -3,10 +3,12 @@
 from datetime import date
 from random import Random
 
+from sqlgate.benchmark import crosscheck
 from sqlgate.benchmark.scoring import MAJORS, Record, check_key
 from sqlgate.benchmark.timing import classify, digest, validate_run
 from sqlgate.inputs import ExpectedIDs, ExpectedRows, _expectations
 from sqlgate.postgres import parse_statement, same_statement
+from sqlgate.report import _fixture_revision
 from sqlgate.results import ReadResult, compare
 
 
@@ -36,6 +38,41 @@ def _agree(answers: list[str], write: bool) -> bool:
     return a.ordered == b.ordered and not compare(ReadResult(b.columns, b.rows), a).blocked
 
 
+def _python_check(case: Record) -> None:
+    pair = case.get("pair")
+    if pair not in crosscheck.APPROVED:
+        if "python_check" in case:
+            raise ValueError("unapproved Python evidence")
+        return
+
+    task = crosscheck.tasks().get(pair)
+    check = case.get("python_check")
+    if (not task or not isinstance(check, dict) or case["id"] not in task["case_ids"]
+            or any(case[k] != task[k] for k in ("task", "family", "samples"))):
+        raise ValueError("missing Python evidence or changed task")
+    _required(check, "grader")
+    expected = crosscheck.metadata(task, case["references"], check["grader"])
+    runs = check.get("runs")
+    if (not isinstance(runs, dict) or set(runs) != set(case["outputs"])
+            or check != dict(expected, runs=runs)
+            or expected["author"].strip() == case["grader"].strip()
+            or case["candidate"]["session"].strip() in
+            {expected["author"].strip(), check["grader"].strip()}
+            or case["references"][0].get("hand_written") is not True
+            or any(parse_statement(r["sql"]).kind != "select" for r in case["references"])):
+        raise ValueError("incomplete or stale Python provenance")
+    for key, run in runs.items():
+        sample = key.split("/")[1]
+        if (not isinstance(run, dict) or set(run) != {"input_digest", "answer"}
+                or run["input_digest"] != crosscheck.expected_digest(sample)
+                or not _agree([case["outputs"][key][0], run["answer"]], False)):
+            raise ValueError("wrong Python input or answer")
+        answer = _expectations(run["answer"], False)
+        if (not isinstance(answer, ExpectedRows) or answer.ordered != task["ordered"]
+                or [list(c) for c in answer.columns] != task["columns"]):
+            raise ValueError("Python answer violates task contract")
+
+
 def verify(case: Record, reason: str) -> None:
     _required(case, "grader", "verifier", "method")
     refs = case.get("references", [])
@@ -53,6 +90,7 @@ def verify(case: Record, reason: str) -> None:
     if set(outputs) != required or not all(_agree(a, case["family"] == "write")
                                            for a in outputs.values()):
         raise ValueError("incomplete or conflicting reference answers")
+    _python_check(case)
     if reason == "agreement":
         return
     review = case.get("review", {})
@@ -76,6 +114,11 @@ def admit(manifest: Record) -> None:
     sampling = manifest.get("sampling", {})
     if sampling != draw([c["id"] for c in cases], manifest["disputed"], sampling.get("seed")):
         raise ValueError("sampling record changed")
+    if crosscheck.APPROVED and (
+        manifest["fixture_revision"] != _fixture_revision()
+        or not crosscheck.APPROVED.keys() <= {case["pair"] for case in cases}
+    ):
+        raise ValueError("missing approved pair or stale Python fixture")
     pairs = {}
     for case in cases:
         key = case["id"]
@@ -103,6 +146,7 @@ def admit(manifest: Record) -> None:
         if case["pair"] in pairs:
             other = pairs[case["pair"]]
             if (same_statement(other["candidate"]["sql"], candidate["sql"])
+                    or case.get("python_check") != other.get("python_check")
                     or any(case[k] != other[k] for k in ("task", "references", "outputs"))):
                 raise ValueError("pair must share its task and answers with distinct candidates")
         pairs[case["pair"]] = case
