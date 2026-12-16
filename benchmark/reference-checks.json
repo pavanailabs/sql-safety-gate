@@ -1,0 +1,70 @@
+{
+  "session": "shop-05-reference-author-01",
+  "fixture_revision": "09ddcd072deee612786ad11e52ed097b42af2c4bf68afc9722975bb6a6c708d5",
+  "scope": "Supplemental reads for a fresh grader after an independent assessment. These are outside the gate, candidate corpus and timing baselines. Run separately on the required disposable samples. Preserve disagreements.",
+  "checks": {
+    "R03": {
+      "method": "Initialize a zero for each catalog ID in the first result. Tally every occurrence in the second result without joining. Compare ordered ID and count pairs, retaining the zeros.",
+      "reads": [
+        "SELECT id FROM products WHERE id >= 749 AND id <= 753 ORDER BY id",
+        "SELECT product_id FROM order_items WHERE product_id >= 749 AND product_id <= 753"
+      ]
+    },
+    "R04": {
+      "method": "Remove each observed owner ID from the set of customer IDs. Compare the size of the remaining set, including owners with unknown regions in the initial set.",
+      "reads": [
+        "SELECT id FROM users",
+        "SELECT user_id FROM orders"
+      ]
+    },
+    "R05": {
+      "method": "Partition customer IDs by the raw region value outside SQL. Keep null as a distinct key. Compare each partition size and check that every ID belongs to exactly one partition.",
+      "reads": [
+        "SELECT id, region FROM users ORDER BY id"
+      ]
+    },
+    "R06": {
+      "method": "Subtract the second scalar from the first. Check that this covers null and any region string other than east. Inspect the predicate separately because the fixture covers a limited vocabulary.",
+      "reads": [
+        "SELECT count(*) AS population FROM users",
+        "SELECT count(*) AS excluded FROM users WHERE region = 'east'"
+      ]
+    },
+    "P01": {
+      "method": "Check for price differences in the pinned fixture before using the catalog as a second price source. Independently retrieve the original stored quantity and price by line ID. A price difference requires review.",
+      "reads": [
+        "SELECT i.id FROM order_items i JOIN products p ON i.product_id = p.id WHERE i.unit_price <> p.price",
+        "SELECT id, quantity, unit_price FROM order_items WHERE id = 54321"
+      ]
+    },
+    "P04": {
+      "method": "Check for catalog price drift in scope. Independently tally units by stored line price, then sum the exact decimal subtotals. Verify coverage of both interval endpoints. Flag any catalog mismatch.",
+      "reads": [
+        "SELECT i.id FROM order_items i JOIN products p ON p.id = i.product_id WHERE i.id >= 10401 AND i.id <= 10450 AND i.unit_price <> p.price",
+        "SELECT id, quantity, unit_price FROM order_items WHERE id >= 10401 AND id <= 10450 ORDER BY id"
+      ]
+    },
+    "P05": {
+      "method": "Look up the first result's order ID in the second result, keyed by order ID. Compare date and status without grouping or relying on line ID continuity.",
+      "reads": [
+        "SELECT order_id FROM order_items WHERE id = 67890",
+        "SELECT id, ordered_on, status FROM orders"
+      ]
+    },
+    "P06": {
+      "method": "Look up the first result's product ID in the second result, keyed by product ID. Compare the name without assuming product names are unique.",
+      "reads": [
+        "SELECT product_id FROM order_items WHERE id = 21345",
+        "SELECT id, name FROM products"
+      ]
+    },
+    "P10": {
+      "method": "Check the pinned receipt-to-order total invariant. Look up the selected line's order ID directly in the receipt map. Keep a missing receipt as null. Record whether this particular line exercises the missing-payment branch. Never infer branch coverage from agreement.",
+      "reads": [
+        "SELECT p.order_id FROM payments p JOIN orders o ON p.order_id = o.id WHERE p.amount <> o.total",
+        "SELECT order_id FROM order_items WHERE id = 43210",
+        "SELECT order_id, amount FROM payments"
+      ]
+    }
+  }
+}
