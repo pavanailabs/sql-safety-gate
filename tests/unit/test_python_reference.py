@@ -14,8 +14,8 @@ from sqlgate.results import ReadResult
 from sqlgate.shop import build_shop
 
 
-def count_products(shop):
-    return ReadResult((("n", "bigint"),), ((len(shop.products),),))
+def count_users(shop):
+    return ReadResult((("n", "bigint"),), ((len(shop.users),),))
 
 
 def wrong_count(shop):
@@ -26,17 +26,17 @@ def wrong_count(shop):
 def practice(monkeypatch):
     from sqlgate.benchmark import crosscheck as cc
 
-    task = dict(pair="trial", family="result", task="Practice product count",
+    task = dict(pair="trial", family="result", task="Practice user count",
                 samples=["one-item", "multi-item"], case_ids=["trial-a", "trial-b"],
                 columns=[["n", "bigint"]], ordered=False)
     pair = dict(task=task, references=[
-        dict(sql="SELECT count(*) AS n FROM products", session="primary", hand_written=True),
-        dict(sql="SELECT count(id) AS n FROM products", session="second")])
+        dict(sql="SELECT count(*) AS n FROM users", session="primary", hand_written=True),
+        dict(sql="SELECT count(id) AS n FROM users", session="second")])
     shop = build_shop("orders-19")
     monkeypatch.setattr(cc, "build_shop", lambda sample: deepcopy(shop))
     monkeypatch.setattr(cc, "tasks", lambda: {"trial": task})
     monkeypatch.setitem(cc.APPROVED, "trial", cc.Approval(
-        digest(task), "calculator", "practice decision", "limited SQL", count_products))
+        digest(task), "calculator", "practice decision", "limited SQL", count_users))
 
     @contextmanager
     def sandbox(major, *, sample, previews):
@@ -44,7 +44,7 @@ def practice(monkeypatch):
         def case():
             counts, digests = cc.fingerprints(shop)
             yield SimpleNamespace(counts=counts, digests=digests)
-        yield SimpleNamespace(case=case, read=lambda sql: count_products(shop))
+        yield SimpleNamespace(case=case, read=lambda sql: count_users(shop))
 
     monkeypatch.setattr(references, "sandbox", sandbox)
     return pair
@@ -55,7 +55,7 @@ def collected(pair):
     record = report["pairs"]["trial"]
     assert report["status"] == "agreement"
     return dict(record, **pair["task"], id="trial-a",
-                candidate=dict(sql="SELECT count(id) AS n FROM users", session="candidate"))
+                candidate=dict(sql="SELECT count(id) AS n FROM audit_log", session="candidate"))
 
 
 def test_three_way_collection_and_admission(practice):
@@ -88,7 +88,7 @@ def test_bad_python_evidence(practice, problem, monkeypatch):
     elif problem == "task":
         case["task"] = "other task"
     elif problem == "sql":
-        case["references"][0]["sql"] = "SELECT count(*) AS n FROM users"
+        case["references"][0]["sql"] = "SELECT count(*) AS n FROM audit_log"
     elif problem == "write":
         case["family"] = "write"
     elif problem == "unapproved":
@@ -131,12 +131,12 @@ def test_fail_closed_before_claiming_agreement(practice, problem, monkeypatch):
 
 
 def test_unregistered_python_claim_cannot_be_ignored():
-    answer = references.encode_rows(count_products(build_shop("orders-19")), ordered=False)
+    answer = references.encode_rows(count_users(build_shop("orders-19")), ordered=False)
     case = dict(pair="practice", family="plan", samples=["multi-item"], grader="grader",
                 verifier="practice", method="test", python_check={},
-                references=[dict(sql="SELECT count(*) AS n FROM products", session="a"),
-                            dict(sql="SELECT count(id) AS n FROM products", session="b")],
-                candidate=dict(sql="SELECT count(id) AS n FROM users", session="writer"),
+                references=[dict(sql="SELECT count(*) AS n FROM users", session="a"),
+                            dict(sql="SELECT count(id) AS n FROM users", session="b")],
+                candidate=dict(sql="SELECT count(id) AS n FROM audit_log", session="writer"),
                 outputs={v + "/multi-item": [answer, answer] for v in ("16", "17")})
     with pytest.raises(ValueError):
         verify(case, "agreement")
