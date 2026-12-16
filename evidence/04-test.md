@@ -541,7 +541,8 @@ remain pending.
 
 ## Batch 01 result pairs
 
-16 December 2026 · [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+16 December 2026 · [Draft PR #39](https://github.com/pavanailabs/sql-safety-gate/pull/39)
+· [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 · [Grading checkout](https://github.com/pavanailabs/sql-safety-gate/tree/676417b65f2c81addbfdbfd9e1cb14d33e3eabce)
 
 **All ten result pairs qualify for collection.** Each pair contains two
