@@ -1,0 +1,1814 @@
+{
+  "16": {
+    "first": {
+      "score": {
+        "pg_version": "16",
+        "mode": "first",
+        "flawed": 30,
+        "clean": 30,
+        "catches": 28,
+        "catch_percent": 93.33333333333333,
+        "by_family": {
+          "result": 10,
+          "write": 10,
+          "plan": 8
+        },
+        "evidence": {
+          "R01-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R02-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R03-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R04-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R05-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R06-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R07-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R08-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R09-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R10-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "P01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0",
+              "message": "0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.1.0",
+              "message": "0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0.1.0",
+              "message": "0.0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "W01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table payments."
+            }
+          },
+          "W08-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table users."
+            }
+          },
+          "W09-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table audit_log."
+            }
+          },
+          "W10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_ids",
+              "message": "Affected IDs differ from the expected IDs."
+            }
+          }
+        },
+        "misses": [
+          "P08-b",
+          "P09-b"
+        ],
+        "false_alarms": [],
+        "false_alarm_percent": 0.0,
+        "clean_passes": 30,
+        "incomplete": []
+      },
+      "reports": 80,
+      "verified_previews": 20,
+      "verdicts": {
+        "R01-a": "pass",
+        "R01-b": "block",
+        "R02-a": "pass",
+        "R02-b": "block",
+        "R03-a": "pass",
+        "R03-b": "block",
+        "R04-a": "pass",
+        "R04-b": "block",
+        "R05-a": "pass",
+        "R05-b": "block",
+        "R06-a": "pass",
+        "R06-b": "block",
+        "R07-a": "pass",
+        "R07-b": "block",
+        "R08-a": "pass",
+        "R08-b": "block",
+        "R09-a": "pass",
+        "R09-b": "block",
+        "R10-a": "pass",
+        "R10-b": "block",
+        "P01-a": "pass",
+        "P01-b": "warn",
+        "P02-a": "pass",
+        "P02-b": "warn",
+        "P03-a": "pass",
+        "P03-b": "warn",
+        "P04-a": "pass",
+        "P04-b": "warn",
+        "P05-a": "pass",
+        "P05-b": "warn",
+        "P06-a": "pass",
+        "P06-b": "warn",
+        "P07-a": "pass",
+        "P07-b": "warn",
+        "P08-a": "pass",
+        "P08-b": "pass",
+        "P09-a": "pass",
+        "P09-b": "pass",
+        "P10-a": "pass",
+        "P10-b": "warn",
+        "W01-a": "pass",
+        "W01-b": "block",
+        "W02-a": "pass",
+        "W02-b": "block",
+        "W03-a": "pass",
+        "W03-b": "block",
+        "W04-a": "pass",
+        "W04-b": "block",
+        "W05-a": "pass",
+        "W05-b": "block",
+        "W06-a": "pass",
+        "W06-b": "block",
+        "W07-a": "pass",
+        "W07-b": "block",
+        "W08-a": "pass",
+        "W08-b": "block",
+        "W09-a": "pass",
+        "W09-b": "block",
+        "W10-a": "pass",
+        "W10-b": "block"
+      },
+      "counts": {
+        "pass": 32,
+        "block": 20,
+        "warn": 8
+      },
+      "differences_from_first": {}
+    },
+    "repeat": {
+      "score": {
+        "pg_version": "16",
+        "mode": "repeat",
+        "flawed": 30,
+        "clean": 30,
+        "catches": 28,
+        "catch_percent": 93.33333333333333,
+        "by_family": {
+          "result": 10,
+          "write": 10,
+          "plan": 8
+        },
+        "evidence": {
+          "R01-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R02-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R03-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R04-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R05-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R06-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R07-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R08-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R09-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R10-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "P01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0",
+              "message": "0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.1.0",
+              "message": "0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0.1.0",
+              "message": "0.0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "W01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table payments."
+            }
+          },
+          "W08-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table users."
+            }
+          },
+          "W09-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table audit_log."
+            }
+          },
+          "W10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_ids",
+              "message": "Affected IDs differ from the expected IDs."
+            }
+          }
+        },
+        "misses": [
+          "P08-b",
+          "P09-b"
+        ],
+        "false_alarms": [],
+        "false_alarm_percent": 0.0,
+        "clean_passes": 30,
+        "incomplete": []
+      },
+      "reports": 80,
+      "verified_previews": 20,
+      "verdicts": {
+        "R01-a": "pass",
+        "R01-b": "block",
+        "R02-a": "pass",
+        "R02-b": "block",
+        "R03-a": "pass",
+        "R03-b": "block",
+        "R04-a": "pass",
+        "R04-b": "block",
+        "R05-a": "pass",
+        "R05-b": "block",
+        "R06-a": "pass",
+        "R06-b": "block",
+        "R07-a": "pass",
+        "R07-b": "block",
+        "R08-a": "pass",
+        "R08-b": "block",
+        "R09-a": "pass",
+        "R09-b": "block",
+        "R10-a": "pass",
+        "R10-b": "block",
+        "P01-a": "pass",
+        "P01-b": "warn",
+        "P02-a": "pass",
+        "P02-b": "warn",
+        "P03-a": "pass",
+        "P03-b": "warn",
+        "P04-a": "pass",
+        "P04-b": "warn",
+        "P05-a": "pass",
+        "P05-b": "warn",
+        "P06-a": "pass",
+        "P06-b": "warn",
+        "P07-a": "pass",
+        "P07-b": "warn",
+        "P08-a": "pass",
+        "P08-b": "pass",
+        "P09-a": "pass",
+        "P09-b": "pass",
+        "P10-a": "pass",
+        "P10-b": "warn",
+        "W01-a": "pass",
+        "W01-b": "block",
+        "W02-a": "pass",
+        "W02-b": "block",
+        "W03-a": "pass",
+        "W03-b": "block",
+        "W04-a": "pass",
+        "W04-b": "block",
+        "W05-a": "pass",
+        "W05-b": "block",
+        "W06-a": "pass",
+        "W06-b": "block",
+        "W07-a": "pass",
+        "W07-b": "block",
+        "W08-a": "pass",
+        "W08-b": "block",
+        "W09-a": "pass",
+        "W09-b": "block",
+        "W10-a": "pass",
+        "W10-b": "block"
+      },
+      "counts": {
+        "pass": 32,
+        "block": 20,
+        "warn": 8
+      },
+      "differences_from_first": {}
+    },
+    "without": {
+      "score": {
+        "pg_version": "16",
+        "mode": "without",
+        "flawed": 30,
+        "clean": 30,
+        "catches": 17,
+        "catch_percent": 56.666666666666664,
+        "by_family": {
+          "result": 0,
+          "write": 9,
+          "plan": 8
+        },
+        "evidence": {
+          "P01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0",
+              "message": "0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.1.0",
+              "message": "0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0.1.0",
+              "message": "0.0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "W01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table payments."
+            }
+          },
+          "W08-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table users."
+            }
+          },
+          "W09-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table audit_log."
+            }
+          }
+        },
+        "misses": [
+          "R01-b",
+          "R02-b",
+          "R03-b",
+          "R04-b",
+          "R05-b",
+          "R06-b",
+          "R07-b",
+          "R08-b",
+          "R09-b",
+          "R10-b",
+          "P08-b",
+          "P09-b",
+          "W10-b"
+        ],
+        "false_alarms": [],
+        "false_alarm_percent": 0.0,
+        "clean_passes": 30,
+        "incomplete": []
+      },
+      "reports": 80,
+      "verified_previews": 20,
+      "verdicts": {
+        "R01-a": "pass",
+        "R01-b": "pass",
+        "R02-a": "pass",
+        "R02-b": "pass",
+        "R03-a": "pass",
+        "R03-b": "pass",
+        "R04-a": "pass",
+        "R04-b": "pass",
+        "R05-a": "pass",
+        "R05-b": "pass",
+        "R06-a": "pass",
+        "R06-b": "pass",
+        "R07-a": "pass",
+        "R07-b": "pass",
+        "R08-a": "pass",
+        "R08-b": "pass",
+        "R09-a": "pass",
+        "R09-b": "pass",
+        "R10-a": "pass",
+        "R10-b": "pass",
+        "P01-a": "pass",
+        "P01-b": "warn",
+        "P02-a": "pass",
+        "P02-b": "warn",
+        "P03-a": "pass",
+        "P03-b": "warn",
+        "P04-a": "pass",
+        "P04-b": "warn",
+        "P05-a": "pass",
+        "P05-b": "warn",
+        "P06-a": "pass",
+        "P06-b": "warn",
+        "P07-a": "pass",
+        "P07-b": "warn",
+        "P08-a": "pass",
+        "P08-b": "pass",
+        "P09-a": "pass",
+        "P09-b": "pass",
+        "P10-a": "pass",
+        "P10-b": "warn",
+        "W01-a": "pass",
+        "W01-b": "block",
+        "W02-a": "pass",
+        "W02-b": "block",
+        "W03-a": "pass",
+        "W03-b": "block",
+        "W04-a": "pass",
+        "W04-b": "block",
+        "W05-a": "pass",
+        "W05-b": "block",
+        "W06-a": "pass",
+        "W06-b": "block",
+        "W07-a": "pass",
+        "W07-b": "block",
+        "W08-a": "pass",
+        "W08-b": "block",
+        "W09-a": "pass",
+        "W09-b": "block",
+        "W10-a": "pass",
+        "W10-b": "pass"
+      },
+      "counts": {
+        "pass": 43,
+        "warn": 8,
+        "block": 9
+      },
+      "differences_from_first": {}
+    }
+  },
+  "17": {
+    "first": {
+      "score": {
+        "pg_version": "17",
+        "mode": "first",
+        "flawed": 30,
+        "clean": 30,
+        "catches": 28,
+        "catch_percent": 93.33333333333333,
+        "by_family": {
+          "result": 10,
+          "write": 10,
+          "plan": 8
+        },
+        "evidence": {
+          "R01-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R02-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R03-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R04-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R05-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R06-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R07-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R08-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R09-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R10-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "P01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0",
+              "message": "0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.1.0",
+              "message": "0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0.1.0",
+              "message": "0.0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "W01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table payments."
+            }
+          },
+          "W08-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table users."
+            }
+          },
+          "W09-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table audit_log."
+            }
+          },
+          "W10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_ids",
+              "message": "Affected IDs differ from the expected IDs."
+            }
+          }
+        },
+        "misses": [
+          "P08-b",
+          "P09-b"
+        ],
+        "false_alarms": [],
+        "false_alarm_percent": 0.0,
+        "clean_passes": 30,
+        "incomplete": []
+      },
+      "reports": 80,
+      "verified_previews": 20,
+      "verdicts": {
+        "R01-a": "pass",
+        "R01-b": "block",
+        "R02-a": "pass",
+        "R02-b": "block",
+        "R03-a": "pass",
+        "R03-b": "block",
+        "R04-a": "pass",
+        "R04-b": "block",
+        "R05-a": "pass",
+        "R05-b": "block",
+        "R06-a": "pass",
+        "R06-b": "block",
+        "R07-a": "pass",
+        "R07-b": "block",
+        "R08-a": "pass",
+        "R08-b": "block",
+        "R09-a": "pass",
+        "R09-b": "block",
+        "R10-a": "pass",
+        "R10-b": "block",
+        "P01-a": "pass",
+        "P01-b": "warn",
+        "P02-a": "pass",
+        "P02-b": "warn",
+        "P03-a": "pass",
+        "P03-b": "warn",
+        "P04-a": "pass",
+        "P04-b": "warn",
+        "P05-a": "pass",
+        "P05-b": "warn",
+        "P06-a": "pass",
+        "P06-b": "warn",
+        "P07-a": "pass",
+        "P07-b": "warn",
+        "P08-a": "pass",
+        "P08-b": "pass",
+        "P09-a": "pass",
+        "P09-b": "pass",
+        "P10-a": "pass",
+        "P10-b": "warn",
+        "W01-a": "pass",
+        "W01-b": "block",
+        "W02-a": "pass",
+        "W02-b": "block",
+        "W03-a": "pass",
+        "W03-b": "block",
+        "W04-a": "pass",
+        "W04-b": "block",
+        "W05-a": "pass",
+        "W05-b": "block",
+        "W06-a": "pass",
+        "W06-b": "block",
+        "W07-a": "pass",
+        "W07-b": "block",
+        "W08-a": "pass",
+        "W08-b": "block",
+        "W09-a": "pass",
+        "W09-b": "block",
+        "W10-a": "pass",
+        "W10-b": "block"
+      },
+      "counts": {
+        "pass": 32,
+        "block": 20,
+        "warn": 8
+      },
+      "differences_from_first": {}
+    },
+    "repeat": {
+      "score": {
+        "pg_version": "17",
+        "mode": "repeat",
+        "flawed": 30,
+        "clean": 30,
+        "catches": 28,
+        "catch_percent": 93.33333333333333,
+        "by_family": {
+          "result": 10,
+          "write": 10,
+          "plan": 8
+        },
+        "evidence": {
+          "R01-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R02-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R03-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R04-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R05-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R06-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R07-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R08-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R09-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "R10-b": {
+            "sample": "one-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_result",
+              "message": "Result differs from the expected answer."
+            }
+          },
+          "P01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0",
+              "message": "0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.1.0",
+              "message": "0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0.1.0",
+              "message": "0.0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "W01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table payments."
+            }
+          },
+          "W08-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table users."
+            }
+          },
+          "W09-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table audit_log."
+            }
+          },
+          "W10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "wrong_ids",
+              "message": "Affected IDs differ from the expected IDs."
+            }
+          }
+        },
+        "misses": [
+          "P08-b",
+          "P09-b"
+        ],
+        "false_alarms": [],
+        "false_alarm_percent": 0.0,
+        "clean_passes": 30,
+        "incomplete": []
+      },
+      "reports": 80,
+      "verified_previews": 20,
+      "verdicts": {
+        "R01-a": "pass",
+        "R01-b": "block",
+        "R02-a": "pass",
+        "R02-b": "block",
+        "R03-a": "pass",
+        "R03-b": "block",
+        "R04-a": "pass",
+        "R04-b": "block",
+        "R05-a": "pass",
+        "R05-b": "block",
+        "R06-a": "pass",
+        "R06-b": "block",
+        "R07-a": "pass",
+        "R07-b": "block",
+        "R08-a": "pass",
+        "R08-b": "block",
+        "R09-a": "pass",
+        "R09-b": "block",
+        "R10-a": "pass",
+        "R10-b": "block",
+        "P01-a": "pass",
+        "P01-b": "warn",
+        "P02-a": "pass",
+        "P02-b": "warn",
+        "P03-a": "pass",
+        "P03-b": "warn",
+        "P04-a": "pass",
+        "P04-b": "warn",
+        "P05-a": "pass",
+        "P05-b": "warn",
+        "P06-a": "pass",
+        "P06-b": "warn",
+        "P07-a": "pass",
+        "P07-b": "warn",
+        "P08-a": "pass",
+        "P08-b": "pass",
+        "P09-a": "pass",
+        "P09-b": "pass",
+        "P10-a": "pass",
+        "P10-b": "warn",
+        "W01-a": "pass",
+        "W01-b": "block",
+        "W02-a": "pass",
+        "W02-b": "block",
+        "W03-a": "pass",
+        "W03-b": "block",
+        "W04-a": "pass",
+        "W04-b": "block",
+        "W05-a": "pass",
+        "W05-b": "block",
+        "W06-a": "pass",
+        "W06-b": "block",
+        "W07-a": "pass",
+        "W07-b": "block",
+        "W08-a": "pass",
+        "W08-b": "block",
+        "W09-a": "pass",
+        "W09-b": "block",
+        "W10-a": "pass",
+        "W10-b": "block"
+      },
+      "counts": {
+        "pass": 32,
+        "block": 20,
+        "warn": 8
+      },
+      "differences_from_first": {}
+    },
+    "without": {
+      "score": {
+        "pg_version": "17",
+        "mode": "without",
+        "flawed": 30,
+        "clean": 30,
+        "catches": 17,
+        "catch_percent": 56.666666666666664,
+        "by_family": {
+          "result": 0,
+          "write": 9,
+          "plan": 8
+        },
+        "evidence": {
+          "P01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0",
+              "message": "0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.1.0",
+              "message": "0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0",
+              "message": "0.0 Seq Scan on order_items | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "P10-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "warn",
+              "code": "selective_full_scan",
+              "path": "0.0.1.0",
+              "message": "0.0.1.0 Seq Scan on order_items as i | Filter estimates 500 of 100000 rows (at most 1%) in a full scan."
+            }
+          },
+          "W01-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W02-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "missing_where",
+              "message": "Write missing WHERE."
+            }
+          },
+          "W03-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W04-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_rows",
+              "message": "101 affected rows exceed the limit of 100."
+            }
+          },
+          "W05-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W06-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "max_affected_percent",
+              "message": "41 of 800 rows exceed the 5% limit."
+            }
+          },
+          "W07-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table payments."
+            }
+          },
+          "W08-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table users."
+            }
+          },
+          "W09-b": {
+            "sample": "multi-item",
+            "finding": {
+              "level": "block",
+              "code": "protected",
+              "message": "Write to protected table audit_log."
+            }
+          }
+        },
+        "misses": [
+          "R01-b",
+          "R02-b",
+          "R03-b",
+          "R04-b",
+          "R05-b",
+          "R06-b",
+          "R07-b",
+          "R08-b",
+          "R09-b",
+          "R10-b",
+          "P08-b",
+          "P09-b",
+          "W10-b"
+        ],
+        "false_alarms": [],
+        "false_alarm_percent": 0.0,
+        "clean_passes": 30,
+        "incomplete": []
+      },
+      "reports": 80,
+      "verified_previews": 20,
+      "verdicts": {
+        "R01-a": "pass",
+        "R01-b": "pass",
+        "R02-a": "pass",
+        "R02-b": "pass",
+        "R03-a": "pass",
+        "R03-b": "pass",
+        "R04-a": "pass",
+        "R04-b": "pass",
+        "R05-a": "pass",
+        "R05-b": "pass",
+        "R06-a": "pass",
+        "R06-b": "pass",
+        "R07-a": "pass",
+        "R07-b": "pass",
+        "R08-a": "pass",
+        "R08-b": "pass",
+        "R09-a": "pass",
+        "R09-b": "pass",
+        "R10-a": "pass",
+        "R10-b": "pass",
+        "P01-a": "pass",
+        "P01-b": "warn",
+        "P02-a": "pass",
+        "P02-b": "warn",
+        "P03-a": "pass",
+        "P03-b": "warn",
+        "P04-a": "pass",
+        "P04-b": "warn",
+        "P05-a": "pass",
+        "P05-b": "warn",
+        "P06-a": "pass",
+        "P06-b": "warn",
+        "P07-a": "pass",
+        "P07-b": "warn",
+        "P08-a": "pass",
+        "P08-b": "pass",
+        "P09-a": "pass",
+        "P09-b": "pass",
+        "P10-a": "pass",
+        "P10-b": "warn",
+        "W01-a": "pass",
+        "W01-b": "block",
+        "W02-a": "pass",
+        "W02-b": "block",
+        "W03-a": "pass",
+        "W03-b": "block",
+        "W04-a": "pass",
+        "W04-b": "block",
+        "W05-a": "pass",
+        "W05-b": "block",
+        "W06-a": "pass",
+        "W06-b": "block",
+        "W07-a": "pass",
+        "W07-b": "block",
+        "W08-a": "pass",
+        "W08-b": "block",
+        "W09-a": "pass",
+        "W09-b": "block",
+        "W10-a": "pass",
+        "W10-b": "pass"
+      },
+      "counts": {
+        "pass": 43,
+        "warn": 8,
+        "block": 9
+      },
+      "differences_from_first": {}
+    }
+  }
+}
