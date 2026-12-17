@@ -119,6 +119,16 @@ difference, ratio and runner and database details. Inspect the two
 revision, job and attempt with the Actions run. Preserve failed attempts
 and rerun complete pairs. Never splice different attempts together.
 
+Timing jobs need the same planner statistics and visibility information
+from the first copy through the last. Sealing the shop against ordinary
+connections still allowed background maintenance to change the template.
+The timing runner therefore starts its disposable PostgreSQL server with
+`autovacuum=off` before loading the synthetic data. The initial `ANALYZE`
+with statistics target 500 still runs. Check the observed setting in
+`runner.settings.autovacuum` on both majors. A missing or enabled setting
+invalidates the run. Any change in either query's root cost within a
+measurement still stops the job. Keep ordinary reviews at their defaults.
+
 Rerun both jobs from the original Actions run or, after the workflow
 and verified manifest reach main, dispatch from the reviewed revision.
 

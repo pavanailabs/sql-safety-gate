@@ -987,3 +987,38 @@ the recorded session IDs. They cannot authenticate the people or sessions.
   Completion of that workflow alone cannot establish a slow label. Check
   both medians and the absolute delay on both majors before freeze.
   No benchmark score or calibration is claimed here.
+
+### Timing handoff and failed attempts
+
+The [initial PR run](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49989859996)
+failed on PostgreSQL 16 during R03-a. The
+[run after linking the PR](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49989885769)
+stopped on **both majors** at R03-a on `multi-item` because a root cost
+changed. Each artifact contains four complete records and one incomplete
+record. I kept both files locally and excluded both runs in full. No
+durations from either attempt may be reused.
+
+| Incomplete file from run 49989885769 | SHA-256 |
+| --- | --- |
+| `times-16.json` | `ea6e8db926960de01031b2cd89de99d73773f6da722386caa6cc8fa2fc4557fc` |
+| `times-17.json` | `d3f719bd5ecce5d3347a9cb8f146357aa136362a621a4631316bfa083b7e285a` |
+
+The plan assumed the sealed template would retain the same planner state.
+I reproduced drift with plain read-only EXPLAIN on PostgreSQL 16. Across
+fresh clones the 100,000 item rows stayed identical, but the catalog page
+count went from 688 to 637 and all-visible pages from 0 to 637. The
+baseline switched to an index-only scan on the items. Its root estimate
+went from 1377.95 to 62.00. The diagnostic collected no reference times.
+
+The [protocol amendment](../docs/02-plan/benchmark.md#reference-timings)
+pins autovacuum off on disposable timing servers only. Setup still runs
+ANALYZE. Each result includes the observed setting. The validator rejects
+unconfirmed settings and the runner still stops on any cost change.
+Queries, fixtures, review decisions, cost limits and scoring are unchanged.
+
+The new guard tests failed first. After the fix, all 453 unit tests and
+five benchmark and reference transport integration tests per major passed,
+including checks for timing and ordinary stack settings. Both versions
+then kept the same R03-a and baseline estimates across 14 fresh copies
+spaced ten seconds apart. Use only a complete new run on the revised
+tooling when evaluating #12.
