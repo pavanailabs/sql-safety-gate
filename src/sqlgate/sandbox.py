@@ -70,13 +70,14 @@ ROLLBACK;
 class Stack:
     """Owned by sandbox(). Use case() for a single isolated clone."""
 
-    def __init__(self, version: str, sample: str, *, previews: bool = False):
+    def __init__(self, version: str, sample: str, *, previews: bool = False, timing: bool = False):
         if version not in IMAGES or sample not in ("one-item", "multi-item", *BOUNDARIES):
             raise ValueError("Unsupported PostgreSQL version or shop sample")
         self._project = "sqlgate_" + uuid4().hex
         self.version = version
         self.sample = sample
-        self._config = configuration(self.project, version)
+        self._timing = timing
+        self._config = configuration(self.project, version, timing=timing)
         self._previews = previews
         self._worker_image = None
         self._lock = threading.Lock()
@@ -106,7 +107,9 @@ class Stack:
     def start(self) -> None:
         if self._previews:
             self._worker_image = preview_image(self.version)
-            self._config = configuration(self.project, self.version, self._worker_image)
+            self._config = configuration(
+                self.project, self.version, self._worker_image, timing=self._timing,
+            )
         self._compose("up", "--wait", "--wait-timeout", "60")
         self._db, self._worker_id, self._ip = inspect_stack(self.project, self.version, self._worker_image)
         self._admin("""
@@ -337,11 +340,11 @@ def _terminate(signum: int, frame: FrameType | None) -> None:
 @contextmanager
 def sandbox(
     version: str, *, sample: str = "multi-item", target: str | None = None,
-    previews: bool = False,
+    previews: bool = False, timing: bool = False,
 ) -> Iterator[Stack]:
     if target is not None:
         raise ValueError("External targets are forbidden")
-    stack = Stack(version, sample, previews=previews)
+    stack = Stack(version, sample, previews=previews, timing=timing)
     main = threading.current_thread() is threading.main_thread()
     if main:
         previous = signal.signal(signal.SIGTERM, _terminate)

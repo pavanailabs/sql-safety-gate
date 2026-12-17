@@ -71,6 +71,8 @@ def validate_run(record: Record) -> None:
             or major not in MAJORS or runner.get("image") != IMAGES[major]
             or not runner["postgres"].startswith(major + ".") or runner.get("seed") != SEED):
         raise ValueError("runner metadata incomplete")
+    if not isinstance(runner["settings"], dict) or runner["settings"].get("autovacuum") != "off":
+        raise ValueError("reference measurements require autovacuum off")
     computed = _summary(record.get("candidate_ns"), record.get("baseline_ns"))
     if any(record.get(key) != value for key, value in computed.items()):
         raise ValueError("inconsistent timing summary")
