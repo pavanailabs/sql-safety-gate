@@ -4,16 +4,17 @@
 depends on the [#5 collection](https://github.com/pavanailabs/sql-safety-gate/issues/5).
 [Attempt 05](../../evidence/04-test.md#attempt-05-reference-verification)
 verified the references for **30 of 30 tasks**.
-Independent graders have checked **20 of 30 candidate pairs**.
-[Batch 01](../../evidence/04-test.md#batch-01-result-pairs) established
-the ten result pairs. Both statements in each of the ten
-[Batch 02 plan pairs](../../evidence/04-test.md#batch-02-plan-pairs)
-returned the correct rows on both majors. Performance labels await
-[hosted timings](#collect-and-inspect-timings).
+Independent graders have checked **30 of 30 candidate pairs** across
+[results](../../evidence/04-test.md#batch-01-result-pairs),
+[plans](../../evidence/04-test.md#batch-02-plan-pairs) and
+[writes](../../evidence/04-test.md#batch-03-write-pairs).
+Both statements in each plan pair returned the correct rows on both
+majors. Performance labels await [hosted timings](#collect-and-inspect-timings).
 
-[Collect and grade the ten write pairs](collection.md#after-reference-agreement)
-before locking the review pool. Personal reviews and manifest admission
-must precede official timings. Calibration and the freeze remain pending.
+Next, [prepare the independent record](#prepare-the-independent-record)
+and lock the review pool before drawing the sample. Personal reviews
+and manifest admission must precede official timings. Calibration and
+the freeze remain pending.
 
 ## Run the tooling tests
 

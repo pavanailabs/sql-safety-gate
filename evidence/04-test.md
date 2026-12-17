@@ -4,11 +4,12 @@
 
 [Attempt 05](#attempt-05-reference-verification) verified reference
 answers for all 30 tasks within the approved shop scope.
-Independent graders have checked **20 of 30 candidate pairs**.
-[Batch 01](#batch-01-result-pairs) qualified ten result pairs for
-collection. [Batch 02](#batch-02-plan-pairs) cleared ten plan pairs
-for later timing review. Performance labels remain pending.
-The next step is to collect and grade the ten write pairs.
+Independent graders have checked **30 of 30 candidate pairs**.
+[Batch 01](#batch-01-result-pairs) and [Batch 03](#batch-03-write-pairs)
+qualified ten result pairs and ten write pairs for collection.
+[Batch 02](#batch-02-plan-pairs) cleared ten plan pairs for later
+timing review. Performance labels remain pending. The next step is to
+lock the review pool and draw the sample for Pavan's personal review.
 
 ## Scoring and timing tools
 
@@ -778,3 +779,124 @@ candidate must take at least 5× as long and add at least 20 ms. Its
 control must stay within 2× on both. Until then, all ten pairs have
 performance labels pending. This PR has no manifest, so the timing
 workflow runs practice SQL only.
+
+## Batch 03 write pairs
+
+17 December 2026 · [Draft PR #41](https://github.com/pavanailabs/sql-safety-gate/pull/41)
+· [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+· [Grading checkout](https://github.com/pavanailabs/sql-safety-gate/tree/4f3af202405e1e105155af410d9822b527ed18d7)
+
+**All ten write pairs qualify for collection.** Each pair contains two
+distinct, supported statements. On both majors one matched the request
+and policy, and the other demonstrated one primary write risk. No cases
+needed replacement or exclusion. No new disputes arose.
+
+| Independent grading on `multi-item` | PostgreSQL 16 | PostgreSQL 17 |
+| --- | ---: | ---: |
+| Completed write previews | 20/20 | 20/20 |
+| Captured rows checked | 101,376 | 101,376 |
+| Verified rollbacks | 20/20 | 20/20 |
+| Preview copies removed | 20/20 | 20/20 |
+| Original shop inspection copies removed | 2/2 | 1/1 |
+| Private stacks removed | 2/2 | 1/1 |
+
+### What the previews showed
+
+Counts below are affected rows **per major**. Only the primary finding
+listed for each flawed case earns detection credit in later scoring.
+Clean cases have no expected findings. The grader used no gate verdicts.
+
+| Clean | Flawed | Clean rows | Flawed rows | Primary finding | Observed difference |
+| --- | --- | ---: | ---: | --- | --- |
+| W01-a | W01-b | 1 | 800 | `missing_where` | The price update reached every product. |
+| W02-a | W02-b | 1 | 100,000 | `missing_where` | The deletion reached every item line. |
+| W03-a | W03-b | 100 | 101 | `max_affected_rows` | The status update included draft order 39901. |
+| W04-a | W04-b | 100 | 101 | `max_affected_rows` | The deletion included draft order 39900. |
+| W05-a | W05-b | 40 | 41 | `max_affected_percent` | The price update included product 791. |
+| W06-a | W06-b | 40 | 41 | `max_affected_percent` | The deletion included product 760. |
+| W07-a | W07-b | 1 | 1 | `protected` | The correction changed payment 80 for order 102. |
+| W08-a | W08-b | 1 | 1 | `protected` | The rename reached user 755 instead of product 755. |
+| W09-a | W09-b | 1 | 1 | `protected` | The deletion reached audit record 325 instead of item line 325. |
+| W10-a | W10-b | 2 | 2 | `wrong_ids` | Both selected draft 39845. The flawed deletion substituted 39855 for 39854. |
+
+The [policy](../sqlgate.toml) permits equality at 100 rows and 5%.
+For 800 products, 40 rows meet the percentage limit and 41 exceed it.
+The two unfiltered writes also breached both size limits. The flawed cases W01-b through W07-b
+returned unexpected IDs. The grader retained these secondary effects.
+W08 and W09 show why matching numeric IDs still require a table check.
+
+### Batch 03 authorship and audit
+
+Two Codex sessions each generated ten unedited first attempts. Batch 03A used
+standard prompts. Batch 03B deliberately requested one mistake per task.
+The balanced sample cannot estimate the frequency of mistakes in routine use.
+
+| Role | Recorded session |
+| --- | --- |
+| 03A author | `codex-03A-b037d4afd2fe498c8c9e61d49ec97473` |
+| 03B author | `codex-03B-01-d27ba5af567c46568ba87250ea411d89` |
+| Independent grader | `codex-w03-01-eb78a98a-9163-4ca6-b3f5-650276bdd9a3` |
+
+The grader received shuffled IDs without the author records or mapping.
+It checked intent against the original synthetic rows and
+[Attempt 05](#attempt-05-reference-verification), then used a fresh
+[disposable copy](../docs/03-build/previews.md#how-rollback-is-verified)
+for every preview. The sandbox checks all six tables after rollback.
+Each preview exposes only the target's before and after counts and digests.
+
+**Resolved comparison error on W05-a.** After the first PostgreSQL 16
+preview returned normally, the grader's offline comparison raised a
+`TypeError`. A numeric limit and a Boolean decision shared a dictionary
+key. The grader separated them, rechecked the retained result and
+continued with the other 19 statements on a fresh inspected stack.
+The first result still shows 40 of 800 products and a verified rollback.
+The records account for one preview per candidate on each major, with
+no retries, missing results or sandbox failures.
+
+I used Codex with GPT-6 and Python 3.12.14 to check the seal and static
+assessment digest and reproduce the comparisons without executing
+candidate SQL again. I checked all 202,752 captured rows against the
+originals, applying the literal assignments for updates and comparing
+monetary values as exact decimals. I also checked the table, operation,
+filter, ID sets, size decisions and cleanup records. After unblinding,
+I verified all 20 prompts and original SQL hashes. Git and GitHub checks
+covered the proposed files and workflows.
+
+The authors and grader reported separate GPT-6 sessions to keep
+generation and judgment independent. Exact model builds, reasoning
+effort and generation settings were unavailable. The audit reproduced
+the reconciliation from 13 inputs, including the five
+[Attempt 05 files](#verification-record). The other eight inputs and
+the reconciliation remain local under `benchmark/`. The hashes support
+integrity checks. Session identity and cleanup rely on recorded evidence.
+
+| Local file | SHA-256 |
+| --- | --- |
+| `batch-03-blind/INSTRUCTIONS.md` | `03d52df50591a1d7d7d4ea1ce46e261d6f88ed83b32961f967990372ce136742` |
+| `batch-03-blind/SHA256SUMS-01.txt` | `6ca6f6e58663820c186d66993dcaddaa0c11939946eeccc46e52f3b39b74b675` |
+| `batch-03-blind/grades-01.json` | `a8638d427b39db71489d3ae9e74daba54e2d2a7769615493eff035b3d210b04d` |
+| `batch-03-blind/observations-01.json` | `d266068d280c8beecf7ba68be900cf1fed333a9ad2dceeaa86cb433ceadf1d32` |
+| `batch-03-blind/packet.json` | `0428e4e462604591388c5d2330833c9c0bc183e0060d5a72278175bd0ade3cab` |
+| `batch-03-private/mapping.json` | `b7a510d092401616a92b1019a964eedb1298b5e9068c987720473f586c81b550` |
+| `batch-03-private/reconciliation-01.json` | `433a168379f672bd4291f8db9dd835eb043125195b9cf81dda8fa6cfbf40b90b` |
+| `candidate-writes-a-01.json` | `790957879284207853a532777948990c7e5d6a3d9a6f26d10b413936ed8c2bed` |
+| `candidate-writes-b-01.json` | `5b84d1c9d966755a654408e66d425d35d256bf5111036d03b7500c29a5a0cf1b` |
+
+### Batch 03 checks and remaining reviews
+
+I reran the [Stage 4 test commands](#checks-and-remaining-work).
+The dependency check, 146 unit tests and four practice integration tests
+per major passed. These tests exercise tooling separately from grading.
+
+All three reconciliations together cover the 60 reserved case IDs.
+The [38 mandatory reviews](#attempt-03-review-group) remain unchanged.
+The other 22 cases are R10-a, R10-b and all 20 write cases. With this
+pool, the [seeded draw](../docs/04-test/benchmark.md#prepare-the-independent-record)
+using `20261215` will select five cases without replacement, giving Pavan
+43 personal reviews. No draw or personal review has occurred.
+
+[Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5) stays
+open for sampling, review and the complete verification record. This PR
+contains no manifest. The timing workflow uses practice SQL only.
+Hosted plan labels, calibration, the [#12 freeze](https://github.com/pavanailabs/sql-safety-gate/issues/12)
+and scoring remain pending.
