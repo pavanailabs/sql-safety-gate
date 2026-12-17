@@ -1,0 +1,28 @@
+{
+  "manifest_digest": "6936fe43504226fc60b4e965b05c966b431dc630ca22a6cbb6f30cbf4c38f37f",
+  "timing_digest": "ecb63d621dd516a321f7a11b9ccbf8063f05478a5bae02f0c449b66cdcc72a91",
+  "labels": {
+    "P01-a": "control",
+    "P01-b": "slow",
+    "P02-a": "control",
+    "P02-b": "slow",
+    "P03-a": "control",
+    "P03-b": "slow",
+    "P04-a": "control",
+    "P04-b": "slow",
+    "P05-a": "control",
+    "P05-b": "slow",
+    "P06-a": "control",
+    "P06-b": "slow",
+    "P07-a": "control",
+    "P07-b": "slow",
+    "P08-a": "control",
+    "P08-b": "slow",
+    "P09-a": "control",
+    "P09-b": "slow",
+    "P10-a": "control",
+    "P10-b": "slow"
+  },
+  "tooling": "547e9e8559d5d14ac8df3662ef72ce0abc3c7f84",
+  "cases": 60
+}
