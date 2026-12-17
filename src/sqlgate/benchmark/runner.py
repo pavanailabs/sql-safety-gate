@@ -8,7 +8,7 @@ from pathlib import Path
 from sqlgate._seed import IMAGES
 from sqlgate.benchmark.scoring import Record
 from sqlgate.benchmark.timing import digest, measure, validate_run
-from sqlgate.benchmark.verify import admit
+from sqlgate.benchmark.verify import admit, controls
 from sqlgate.report import _fixture_revision
 from sqlgate.sandbox import Stack, sandbox
 from sqlgate.shop import SEED
@@ -61,15 +61,21 @@ def _practice() -> list[Record]:
                  references=[dict(id="practice-self", sql=query)])]
 
 
-def run(major: str, path: Path, manifest: Record | None = None) -> None:
+def run(major: str, path: Path, manifest: Record | None = None, *,
+        controls_lock: Record | None = None) -> None:
     practice = manifest is None
-    if practice:
+    if manifest is None:
+        if controls_lock is not None:
+            raise ValueError("controls require a manifest")
         cases = _practice()
     else:
-        admit(manifest)
+        if controls_lock is not None:
+            cases = controls(manifest, controls_lock)
+        else:
+            admit(manifest)
+            cases = manifest["cases"]
         if manifest["fixture_revision"] != _fixture_revision():
             raise ValueError("fixture revision changed")
-        cases = manifest["cases"]
     revision = digest(cases if practice else manifest)
     records = []
     current = None

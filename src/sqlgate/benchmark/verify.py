@@ -1,6 +1,8 @@
 """Admission checks for independent evidence. No SQL is executed by the verifier."""
 
 from datetime import date
+from decimal import Decimal
+from math import ceil
 from random import Random
 
 from sqlgate.benchmark import crosscheck
@@ -152,8 +154,21 @@ def admit(manifest: Record) -> None:
         pairs[case["pair"]] = case
 
 
-def freeze(manifest: Record, runs: list[Record]) -> Record:
+def controls(manifest: Record, lock: Record) -> list[Record]:
+    """Select by the reviewed manifest and locked plan labels before timing."""
     admit(manifest)
+    labels = {case["id"]: "slow" if case["flawed"] else "control"
+              for case in manifest["cases"] if case["family"] == "plan"}
+    if (lock.get("manifest_digest") != digest(manifest) or lock.get("cases") != 60
+            or lock.get("labels") != labels):
+        raise ValueError("benchmark lock mismatch")
+    _required(lock, "timing_digest", "tooling")
+    return [case for case in manifest["cases"] if not case["flawed"]]
+
+
+def _matched(manifest: Record, cases: list[Record],
+             runs: list[Record]) -> dict[tuple[str, str, str], Record]:
+    """Bind exactly one complete measurement to each requested case, major and sample."""
     revision = digest(manifest)
     jobs, timings = {}, {}
     for record in runs:
@@ -166,28 +181,62 @@ def freeze(manifest: Record, runs: list[Record]) -> Record:
                 or jobs.setdefault(major, runner) != runner):
             raise ValueError("duplicate timing or revision mismatch")
         timings[index] = record
-    labels = {}
-    for case in manifest["cases"]:
+    for case in cases:
         key = case["id"]
         baseline = case["references"][0]
         for sample in case["samples"]:
-            measurements = {}
             for major in MAJORS:
-                row = timings.pop((key, major, sample), None)
+                row = timings.get((key, major, sample))
                 if (not row or row["baseline_id"] != baseline["id"]
                         or row["baseline_digest"] != digest(baseline["sql"])
                         or row["query_digest"] != digest(case["candidate"]["sql"])):
                     raise ValueError(f"missing or mismatched timing for {key}")
-                measurements[major] = row["candidate_ns"], row["baseline_ns"]
-            if case["family"] == "plan":
-                label = classify(measurements)
-                if label != ("slow" if case["flawed"] else "control"):
-                    raise ValueError(f"exclude and replace {key} ({label}) before freeze")
-                labels[key] = label
-    if timings or len({r["commit"] for r in jobs.values()}) != 1:
+    if (len(timings) != len(MAJORS) * sum(len(c["samples"]) for c in cases)
+            or len({r["commit"] for r in jobs.values()}) != 1):
         raise ValueError("unexpected measurements or different tooling")
-    return dict(manifest_digest=revision, timing_digest=digest(runs), labels=labels,
-                tooling=jobs["16"]["commit"], cases=len(manifest["cases"]))
+    return timings
+
+
+def calibrate(manifest: Record, lock: Record, runs: list[Record]) -> Record:
+    """Take the largest safe candidate root across both versions and all samples."""
+    cases = controls(manifest, lock)
+    timings = _matched(manifest, cases, runs)
+    jobs = [row["runner"] for row in runs]
+    if len({(j["run_url"], j["attempt"], j["workflow"]) for j in jobs}) != 1:
+        raise ValueError("calibration requires one workflow attempt")
+    versions = {}
+    for major in MAJORS:
+        costs = {case["id"]: {
+            sample: timings[case["id"], major, sample]["candidate_cost"]
+            for sample in case["samples"]} for case in cases}
+        peaks = {key: max(map(Decimal, values.values())) for key, values in costs.items()}
+        maximum = max(peaks.values())
+        versions[major] = dict(costs=costs, maximum=str(maximum),
+                               winners=sorted(k for k, cost in peaks.items() if cost == maximum))
+    largest = max(Decimal(v["maximum"]) for v in versions.values())
+    return dict(manifest_digest=lock["manifest_digest"], run_url=jobs[0]["run_url"],
+                attempt=jobs[0]["attempt"], versions=versions, max_total_cost=ceil(largest * 10))
+
+
+def freeze(manifest: Record, runs: list[Record]) -> Record:
+    admit(manifest)
+    timings = _matched(manifest, manifest["cases"], runs)
+    labels = {}
+    for case in manifest["cases"]:
+        if case["family"] != "plan":
+            continue
+        key = case["id"]
+        for sample in case["samples"]:
+            measurements = {}
+            for major in MAJORS:
+                row = timings[key, major, sample]
+                measurements[major] = row["candidate_ns"], row["baseline_ns"]
+            label = classify(measurements)
+            if label != ("slow" if case["flawed"] else "control"):
+                raise ValueError(f"exclude and replace {key} ({label}) before freeze")
+            labels[key] = label
+    return dict(manifest_digest=digest(manifest), timing_digest=digest(runs), labels=labels,
+                tooling=runs[0]["runner"]["commit"], cases=len(manifest["cases"]))
 
 
 def confirm(manifest: Record, reference: list[Record], confirmation: list[Record],
