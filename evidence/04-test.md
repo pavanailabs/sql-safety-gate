@@ -782,7 +782,8 @@ workflow runs practice SQL only.
 
 ## Batch 03 write pairs
 
-17 December 2026 · [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+17 December 2026 · [Draft PR #41](https://github.com/pavanailabs/sql-safety-gate/pull/41)
+· [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 · [Grading checkout](https://github.com/pavanailabs/sql-safety-gate/tree/4f3af202405e1e105155af410d9822b527ed18d7)
 
 **All ten write pairs qualify for collection.** Each pair contains two
