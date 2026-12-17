@@ -1,0 +1,56 @@
+name: Frozen benchmark evaluation
+
+"on":
+  pull_request:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.head_ref == 'stage/05-review') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["16", "17"]
+    env:
+      MAJOR: ${{ matrix.postgres }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: frozen
+          ref: 76c7b17ec4bb1c89707424dc6a5d1b038b1760ed # PR 45
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: adapter
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install and verify the frozen gate
+        working-directory: frozen
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m pip install --no-deps .
+          .venv/bin/python -m pip check
+          .venv/bin/python -I -m pytest tests/unit/test_benchmark_manifest.py tests/unit/test_benchmark_freeze.py tests/unit/test_calibration.py
+      - name: Capture first, repeat and without on fresh shops
+        working-directory: frozen
+        run: .venv/bin/python -I ../adapter/tools/evaluate.py "$MAJOR" ../reports
+      - name: Preserve reports and partial failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evaluation-${{ matrix.postgres }}-${{ github.run_attempt }}
+          path: reports/
+          if-no-files-found: error
