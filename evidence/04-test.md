@@ -8,7 +8,8 @@ Independent graders have checked **30 of 30 candidate pairs**.
 [Batch 01](#batch-01-result-pairs) and [Batch 03](#batch-03-write-pairs)
 qualified ten result pairs and ten write pairs for collection.
 [Batch 02](#batch-02-plan-pairs) cleared ten plan pairs for timing review.
-Pavan completed [all 43 reviews](#personal-review-and-admission).
+Pavan completed [43 original reviews](#personal-review-and-admission)
+and [18 replacement reviews](#plan-replacements-for-issue-12).
 The [60-statement manifest](../benchmark/manifest.json) passed offline
 admission. Hosted label verification and the freeze belong to #12.
 
@@ -907,7 +908,7 @@ and scoring remain pending.
 17 December 2026 · [Draft PR #42](https://github.com/pavanailabs/sql-safety-gate/pull/42)
 for [issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 follows [PR #41](https://github.com/pavanailabs/sql-safety-gate/pull/41) at
-`cab73ba`. The [manifest](../benchmark/manifest.json) records the 60
+`cab73ba`. The [original manifest](https://github.com/pavanailabs/sql-safety-gate/blob/239a84cf12fca966241575bf42e62bc4e8c32452/benchmark/manifest.json) records the 60
 unchanged candidate statements, prompts, available model settings,
 references, independent grades and selection reasons. Each family has
 ten pairs. There were no collection exclusions. All plan roles remain
@@ -1022,3 +1023,87 @@ including checks for timing and ordinary stack settings. Both versions
 then kept the same R03-a and baseline estimates across 14 fresh copies
 spaced ten seconds apart. Use only a complete new run on the revised
 tooling when evaluating #12.
+
+## Plan replacements for issue 12
+
+17 December 2026 · [Draft PR #43](https://github.com/pavanailabs/sql-safety-gate/pull/43)
+for [issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
+from `stage/04-test` after #42 at `239a84c`.
+
+### Why nine pairs changed
+
+Both jobs in [run 50011815781](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50011815781)
+produced 80 complete measurements each for the original manifest.
+I checked each candidate and baseline digest, all five durations per side,
+medians, ratios, differences, costs, runner identity and settings with
+the offline timing validator and the saved manifest. All controls were
+within 2× and all proposed slow members reached 5×. Only P04 added at
+least 20 ms on both versions. The table shows the extra milliseconds
+for member b, rounded after classification.
+
+| Pair | PostgreSQL 16 | PostgreSQL 17 | Disposition |
+| --- | ---: | ---: | --- |
+| P01 | 15.348 | 13.642 | Replace both |
+| P02 | 17.676 | 16.623 | Replace both |
+| P03 | 15.174 | 14.171 | Replace both |
+| P04 | 23.705 | 22.085 | Retain and retime |
+| P05 | 20.893 | 19.593 | Replace both |
+| P06 | 15.689 | 14.023 | Replace both |
+| P07 | 22.287 | 19.914 | Replace both |
+| P08 | 21.860 | 19.972 | Replace both |
+| P09 | 6.868 | 6.391 | Replace both |
+| P10 | 18.212 | 15.553 | Replace both |
+
+The original files remain local. The [manifest](../benchmark/manifest.json)
+records their hashes and the run under `replacement_provenance.prior`.
+The nine exclusions preserve both prior SQL hashes and original reviews.
+No duration carries forward.
+
+### Batch 02, Attempt 02
+
+Separate GPT-6 sessions authored nine standard and nine deliberately
+inefficient reads. Seven controls repeated the original SQL exactly.
+All 18 received fresh grades and personal decisions. The independent
+GPT-6 grader verified **36 of 36** typed results on the synthetic
+`multi-item` shop across PostgreSQL 16 and 17. P08-b differed only in
+permitted row order. I checked the sealed packet, observations, grades,
+mapping, reference comparisons, rollback and cleanup records before
+assembling the revised cases. File hashes and session IDs establish
+consistency but cannot authenticate a session.
+
+Pavan approved 16 statements in the export and flagged **P10-a and P10-b**.
+On 17 December he approved both replacements under the
+[existing paid-order scope](04-test-attempt-04-decisions.md#p10). Line
+43210 returned order 17132 and amount 1357.10 on both versions. An unpaid
+order would retain its ID and return NULL by inspection only. An unpaid
+example and fresh independent grading are required to claim that coverage.
+Partial payments remain excluded. Both flags, notes and later resolutions
+are preserved separately from the original review history.
+
+The draw, 38 mandatory IDs, five sampled IDs, references, Python checks,
+fixture and 42 unaffected cases are unchanged. The manifest records
+source hashes for the unedited candidates and sealed evidence, plus
+separate hashes for the export, audit, follow-up and resolved record.
+Private worksheets and blind mappings stay local.
+
+### Checks and open decisions
+
+I used Codex with GPT-6, local Python comparisons, Git, Docker and
+GitHub Actions to cross-check the records and isolate planner inspection
+from grading. The exact build and reasoning effort were unavailable.
+The [three new tests](../tests/unit/test_benchmark_manifest.py) failed
+first against Attempt 01. All five manifest tests passed after assembly.
+`python -m pip check` and `python -m pytest tests/unit` passed with 456
+tests. Running `python -m pytest tests/integration/test_benchmark.py tests/integration/test_reference_transport.py --pg-version=16`
+and repeating with 17 passed five practice tests per major.
+
+Plain read-only EXPLAIN on fresh disposable copies located eight transformed
+scans and one hash join per major. Both stacks were removed. P09-b needs
+the [join-specific target](../docs/04-test/benchmark.md#audit-replacements-before-timing).
+The old scan assumption fails here. The proposed key requires cost evidence
+at the join, which today's root-only cost block cannot provide. No gate
+verdict informed selection. Gate, policy and scoring code are unchanged.
+
+Use the [hosted procedure](../docs/04-test/benchmark.md#collect-and-inspect-timings)
+on the final PR revision. Check every pair against both thresholds on both
+majors. The freeze, calibration and scores remain pending.
