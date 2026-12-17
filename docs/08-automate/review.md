@@ -111,8 +111,9 @@ the CLI on the same case content with the same folder name and major.
 The [parity test](../../tests/integration/test_report_parity.py) compares
 the complete JSON objects for both examples.
 
-As [planned](../02-plan/decisions/006-review-interface.md), a live review
-of changed cases requires this workflow and adapter on the base branch.
-After merge, use a separate synthetic case PR to observe a passing check
-without the expectation, then add it to observe both jobs block with
-artifacts. A no-case run cannot demonstrate the live block.
+[PR #47](https://github.com/pavanailabs/sql-safety-gate/pull/47)
+demonstrates the [planned base-revision review](../02-plan/decisions/006-review-interface.md)
+on real changes to four synthetic cases. Compare the
+[successful, blocked and corrected jobs](../../evidence/07-ship.md#live-pull-request-review)
+or [replay the demo](../07-ship/demo.md). A no-case run cannot
+demonstrate a live block.
