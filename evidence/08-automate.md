@@ -83,3 +83,14 @@ on `ubuntu-latest` with Python 3.12.16 matched local counts on Python
 | `python -m pytest tests/unit` | [206 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49460951799/job/152257577451) |
 | `python -m pytest tests/integration --pg-version=16` | [28 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49460951799/job/152257578174) |
 | `python -m pytest tests/integration --pg-version=17` | [28 passed](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49460951799/job/152257578036) |
+
+## Live case demonstration
+
+[PR #47](https://github.com/pavanailabs/sql-safety-gate/pull/47) completed
+the live demonstration deferred above. [Both jobs succeeded](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50131860842)
+with no expectations. [Both blocked](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50132271877)
+when the same revenue and cancellation queries were compared with the
+expected total and IDs. [Both succeeded again](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50132923537)
+after the SQL fixes. The [shipping record](07-ship.md#live-pull-request-review)
+links each version job, all 24 JSON reports and the local replay.
+The SQL review workflow used the same reviewed base throughout.

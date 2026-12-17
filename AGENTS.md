@@ -87,6 +87,8 @@ For #5, use the [collection guide](docs/04-test/collection.md) to keep the hand-
 
 **Stage 6 · Document.** Follow the [offline calibration procedure](docs/04-test/benchmark.md#reproduce-the-cost-limit) to verify the control measurements, summary and shared policy. Run `python -m pytest tests/unit/test_calibration.py tests/unit/test_plans.py` and repeat the Stage 3 cost boundary test on both versions. Keep the calibrated policy fixed for scoring.
 
+**Stage 7 · Ship.** From a clean checkout follow the [setup guide](README.md#try-it). Run `python -m tools.demo --pg-version 16` and repeat with 17 for the [four-case rehearsal](docs/07-ship/demo.md). Use `--offline` only to inspect saved reports. Check the [evidence pack](evidence/README.md) and signed-out access before submission.
+
 [CI](.github/workflows/ci.yml) tests proposed tooling on every PR and push
 to main. The separate [SQL review workflow](.github/workflows/sql-review.yml)
 reviews changed `cases/<name>/` directories using only the base CLI and

@@ -1,0 +1,1 @@
+Sum paid order totals for January 1, 2025. Count each order once.
