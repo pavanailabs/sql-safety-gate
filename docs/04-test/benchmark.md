@@ -9,17 +9,14 @@ Independent graders have checked **30 of 30 candidate pairs** across
 [plans](../../evidence/04-test.md#batch-02-plan-pairs) and
 [writes](../../evidence/04-test.md#batch-03-write-pairs).
 Both statements in each plan pair returned the correct rows on both
-majors. The [proposed lock](../../benchmark/lock.json) confirms all ten
-plan pairs for the selected run. A [separate repeat](../../evidence/04-test.md#repeatability-finding)
-confirmed only three across both majors. Resolve the discrepancy before
-using the lock for calibration or scoring.
+majors. Pavan completed the [43 original reviews](../../evidence/04-test.md#personal-review-and-admission),
+[18 Attempt 02 reviews](../../evidence/04-test.md#plan-replacements-for-issue-12)
+and [14 Attempt 03 reviews](../../evidence/04-test.md#attempt-03-plan-replacements).
 
-Pavan completed the [43 original reviews](../../evidence/04-test.md#personal-review-and-admission)
-and reviewed [18 replacements](../../evidence/04-test.md#plan-replacements-for-issue-12).
-Only P04 met both slow thresholds in the original run. The revised
-[offline manifest](../../benchmark/manifest.json) was measured in full,
-including P04. See the [freeze record](../../evidence/04-test.md#formal-benchmark-freeze)
-for the selected run, threshold margins and scope limitations.
+The [current manifest](../../benchmark/manifest.json) needs
+[two complete timing attempts](#two-run-confirmation). The
+[previous lock](../../benchmark/history/50026089744/lock.json)
+is historical. Seven plan pairs failed to repeat on PostgreSQL 16.
 
 ## Run the tooling tests
 
@@ -103,14 +100,17 @@ and retain their independent grader and method without a personal review.
 Use the [original manifest](https://github.com/pavanailabs/sql-safety-gate/blob/239a84cf12fca966241575bf42e62bc4e8c32452/benchmark/manifest.json)
 to check Attempt 01. Each entry in `exclusions` preserves the retired pair's
 SQL hashes, review records and the proposed slow member's median differences.
-The original 46 events comprise those archived reviews and the reviews of
-the unchanged cases. Keep the original draw. A new attempt requires new
+To recover the original 46 events, select revision 01 from the archived
+and active reviews. The [prior manifest](../../benchmark/history/50026089744/manifest.json)
+retains the entire Attempt 02 collection. Keep the original draw. A new attempt requires new
 grading and review even when an author independently returns identical SQL.
 
-Attempt 02 starts its own event sequence at 1. Match each new review's
+Each replacement export starts its event sequence at 1. Attempt 02 has
+18 events. Attempt 03 has 15 events for 14 IDs, including a change from
+approval to flag for P10-b. Keep both P10 flags and Pavan's later resolutions. Match each new review's
 SQL hash to the active candidate. Check its notes and any resolution against
-the export and follow-up digests under `replacement_provenance`. The
-`prior` entry identifies the earlier timing inputs. Reusing those durations
+the export and follow-up digests under `replacement_provenance` for
+Attempt 02 or `attempt_03` for Attempt 03. These also identify prior runs. Reusing those durations
 would mix manifest revisions.
 
 For plan pairs, `flawed` identifies the proposed slow member for timing.
@@ -120,10 +120,10 @@ for a predicate involving both inputs. Neither the estimate nor the prompt
 establishes a slowdown.
 
 P09-b puts its predicate on a hash join at `0.0` on both majors. A scan
-warning on either input would identify the wrong operation. The frozen
+warning on either input would identify the wrong operation. The proposed
 answer key requires a cost block at the join itself. The current gate
 reports cost blocks at the root (`0`), so it cannot earn this credit.
-Timing confirmed the slowdown. Keep the case in the denominator and
+Prior timing confirmed the slowdown. Keep the case in the denominator and
 require the recorded code and path for credit. Do not
 change the gate or relax path matching to improve the score.
 
@@ -170,51 +170,71 @@ The [label check](../../src/sqlgate/benchmark/timing.py) rejects an
 unstable or reversed assignment. Record the exclusion, replace the
 pair through independent verification and collect fresh evidence.
 
-### Proposed clarification for conflicting runs
+### Two-run confirmation
 
-A reproducible lock establishes what one measured run showed. Repeating
-the measurements on another hosted runner can change a classification.
-The current rule checks both majors within a run. It does not specify
-how a conflicting second run affects an unmerged freeze.
+Pavan approved two complete measurements before freeze. For this
+[Attempt 03 manifest](../../benchmark/manifest.json), designate the
+first Benchmark timings workflow triggered by the PR #44 push introducing
+the manifest as the reference. Use attempt 1 of that run, then rerun
+**all jobs** in that same workflow as attempt 2 for independent confirmation.
+This keeps the merge revision and workflow fixed. Both attempts use fresh
+hosted jobs, database stacks, warm-ups and samples. Record the Actions
+run URL and attempt numbers before inspecting the measurements.
 
-For review under #12, I propose designating a reference run and one
-independent confirmation run before measuring. Require the same control
-and slow labels on both majors in both complete runs. Keep the existing
-2×, 5× and 20 ms limits. If they disagree, preserve both records, replace
-the affected pairs through independent collection and review, then
-measure the revised manifest again. Never select the most favourable run.
-This proposal does not change the single-run validator.
+After attempt 1 completes, use its numeric run ID for `RUN`. Start the
+second attempt regardless of which pairs looked slow. Wait for both
+jobs in that attempt and keep all four original artifacts separate.
+
+```sh
+gh run rerun "$RUN"
+gh run watch "$RUN" --exit-status
+```
+
+Download into a new directory. The validator expects the two files
+from attempt 1 followed by both files from attempt 2, in major order.
+
+```sh
+out=$(mktemp -d)
+for attempt in 1 2; do
+  for major in 16 17; do
+    gh run download "$RUN" --name "timings-$major-$attempt" --dir "$out/$attempt"
+  done
+done
+python -m sqlgate.benchmark confirm benchmark/manifest.json \
+  "$out/1/times-16.json" "$out/1/times-17.json" \
+  "$out/2/times-16.json" "$out/2/times-17.json" \
+  --run-url "https://github.com/pavanailabs/sql-safety-gate/actions/runs/$RUN"
+```
+
+Check the workflow and commit against GitHub. Each attempt must separately
+pass all single-run checks on both majors. Each control must stay within
+2× and each slow member must reach both 5× and +20 ms in all four jobs.
+The command returns separate reference and confirmation records only on
+success. It never pools durations. Retain incomplete attempts as failures.
+If either complete run disagrees with the assignments, record the affected
+pairs, replace them through independent review and time the entire revised
+manifest again. Never select a more favorable run.
 
 ## Freeze and score offline
 
-The measured manifest records the proposed assignments as they stood
-before timing. Keep those bytes intact. Read the confirmed labels from
-[lock.json](../../benchmark/lock.json). Its manifest digest covers the
-60 statements, expected findings and verification evidence. Its timing
-digest covers the concatenated arrays in order, [16](../../benchmark/times-16.json)
-then [17](../../benchmark/times-17.json). Both digests use the
-[canonical JSON encoding](../../src/sqlgate/benchmark/timing.py).
-The `tooling` field identifies the measured Git revision.
+The single-run `freeze` command verifies one set of measurements. Before
+publishing a new lock, require the two-run check above. Preserve both
+sets of timings and the confirmation result with the reference lock.
+Neither calibration nor scoring may use the archived proposal.
 
-Reproduce the lock from the repository root with Python 3.12. The
-following check runs offline, writes only to a temporary file and
-compares the complete output with the committed lock.
+Reproduce the historical reference only with its original manifest.
 
 ```sh
 (
   set -eu
+  old=benchmark/history/50026089744
   check=$(mktemp)
   trap 'rm -f "$check"' EXIT
-  python -m sqlgate.benchmark freeze benchmark/manifest.json \
-    benchmark/times-16.json benchmark/times-17.json > "$check"
-  cmp benchmark/lock.json "$check"
+  python -m sqlgate.benchmark freeze "$old/manifest.json" \
+    "$old/times-16.json" "$old/times-17.json" > "$check"
+  cmp "$old/lock.json" "$check"
 )
 ```
-
-A successful comparison prints nothing. If verification fails, investigate
-the inputs before using the lock. Keep any new hosted run separate. Its
-durations, runner identity and digest can change even on the same source.
-Never mix attempts or replace the measured files to make a rerun pass.
 
 [Issue #13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
 calibrates the policy using only the frozen controls. After calibration,

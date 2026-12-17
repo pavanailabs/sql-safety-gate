@@ -8,11 +8,12 @@ Independent graders have checked **30 of 30 candidate pairs**.
 [Batch 01](#batch-01-result-pairs) and [Batch 03](#batch-03-write-pairs)
 qualified ten result pairs and ten write pairs for collection.
 [Batch 02](#batch-02-plan-pairs) cleared ten plan pairs for timing review.
-Pavan completed [43 original reviews](#personal-review-and-admission)
-and [18 replacement reviews](#plan-replacements-for-issue-12).
-The [proposed freeze](#formal-benchmark-freeze) reproduces the selected
-run for all 30 pairs. **Review the [repeatability finding](#repeatability-finding)
-before merging.** Seven slow labels changed on a second hosted run. Calibration
+Pavan completed [43 original reviews](#personal-review-and-admission),
+[18 Attempt 02 reviews](#plan-replacements-for-issue-12) and
+[14 Attempt 03 reviews](#attempt-03-plan-replacements).
+The earlier [freeze proposal](#formal-benchmark-freeze) is archived
+after a [repeatability failure](#repeatability-finding). The revised
+manifest requires two complete timing attempts before freeze. Calibration
 under [#13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
 and scoring under [#14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
 remain separate.
@@ -1115,8 +1116,8 @@ majors. The freeze, calibration and scores remain pending.
 ## Formal benchmark freeze
 
 17 December 2026 · [PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44)
-closes [issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12).
-The [lock](../benchmark/lock.json) covers the [manifest](../benchmark/manifest.json)
+originally proposed a single-run lock for [issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12).
+The archived [lock](../benchmark/history/50026089744/lock.json) covers the [original manifest](../benchmark/history/50026089744/manifest.json)
 and 160 timing records. The 30 pairs comprise ten result, ten plan and
 ten write tasks. The manifest retains the blind grades, expected findings,
 38 mandatory IDs, five random selections, replacement decisions and prior
@@ -1144,8 +1145,8 @@ fixture digest and job details with each record. All inputs were synthetic.
 
 | Job and complete file | Comparisons | Lowest slow ratio | Smallest added delay | Highest control ratio |
 | --- | ---: | ---: | ---: | ---: |
-| [16.16 job](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50026089744/job/154211566788) · [JSON](../benchmark/times-16.json) | 80 | 34.818× P03-b | 22.768 ms P03-b | 1.340× P08-a |
-| [17.12 job](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50026089744/job/154211567304) · [JSON](../benchmark/times-17.json) | 80 | 31.302× P03-b | 22.032 ms P03-b | 1.029× P05-a |
+| [16.16 job](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50026089744/job/154211566788) · [JSON](../benchmark/history/50026089744/times-16.json) | 80 | 34.818× P03-b | 22.768 ms P03-b | 1.340× P08-a |
+| [17.12 job](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50026089744/job/154211567304) · [JSON](../benchmark/history/50026089744/times-17.json) | 80 | 31.302× P03-b | 22.032 ms P03-b | 1.029× P05-a |
 
 Each version covers 40 result comparisons across two samples, 20 plan
 comparisons and 20 write comparisons. I recomputed the two medians,
@@ -1158,7 +1159,7 @@ cover plan pairs only. No candidate was replaced after these measurements.
 
 Follow the [offline check](../docs/04-test/benchmark.md#freeze-and-score-offline)
 with the original file order. The lock contains the canonical JSON digests.
-The values below are SHA-256 hashes of file bytes.
+The values below are SHA-256 hashes of file bytes at the original paths.
 
 | File | SHA-256 |
 | --- | --- |
@@ -1222,7 +1223,66 @@ establish measurement completion. They do not certify label stability.
 | `times-16.json` | `4608b74edb8bdb50ae3f16d502330017d383688a53ff8ade843ebd4973d1f814` |
 | `times-17.json` | `62bc07ccbad1295029f29b0847eb2a5221fcaaab027d3b27bc82bb71be1977d6` |
 
-The [protocol proposal](../docs/04-test/benchmark.md#proposed-clarification-for-conflicting-runs)
-would require independent confirmation before accepting the freeze. Its
-adoption and any further replacements remain open for review. Later CI
-reruns cannot erase this discrepancy.
+A [second full repeat](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50037686411)
+also missed the absolute requirement on PostgreSQL 16 for P01–P04 and P06.
+P05 and P10 barely passed at +20.075 and +20.051 ms. PostgreSQL 17 again
+confirmed all ten. Across all three runs only P07–P09 qualified consistently.
+The revised manifest records all three input digest pairs under
+`attempt_03.prior_runs`. The historical reference files and lock moved
+with their exact manifest to [the archive](../benchmark/history/50026089744/).
+
+## Attempt 03 plan replacements
+
+17 December 2026 · [Draft PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44)
+for [#12](https://github.com/pavanailabs/sql-safety-gate/issues/12).
+
+Pavan approved the [two-run protocol](../docs/04-test/benchmark.md#two-run-confirmation).
+The [revised manifest](../benchmark/manifest.json) replaces P01–P06 and P10.
+P04 had remained at revision 01. The other six were at revision 02. The
+46 other case records, reference answers, original 38 mandatory IDs and
+five sampled IDs remain unchanged. Each retired pair retains its SQL hashes,
+earlier reviews and reason for exclusion.
+
+### Independent evidence and resolutions
+
+Two separate GPT-6 sessions produced seven standard and seven deliberately
+inefficient reads. All seven standard queries repeated existing SQL exactly.
+Every statement received a fresh blind assessment. The independent GPT-6
+grader recorded 28 typed matches, read-only rollback and copy removal for
+all 28 reads, and removal of both private stacks. I verified the static
+digest, sealed observations, grades and reference comparisons before
+unblinding. No previous grade or approval transferred.
+
+Pavan recorded 15 events for 14 IDs. Twelve approvals stood. Event 13
+flagged P10-a. Event 14 approved P10-b and event 15 changed that to a flag.
+Pavan subsequently approved both for the [paid-order scope](04-test-attempt-04-decisions.md#p10).
+The worksheet omitted the uniqueness reminder. The schema permits at most
+one receipt per order. Line 43210 returned order 17132 and amount 1357.10.
+Unpaid NULL retention was checked by inspection only. Require an unpaid
+example and fresh grading before claiming coverage. Partial payments remain
+excluded. The original export and separate resolutions are bound by their
+SHA-256 digests under `attempt_03`.
+
+### Timing designation before measurement
+
+Use the first Benchmark timings workflow on the PR #44 push introducing
+manifest digest `c60a2d8feb353cb76c749e2257c053f4288e553ede5d3527924737b41a6e3faf`.
+Attempt 1 is the reference. Attempt 2 is a full rerun of the same workflow
+for confirmation, with both PostgreSQL majors on fresh runners. No old
+measurements qualify. Require all 80 comparisons per major and attempt.
+Both runs must separately confirm every plan label. Record the run link,
+attempts and results on the draft PR without changing the measured head.
+
+### Checks
+
+I used Codex with GPT-6 for the cross-file provenance audit, Python tests,
+GitHub Actions coordination and Docker verification. Independent scripts
+recomputed hashes and typed comparisons. The exact build and reasoning
+effort were unavailable. The seven initially failing tests covered the
+archived inputs, replacement decisions and two-attempt validator.
+All 461 unit tests passed, including 59 benchmark tests. `python -m pip check`
+passed. Running `python -m pytest tests/integration/test_benchmark.py tests/integration/test_reference_transport.py --pg-version=16`
+and repeating with 17 passed five tests per major. Plain read-only EXPLAIN
+on fresh copies found all seven transformed item filters on each major.
+Both diagnostic stacks were removed. No gate output determined selection.
+Policy, gate, scorer, fixture and timing workflow remain unchanged.
