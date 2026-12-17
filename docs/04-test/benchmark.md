@@ -9,24 +9,26 @@ Independent graders have checked **30 of 30 candidate pairs** across
 [plans](../../evidence/04-test.md#batch-02-plan-pairs) and
 [writes](../../evidence/04-test.md#batch-03-write-pairs).
 Both statements in each plan pair returned the correct rows on both
-majors. Performance labels await [hosted timings](#collect-and-inspect-timings).
+majors. The [benchmark lock](../../benchmark/lock.json) confirms all ten
+plan pairs against the [hosted measurements](#collect-and-inspect-timings).
 
 Pavan completed the [43 original reviews](../../evidence/04-test.md#personal-review-and-admission)
 and reviewed [18 replacements](../../evidence/04-test.md#plan-replacements-for-issue-12).
 Only P04 met both slow thresholds in the original run. The revised
-[offline manifest](../../benchmark/manifest.json) passed admission for
-another full timing run. Check all ten pairs again, including P04.
-Assignments remain provisional until both hosted jobs confirm them.
+[offline manifest](../../benchmark/manifest.json) was measured in full,
+including P04. See the [freeze record](../../evidence/04-test.md#formal-benchmark-freeze)
+for the selected run, threshold margins and scope limitations.
 
 ## Run the tooling tests
 
 Use the [development environment](../../AGENTS.md#set-up-and-test) from the
-repository root. The unit tests use invented judgments. The database test
+repository root. Scoring tests use invented judgments. The manifest
+and lock tests inspect the frozen synthetic evidence offline. The database test
 times practice reads, updates and deletes on fresh copies and checks
 removal, unchanged counts and an execution error.
 
 ```sh
-python -m pytest tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py tests/unit/test_benchmark_manifest.py
+python -m pytest tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py tests/unit/test_benchmark_manifest.py tests/unit/test_benchmark_freeze.py
 python -m pytest tests/integration/test_benchmark.py --pg-version=16
 python -m pytest tests/integration/test_benchmark.py --pg-version=17
 python -m sqlgate.benchmark --help
@@ -116,11 +118,11 @@ for a predicate involving both inputs. Neither the estimate nor the prompt
 establishes a slowdown.
 
 P09-b puts its predicate on a hash join at `0.0` on both majors. A scan
-warning on either input would identify the wrong operation. The proposed
+warning on either input would identify the wrong operation. The frozen
 answer key requires a cost block at the join itself. The current gate
 reports cost blocks at the root (`0`), so it cannot earn this credit.
-If timing confirms the slowdown, keep the case in the denominator and
-count a miss unless a finding identifies the required operation. Do not
+Timing confirmed the slowdown. Keep the case in the denominator and
+require the recorded code and path for credit. Do not
 change the gate or relax path matching to improve the score.
 
 ## Collect and inspect timings
@@ -168,16 +170,45 @@ pair through independent verification and collect fresh evidence.
 
 ## Freeze and score offline
 
-Once all prerequisites hold, extract both timing files. Preserve their
-order. Keep the manifest, both files and emitted lock together. Publish
-a lock only after a successful command. Missing cases or failed runs
-invalidate admission. The lock covers the inputs, timing records,
-confirmed labels and measured code revision. Calibration and the final
-policy freeze follow under #13 before scoring under #14.
+The measured manifest records the proposed assignments as they stood
+before timing. Keep those bytes intact. Read the confirmed labels from
+[lock.json](../../benchmark/lock.json). Its manifest digest covers the
+60 statements, expected findings and verification evidence. Its timing
+digest covers the concatenated arrays in order, [16](../../benchmark/times-16.json)
+then [17](../../benchmark/times-17.json). Both digests use the
+[canonical JSON encoding](../../src/sqlgate/benchmark/timing.py).
+The `tooling` field identifies the measured Git revision.
+
+Reproduce the lock from the repository root with Python 3.12. The
+following check runs offline, writes only to a temporary file and
+compares the complete output with the committed lock.
 
 ```sh
-python -m sqlgate.benchmark freeze benchmark/manifest.json times-16.json times-17.json > lock.json
-python -m sqlgate.benchmark score benchmark/manifest.json times-16.json times-17.json lock.json reports.json 16 first
+(
+  set -eu
+  check=$(mktemp)
+  trap 'rm -f "$check"' EXIT
+  python -m sqlgate.benchmark freeze benchmark/manifest.json \
+    benchmark/times-16.json benchmark/times-17.json > "$check"
+  cmp benchmark/lock.json "$check"
+)
+```
+
+A successful comparison prints nothing. If verification fails, investigate
+the inputs before using the lock. Keep any new hosted run separate. Its
+durations, runner identity and digest can change even on the same source.
+Never mix attempts or replace the measured files to make a rerun pass.
+
+[Issue #13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
+calibrates the policy using only the frozen controls. After calibration,
+[issue #14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
+uses the [frozen scorer](https://github.com/pavanailabs/sql-safety-gate/blob/a91775893ae243ed2acead08b90fee7b1242ec88/src/sqlgate/benchmark/scoring.py)
+with separate gate reports. For example, run the following with the
+first PostgreSQL 16 reports saved in `reports.json`.
+
+```sh
+python -m sqlgate.benchmark score benchmark/manifest.json \
+  benchmark/times-16.json benchmark/times-17.json benchmark/lock.json reports.json 16 first
 ```
 
 Give the gate only a normal case with expected rows or IDs for the chosen

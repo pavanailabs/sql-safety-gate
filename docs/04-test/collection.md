@@ -183,8 +183,8 @@ Pavan reviews every dispute and a random 20% of the initially agreeing
 case IDs rounded up. Preserve the original draw, reviewer, method, date,
 decision and correction history. Do not credit personal review before
 it happens. Only independently verified records belong in the manifest.
-Leave slow labels and the freeze pending under
-[#12](https://github.com/pavanailabs/sql-safety-gate/issues/12).
+Use the [offline lock](benchmark.md#freeze-and-score-offline) for the
+confirmed slow labels under [#12](https://github.com/pavanailabs/sql-safety-gate/issues/12).
 
 ## Test the handoff without grading benchmark queries
 
