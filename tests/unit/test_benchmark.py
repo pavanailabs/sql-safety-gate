@@ -418,3 +418,19 @@ def test_document_stage_timing_job_selects_locked_controls_only():
     assert "github.event.pull_request.head.repo.full_name == github.repository" in condition
     assert "github.head_ref == 'stage/06-document'" in condition
     assert '--manifest benchmark/manifest.json --controls-lock benchmark/lock.json' in step["run"]
+
+
+@pytest.mark.parametrize("field", ["settings", "indexes", "statistics", "job"])
+def test_calibration_requires_comparable_jobs(timing_inputs, field):
+    from sqlgate.benchmark import verify
+
+    manifest, runs = timing_inputs
+    lock = verify.freeze(manifest, runs)
+    clean = [r for r in runs if r["id"].endswith("-good")]
+    for row in clean:
+        if row["runner"]["major"] == "17":
+            row["runner"][field] = {"settings": {"autovacuum": "off", "jit": "off"},
+                                    "indexes": ["different"], "statistics": "different",
+                                    "job": "test-16"}[field]
+    with pytest.raises(ValueError):
+        verify.calibrate(manifest, lock, clean)
