@@ -225,7 +225,8 @@ def test_timing_workflow_is_unprivileged_and_independent():
                for s in job["steps"])
 
 
-def test_freeze_requires_both_majors_for_every_fixture_and_refuses_practice(monkeypatch):
+@pytest.fixture
+def timing_inputs(monkeypatch):
     """Isolate the join against timing artifacts from the separate admission tests."""
     from sqlgate._seed import IMAGES
     from sqlgate.benchmark import verify
@@ -253,6 +254,14 @@ def test_freeze_requires_both_majors_for_every_fixture_and_refuses_practice(monk
                                  practice=False, id=case["id"], baseline_id="base", sample=sample,
                                  query_digest=digest(case["id"]), baseline_digest=digest("ref"),
                                  manifest_digest=revision))
+    return manifest, runs
+
+
+def test_freeze_requires_both_majors_for_every_fixture_and_refuses_practice(timing_inputs):
+    from sqlgate.benchmark import verify
+    from sqlgate.benchmark.timing import measure
+
+    manifest, runs = timing_inputs
     lock = verify.freeze(manifest, runs)
     assert lock["cases"] == 60 and len(lock["labels"]) == 20
     for invalid in (runs[:-1], runs + runs[:1], [dict(runs[0], practice=True)] + runs[1:]):
@@ -288,3 +297,37 @@ def test_same_reference_with_whitespace_or_comments_rejected():
     case["references"][1]["sql"] = "SELECT  id AS n FROM users /* second */"
     with pytest.raises(ValueError):
         verify(case, "agreement")
+
+
+def test_confirm_requires_two_complete_independent_attempts(timing_inputs):
+    from sqlgate.benchmark import verify
+    from sqlgate.benchmark.timing import measure
+
+    manifest, first = timing_inputs
+    second = deepcopy(first)
+    for row in second:
+        row["runner"]["attempt"] = "2"
+    result = verify.confirm(manifest, first, second, "test")
+    assert result["reference"] == verify.freeze(manifest, first)
+    assert result["confirmation"] == verify.freeze(manifest, second)
+    with pytest.raises(ValueError):
+        verify.confirm(manifest, first, first, "test")
+    with pytest.raises(ValueError):
+        verify.confirm(manifest, first, second, "other-url")
+    with pytest.raises(ValueError):
+        verify.confirm(manifest, first, second[:-1], "test")
+    for field, value in (("attempt", "3"), ("run_url", "other"), ("workflow", "other"),
+                         ("commit", "other")):
+        changed = deepcopy(second)
+        for row in changed:
+            row["runner"][field] = value
+        with pytest.raises(ValueError):
+            verify.confirm(manifest, first, changed, "test")
+    mixed = deepcopy(second)
+    mixed[0]["runner"]["attempt"] = "1"  # Only one major reran.
+    with pytest.raises(ValueError):
+        verify.confirm(manifest, first, mixed, "test")
+    slow = next(r for r in second if r["id"] == "plan-0-bad")
+    slow.update(measure(lambda q: (24_000_000 if q == "trial" else 5_000_000, "1"), "trial", "ref"))
+    with pytest.raises(ValueError, match="replace"):
+        verify.confirm(manifest, first, second, "test")
