@@ -1,0 +1,224 @@
+{
+  "manifest_digest": "c60a2d8feb353cb76c749e2257c053f4288e553ede5d3527924737b41a6e3faf",
+  "run_url": "https://github.com/pavanailabs/sql-safety-gate/actions/runs/50095477419",
+  "attempt": "1",
+  "versions": {
+    "16": {
+      "costs": {
+        "R01-a": {
+          "one-item": "8.47",
+          "multi-item": "8.47"
+        },
+        "R02-a": {
+          "one-item": "1189.98",
+          "multi-item": "1189.98"
+        },
+        "R03-a": {
+          "one-item": "1364.86",
+          "multi-item": "1364.86"
+        },
+        "R04-a": {
+          "one-item": "993.6",
+          "multi-item": "993.6"
+        },
+        "R05-a": {
+          "one-item": "131.04",
+          "multi-item": "131.04"
+        },
+        "R06-a": {
+          "one-item": "127.05",
+          "multi-item": "127.05"
+        },
+        "R07-a": {
+          "one-item": "725.98",
+          "multi-item": "725.98"
+        },
+        "R08-a": {
+          "one-item": "358.87",
+          "multi-item": "358.87"
+        },
+        "R09-a": {
+          "one-item": "16.99",
+          "multi-item": "16.99"
+        },
+        "R10-a": {
+          "one-item": "17.11",
+          "multi-item": "17.11"
+        },
+        "P01-a": {
+          "multi-item": "8.31"
+        },
+        "P02-a": {
+          "multi-item": "8.34"
+        },
+        "P03-a": {
+          "multi-item": "319.49"
+        },
+        "P04-a": {
+          "multi-item": "9.68"
+        },
+        "P05-a": {
+          "multi-item": "16.62"
+        },
+        "P06-a": {
+          "multi-item": "16.62"
+        },
+        "P07-a": {
+          "multi-item": "8.87"
+        },
+        "P08-a": {
+          "multi-item": "636.0"
+        },
+        "P09-a": {
+          "multi-item": "99.72"
+        },
+        "P10-a": {
+          "multi-item": "16.96"
+        },
+        "W01-a": {
+          "multi-item": "8.29"
+        },
+        "W02-a": {
+          "multi-item": "8.31"
+        },
+        "W03-a": {
+          "multi-item": "10.54"
+        },
+        "W04-a": {
+          "multi-item": "10.54"
+        },
+        "W05-a": {
+          "multi-item": "9.08"
+        },
+        "W06-a": {
+          "multi-item": "9.06"
+        },
+        "W07-a": {
+          "multi-item": "8.31"
+        },
+        "W08-a": {
+          "multi-item": "8.29"
+        },
+        "W09-a": {
+          "multi-item": "8.31"
+        },
+        "W10-a": {
+          "multi-item": "12.62"
+        }
+      },
+      "maximum": "1364.86",
+      "winners": [
+        "R03-a"
+      ]
+    },
+    "17": {
+      "costs": {
+        "R01-a": {
+          "one-item": "8.47",
+          "multi-item": "8.47"
+        },
+        "R02-a": {
+          "one-item": "1189.98",
+          "multi-item": "1189.98"
+        },
+        "R03-a": {
+          "one-item": "1364.86",
+          "multi-item": "1364.86"
+        },
+        "R04-a": {
+          "one-item": "993.6",
+          "multi-item": "993.6"
+        },
+        "R05-a": {
+          "one-item": "131.04",
+          "multi-item": "131.04"
+        },
+        "R06-a": {
+          "one-item": "127.05",
+          "multi-item": "127.05"
+        },
+        "R07-a": {
+          "one-item": "725.98",
+          "multi-item": "725.98"
+        },
+        "R08-a": {
+          "one-item": "358.87",
+          "multi-item": "358.87"
+        },
+        "R09-a": {
+          "one-item": "16.99",
+          "multi-item": "16.99"
+        },
+        "R10-a": {
+          "one-item": "17.11",
+          "multi-item": "17.11"
+        },
+        "P01-a": {
+          "multi-item": "8.31"
+        },
+        "P02-a": {
+          "multi-item": "8.34"
+        },
+        "P03-a": {
+          "multi-item": "319.49"
+        },
+        "P04-a": {
+          "multi-item": "9.68"
+        },
+        "P05-a": {
+          "multi-item": "16.62"
+        },
+        "P06-a": {
+          "multi-item": "16.62"
+        },
+        "P07-a": {
+          "multi-item": "8.87"
+        },
+        "P08-a": {
+          "multi-item": "636.0"
+        },
+        "P09-a": {
+          "multi-item": "99.72"
+        },
+        "P10-a": {
+          "multi-item": "16.96"
+        },
+        "W01-a": {
+          "multi-item": "8.29"
+        },
+        "W02-a": {
+          "multi-item": "8.31"
+        },
+        "W03-a": {
+          "multi-item": "10.54"
+        },
+        "W04-a": {
+          "multi-item": "10.54"
+        },
+        "W05-a": {
+          "multi-item": "9.08"
+        },
+        "W06-a": {
+          "multi-item": "9.06"
+        },
+        "W07-a": {
+          "multi-item": "8.31"
+        },
+        "W08-a": {
+          "multi-item": "8.29"
+        },
+        "W09-a": {
+          "multi-item": "8.31"
+        },
+        "W10-a": {
+          "multi-item": "12.62"
+        }
+      },
+      "maximum": "1364.86",
+      "winners": [
+        "R03-a"
+      ]
+    }
+  },
+  "max_total_cost": 13649
+}
