@@ -346,6 +346,10 @@ its limit. The unit tests also check both sides of the configured limit.
 
 ### Score after calibration
 
+See the [evaluation guide](../05-review/evaluation.md) to reproduce
+the [published scores](../../evidence/05-review.md) for each major
+and mode using the retained reports.
+
 [Issue #14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
 uses the [frozen scorer](https://github.com/pavanailabs/sql-safety-gate/blob/a91775893ae243ed2acead08b90fee7b1242ec88/src/sqlgate/benchmark/scoring.py)
 with separate gate reports. For example, run the following with the

@@ -83,6 +83,8 @@ Keep this section synchronized with the actual commands as they land.
 
 For #5, use the [collection guide](docs/04-test/collection.md) to keep the hand-written worksheet independent of the secondary queries. Run `python -m pytest tests/unit/test_collection.py tests/unit/test_python_reference.py tests/unit/test_python_calculations.py tests/unit/test_python_date_calculations.py tests/unit/test_python_registration.py` and `python -m pytest tests/integration/test_reference_transport.py --pg-version=16`, then repeat the integration test with 17. These tests never grade benchmark SQL.
 
+**Stage 5 · Review.** Follow the [evaluation guide](docs/05-review/evaluation.md) to reproduce the six scorecards offline. Run `python -m pytest tests/unit/test_evaluation.py tests/unit/test_scorecard.py` and `python -m pytest tests/integration/test_evaluation_copies.py --pg-version=16`, then repeat the integration test with 17. Use only practice cases in integration tests. Preserve the designated first reports and keep repeats and replays separate.
+
 **Stage 6 · Document.** Follow the [offline calibration procedure](docs/04-test/benchmark.md#reproduce-the-cost-limit) to verify the control measurements, summary and shared policy. Run `python -m pytest tests/unit/test_calibration.py tests/unit/test_plans.py` and repeat the Stage 3 cost boundary test on both versions. Keep the calibrated policy fixed for scoring.
 
 [CI](.github/workflows/ci.yml) tests proposed tooling on every PR and push
