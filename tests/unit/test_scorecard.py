@@ -70,3 +70,16 @@ def test_offline_scorecards_match_published_evidence():
             assert len(item["verdicts"]) == 60
             assert item["score"]["flawed"] == item["score"]["clean"] == 30
             assert item["reports"] == 80 and item["verified_previews"] == 20
+
+
+def test_published_timing_index_covers_each_frozen_comparison_once():
+    import csv
+    from io import StringIO
+    from tools.scorecard import timing_index
+
+    text = timing_index()
+    rows = list(csv.DictReader(StringIO(text)))
+    assert len(rows) == len({(r["major"], r["id"], r["sample"]) for r in rows}) == 160
+    assert {r["major"] for r in rows} == {"16", "17"}
+    assert all(r["attempt"] == "1" and r["label"] == "ubuntu-latest" for r in rows)
+    assert text == Path("benchmark/evaluation/timings.csv").read_text()
