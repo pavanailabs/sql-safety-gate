@@ -9,8 +9,10 @@ Independent graders have checked **30 of 30 candidate pairs** across
 [plans](../../evidence/04-test.md#batch-02-plan-pairs) and
 [writes](../../evidence/04-test.md#batch-03-write-pairs).
 Both statements in each plan pair returned the correct rows on both
-majors. The [benchmark lock](../../benchmark/lock.json) confirms all ten
-plan pairs against the [hosted measurements](#collect-and-inspect-timings).
+majors. The [proposed lock](../../benchmark/lock.json) confirms all ten
+plan pairs for the selected run. A [separate repeat](../../evidence/04-test.md#repeatability-finding)
+confirmed only three across both majors. Resolve the discrepancy before
+using the lock for calibration or scoring.
 
 Pavan completed the [43 original reviews](../../evidence/04-test.md#personal-review-and-admission)
 and reviewed [18 replacements](../../evidence/04-test.md#plan-replacements-for-issue-12).
@@ -167,6 +169,21 @@ least 20 ms on each version. A control must be within 2× on each.
 The [label check](../../src/sqlgate/benchmark/timing.py) rejects an
 unstable or reversed assignment. Record the exclusion, replace the
 pair through independent verification and collect fresh evidence.
+
+### Proposed clarification for conflicting runs
+
+A reproducible lock establishes what one measured run showed. Repeating
+the measurements on another hosted runner can change a classification.
+The current rule checks both majors within a run. It does not specify
+how a conflicting second run affects an unmerged freeze.
+
+For review under #12, I propose designating a reference run and one
+independent confirmation run before measuring. Require the same control
+and slow labels on both majors in both complete runs. Keep the existing
+2×, 5× and 20 ms limits. If they disagree, preserve both records, replace
+the affected pairs through independent collection and review, then
+measure the revised manifest again. Never select the most favourable run.
+This proposal does not change the single-run validator.
 
 ## Freeze and score offline
 

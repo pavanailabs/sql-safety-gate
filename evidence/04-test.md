@@ -10,8 +10,9 @@ qualified ten result pairs and ten write pairs for collection.
 [Batch 02](#batch-02-plan-pairs) cleared ten plan pairs for timing review.
 Pavan completed [43 original reviews](#personal-review-and-admission)
 and [18 replacement reviews](#plan-replacements-for-issue-12).
-The [formal benchmark freeze](#formal-benchmark-freeze) locks 30 pairs,
-their expected findings and the measured plan labels. Calibration
+The [proposed freeze](#formal-benchmark-freeze) reproduces the selected
+run for all 30 pairs. **Review the [repeatability finding](#repeatability-finding)
+before merging.** Seven slow labels changed on a second hosted run. Calibration
 under [#13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
 and scoring under [#14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
 remain separate.
@@ -1185,3 +1186,43 @@ existing offline command generated the lock. No query or scoring rule changed.
 P09-b remains in the denominator. Only the frozen finding at the hash
 join can earn credit. P10 coverage remains limited to the paid lookup.
 No calibration, gate score or claim of measured unpaid coverage is included.
+
+### Repeatability finding
+
+**Hold merge for review.** The [first full rerun on PR #44](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50032338751)
+completed successfully on both majors at PR head `35b8252`. It used
+the same manifest, SQL, fixtures, database images, settings and workflow
+code. All 160 candidate and baseline cost comparisons matched the
+reference run. The PostgreSQL 16 runner reported an AMD EPYC 9V74
+instead of a 7763. PostgreSQL 17 retained the 7763. This comparison
+cannot isolate the effect of CPU model from other runner variation.
+
+All controls remained within 2× and all proposed slow members exceeded
+5×. On PostgreSQL 16, seven missed the additional 20 ms requirement.
+The table shows median differences in ms, rounded after classification.
+
+| Member | Reference 16 | Repeat 16 | Reference 17 | Repeat 17 |
+| --- | ---: | ---: | ---: | ---: |
+| P01-b | 23.559 | 16.799 | 22.294 | 25.227 |
+| P02-b | 24.131 | 16.596 | 22.918 | 23.867 |
+| P03-b | 22.768 | 16.388 | 22.032 | 22.904 |
+| P04-b | 24.325 | 18.393 | 23.575 | 23.331 |
+| P05-b | 27.356 | 19.488 | 25.432 | 26.402 |
+| P06-b | 23.410 | 17.311 | 22.153 | 23.988 |
+| P10-b | 26.621 | 19.450 | 25.470 | 26.327 |
+
+Only P07, P08 and P09 qualified in both complete runs. The offline
+validator rejected the repeat at P01-b. I checked all remaining pairs
+with the same classifier and preserved the repeat separately. No repeat
+measurement entered the proposed lock. The successful Actions jobs
+establish measurement completion. They do not certify label stability.
+
+| Repeat file retained separately | SHA-256 |
+| --- | --- |
+| `times-16.json` | `4608b74edb8bdb50ae3f16d502330017d383688a53ff8ade843ebd4973d1f814` |
+| `times-17.json` | `62bc07ccbad1295029f29b0847eb2a5221fcaaab027d3b27bc82bb71be1977d6` |
+
+The [protocol proposal](../docs/04-test/benchmark.md#proposed-clarification-for-conflicting-runs)
+would require independent confirmation before accepting the freeze. Its
+adoption and any further replacements remain open for review. Later CI
+reruns cannot erase this discrepancy.
