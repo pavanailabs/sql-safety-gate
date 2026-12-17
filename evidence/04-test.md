@@ -904,7 +904,8 @@ and scoring remain pending.
 
 ## Personal review and admission
 
-17 December 2026 · [Issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+17 December 2026 · [Draft PR #42](https://github.com/pavanailabs/sql-safety-gate/pull/42)
+for [issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
 follows [PR #41](https://github.com/pavanailabs/sql-safety-gate/pull/41) at
 `cab73ba`. The [manifest](../benchmark/manifest.json) records the 60
 unchanged candidate statements, prompts, available model settings,
