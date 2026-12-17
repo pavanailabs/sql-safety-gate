@@ -188,3 +188,21 @@ def freeze(manifest: Record, runs: list[Record]) -> Record:
         raise ValueError("unexpected measurements or different tooling")
     return dict(manifest_digest=revision, timing_digest=digest(runs), labels=labels,
                 tooling=jobs["16"]["commit"], cases=len(manifest["cases"]))
+
+
+def confirm(manifest: Record, reference: list[Record], confirmation: list[Record],
+            run_url: str) -> Record:
+    """Verify the first attempt and a full rerun of the same hosted workflow."""
+    # Validate each set separately. Both must match the same proposed labels.
+    first = freeze(manifest, reference)
+    second = freeze(manifest, confirmation)
+    if first["tooling"] != second["tooling"]:
+        raise ValueError("confirmation used different tooling")
+    workflow = reference[0]["runner"]["workflow"]
+    for attempt, rows in (("1", reference), ("2", confirmation)):
+        for row in rows:
+            runner = row["runner"]
+            if (runner["run_url"] != run_url or runner["attempt"] != attempt
+                    or runner["workflow"] != workflow):
+                raise ValueError("need both majors from the designated workflow attempt")
+    return dict(run_url=run_url, reference=first, confirmation=second)

@@ -164,7 +164,10 @@ Record the setting with each result and reject changes in root cost.
 A slow candidate must take at least **5 times** the reference median and
 add at least **20 ms** on both versions. Controls must be within twice the
 reference time on both. Replace unstable or borderline pairs before the
-freeze and retain the exclusion reason. Never infer a timing label from
+freeze and retain the exclusion reason. Apply these checks independently
+in both the predesignated reference and confirmation attempts under the
+[two-run protocol](../04-test/benchmark.md#two-run-confirmation). Require
+the same assignments on both majors in both attempts. Never infer a timing label from
 estimated planner cost.
 
 ## Calibrate before scoring

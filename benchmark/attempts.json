@@ -1,0 +1,48 @@
+[
+  {
+    "attempt": 1,
+    "headSha": "6e2528a01648fba3938390e2f118a2521349f04e",
+    "workflowName": "Benchmark timings",
+    "event": "pull_request",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "databaseId": 154364060028,
+        "name": "Measure on PostgreSQL 16",
+        "startedAt": "2026-12-17T14:01:29Z",
+        "completedAt": "2026-12-17T14:21:16Z",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 154364060524,
+        "name": "Measure on PostgreSQL 17",
+        "startedAt": "2026-12-17T14:01:35Z",
+        "completedAt": "2026-12-17T14:29:30Z",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "attempt": 2,
+    "headSha": "6e2528a01648fba3938390e2f118a2521349f04e",
+    "workflowName": "Benchmark timings",
+    "event": "pull_request",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "databaseId": 154384689438,
+        "name": "Measure on PostgreSQL 17",
+        "startedAt": "2026-12-17T14:30:05Z",
+        "completedAt": "2026-12-17T14:52:35Z",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 154384690399,
+        "name": "Measure on PostgreSQL 16",
+        "startedAt": "2026-12-17T14:30:05Z",
+        "completedAt": "2026-12-17T14:58:38Z",
+        "conclusion": "success"
+      }
+    ]
+  }
+]
