@@ -6,7 +6,7 @@ from pathlib import Path
 
 from sqlgate.benchmark.runner import run
 from sqlgate.benchmark.scoring import MAJORS, MODES, score
-from sqlgate.benchmark.verify import draw, freeze
+from sqlgate.benchmark.verify import confirm, draw, freeze
 from sqlgate.inputs import _unique
 from sqlgate.sandbox import SandboxError
 
@@ -25,10 +25,13 @@ def main() -> None:
     measure.add_argument("major", choices=MAJORS)
     measure.add_argument("output", type=Path)
     measure.add_argument("--manifest", type=Path)
-    for name in ("freeze", "score"):
+    for name in ("freeze", "score", "confirm"):
         cmd = commands.add_parser(name)
         cmd.add_argument("manifest", type=Path)
         cmd.add_argument("timings", type=Path, nargs=2)
+        if name == "confirm":
+            cmd.add_argument("confirmation", type=Path, nargs=2)
+            cmd.add_argument("--run-url", required=True)
         if name == "score":
             cmd.add_argument("lock", type=Path)
             cmd.add_argument("reports", type=Path)
@@ -44,7 +47,11 @@ def main() -> None:
             result = draw([c["id"] for c in manifest["cases"]], manifest["disputed"], args.seed)
         else:
             runs = [record for path in args.timings for record in load(path)]
-            result = freeze(manifest, runs)
+            if args.command == "confirm":
+                repeat = [record for path in args.confirmation for record in load(path)]
+                result = confirm(manifest, runs, repeat, args.run_url)
+            else:
+                result = freeze(manifest, runs)
             if args.command == "score":
                 if result != load(args.lock):
                     raise ValueError("benchmark lock mismatch")
