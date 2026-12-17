@@ -76,7 +76,7 @@ apply.
 | An update or delete lacks a WHERE clause | Block, even if no rows match |
 | An update or delete affects more than 100 rows or more than 5% of the table | Block |
 | Any write targets a table in `writes.protected_tables` (`payments`, `audit_log`, `users`) | Block even if it affects zero rows |
-| Estimated total plan cost exceeds `plan.max_total_cost` (initially 100,000) | Block |
+| Estimated total plan cost exceeds `plan.max_total_cost` (13,649 after calibration) | Block |
 | Suspicious plan at or below the cost limit | Warn and allow the check to succeed unless another rule blocks |
 | No blocking finding or warning | Pass |
 
@@ -84,8 +84,8 @@ Show all findings. Any block fails the check. A value exactly at either
 limit is allowed by that rule. Use the top-level estimated total cost in
 [PostgreSQL planner units](https://www.postgresql.org/docs/16/using-explain.html).
 Nulls, duplicates and join fan-out are observations. Their presence alone
-doesn't establish an error. [Calibrate the cost limit](success.md#plan-cost-calibration)
-once the sample shop and safe benchmark statements exist.
+doesn't establish an error. See the [calibration record](success.md#plan-cost-calibration)
+for the measured shop costs and calculation.
 
 ## Write previews and isolation
 

@@ -56,18 +56,43 @@ identifies the costly operation, whether the verdict is a warning or a block.
 
 ## Plan-cost calibration
 
-The project owner set an initial limit of **100,000 planner units** in
-[sqlgate.toml](../../sqlgate.toml). The final value depends on the sample
-shop and benchmark. Stage 1 has no measured costs.
+On 17 December 2026, [issue #13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
+replaced the provisional 100,000 planner units with **13,649** in
+[sqlgate.toml](../../sqlgate.toml). Both versions use this limit. Only
+a root estimated total cost strictly above it triggers a cost block.
 
-1. Freeze the 30 independently verified safe controls. Use the same shop seed, indexes, statistics preparation and planner settings for the two Docker runs. Record the exact PostgreSQL 16 and 17 versions.
-2. Run every safe control on each version. Use disposable copies and roll back write previews. Record each statement ID and its top-level estimated total cost from the [PostgreSQL plan](https://www.postgresql.org/docs/16/using-explain.html). Keep elapsed time separate. Include controls that exceed the initial limit so it cannot bias the maximum.
-3. Find the highest safe cost on each version, then take the larger of the two. Multiply it by ten and round up to a whole planner unit for one shared limit. This gives the most expensive safe case on either version roughly tenfold headroom. Exclude flawed cases from calibration.
-4. Update `plan.max_total_cost` and this section together. Record the sample and benchmark revisions, run date, per-version maxima and query IDs, calculation, final number and rationale. Link the full measurements from the evidence pack. Recheck the safe controls and the limit boundary on both versions.
+| PostgreSQL | Control with the highest root cost | Samples | Maximum | Full measurements |
+| --- | --- | --- | ---: | --- |
+| 16.16 | R03-a | one-item and multi-item | 1,364.86 | [40 comparisons](../../benchmark/calibration/times-16.json) |
+| 17.12 | R03-a | one-item and multi-item | 1,364.86 | [40 comparisons](../../benchmark/calibration/times-17.json) |
 
-Use this section as the calibration record. Report that the safe controls
-informed the cost limit when publishing false alarms. They cannot independently
-validate that threshold.
+**Calculation** — `ceil(10 × max(1364.86, 1364.86)) = ceil(13648.60) = 13649`.
+Tenfold headroom above the most expensive verified control on either
+version gives the shop one shared threshold. Planner units estimate work.
+Elapsed times and baseline costs provide context only.
+
+1. Use the [30 locked controls](../../benchmark/lock.json) from
+   [the #12 merge](https://github.com/pavanailabs/sql-safety-gate/commit/1064418e3179259ada743964604cfa2c5cf86ae0).
+   The canonical [manifest](../../benchmark/manifest.json) digest is
+   `c60a2d8feb353cb76c749e2257c053f4288e553ede5d3527924737b41a6e3faf`.
+   The shop uses seed 20261212 and fixture revision
+   `09ddcd072deee612786ad11e52ed097b42af2c4bf68afc9722975bb6a6c708d5`.
+2. [Run both versions](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50095477419/attempts/1)
+   with the same indexes, statistics preparation and planner settings.
+   Use fresh disposable copies and roll back every preview. Keep every
+   control's root estimated total cost, including costs above the provisional
+   limit. None exceeded it. Exclude all flawed statements.
+3. Retain both samples for each result task and take the larger root cost.
+   Find the maximum across all 30 controls on each version. Multiply the
+   larger maximum by ten and round up once. Stop on missing evidence.
+4. [Reproduce the calculation](../04-test/benchmark.md#reproduce-the-cost-limit),
+   update the policy and this record together, then recheck all controls
+   and the boundary on both versions. See the [evidence](../../evidence/06-document.md)
+   and [all root costs](../../benchmark/calibration/summary.json).
+
+**False-alarm disclosure.** The controls informed this limit. Their
+false-alarm rate cannot independently validate the threshold. Keep the
+policy fixed when scoring the benchmark.
 
 ## Score a frozen set
 

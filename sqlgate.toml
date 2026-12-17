@@ -6,5 +6,5 @@ max_affected_percent = 5
 protected_tables = ["payments", "audit_log", "users"]
 
 [plan]
-# Initial PostgreSQL planner cost. See docs/01-understand/success.md for calibration.
-max_total_cost = 100000
+# Calibrated on the frozen shop controls. See docs/01-understand/success.md.
+max_total_cost = 13649
