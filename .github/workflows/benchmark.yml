@@ -44,15 +44,18 @@ jobs:
           .venv/bin/python -m pip install -r requirements-dev.txt
           .venv/bin/python -m pip install --no-deps .
           .venv/bin/python -m pip check
-      - name: Time the practice query or independently verified pairs
+      - name: Time the practice query, verified pairs or frozen controls
         env:
           REFERENCE: ${{ github.event_name == 'workflow_dispatch' && inputs.reference }}
+          CALIBRATION: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'stage/06-document' }}
           STAGE_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'stage/04-test' }}
         run: |
           args=()
           if [ "$REFERENCE" = true ]; then
             test "$GITHUB_REF" = refs/heads/main
             args+=(--manifest benchmark/manifest.json)
+          elif [ "$CALIBRATION" = true ]; then
+            args+=(--manifest benchmark/manifest.json --controls-lock benchmark/lock.json)
           elif [ "$STAGE_BRANCH" = true ] && test -f benchmark/manifest.json; then
             args+=(--manifest benchmark/manifest.json)
           fi

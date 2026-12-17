@@ -133,3 +133,16 @@ def test_example_case_uses_the_unindexed_batch_filter():
     assert case.expected is None
     assert case.statement.kind == "select" and case.statement.sources == (("orders", "orders"),)
     assert "batch_id = 9001" in case.statement.sql
+
+
+@pytest.mark.parametrize("cost,blocked", [(13648.99, False), (13649, False), (13649.01, True)])
+def test_calibrated_boundary_keeps_scan_warning(cost, blocked):
+    from pathlib import Path
+    from sqlgate.plans import assess
+    from sqlgate.policy import load_policy
+
+    limit = load_policy(Path("sqlgate.toml")).max_total_cost
+    findings = assess(measure({**scan(), "Total Cost": cost}), limit)
+    assert [f["code"] for f in findings if f["level"] == "warn"] == ["selective_full_scan"]
+    assert [f["code"] for f in findings if f["level"] == "block"] == (
+        ["plan_cost"] if blocked else [])

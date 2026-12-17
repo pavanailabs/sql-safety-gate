@@ -13,8 +13,8 @@ The sample query counts orders in batch 9001. In the local example,
 PostgreSQL estimated that 3 of 40,000 orders would pass a sequential
 scan's filter. The scan cost 820.00 planner units and the aggregate
 above it cost 820.02 including that scan. **Only 820.02 counts toward
-the limit.** With the initial limit of 100,000 the verdict was `warn`
-and the exit code was 0. The case has no expected answer, so the
+the limit.** With the [calibrated limit](../01-understand/success.md#plan-cost-calibration)
+of 13,649 the verdict remains `warn` and the exit code is 0. The case has no expected answer, so the
 report also says **intent not verified**.
 
 The actual read returned one row containing 3. A small result can

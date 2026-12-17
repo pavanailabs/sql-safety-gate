@@ -27,7 +27,7 @@ def test_reviewed_policy_and_digest():
     assert policy.max_affected_rows == 100
     assert policy.max_affected_percent == 5
     assert policy.protected_tables == {"users", "audit_log", "payments"}
-    assert policy.max_total_cost == 100000
+    assert policy.max_total_cost == 13649
     assert policy.digest == hashlib.sha256(POLICY.read_bytes()).hexdigest()
 
 
@@ -61,7 +61,8 @@ def test_policy_boundaries(tmp_path, percent):
     path = tmp_path / "policy.toml"
     path.write_text(POLICY.read_text().replace("rows = 100", "rows = 0")
                     .replace("percent = 5", f"percent = {percent}")
-                    .replace("100000", "0.01"))
+                    .replace(f"max_total_cost = {load_policy(POLICY).max_total_cost}",
+                             "max_total_cost = 0.01"))
     policy = load_policy(path)
     assert policy.max_affected_rows == 0
     assert policy.max_affected_percent == Decimal(percent)

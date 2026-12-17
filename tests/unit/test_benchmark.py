@@ -331,3 +331,106 @@ def test_confirm_requires_two_complete_independent_attempts(timing_inputs):
     slow.update(measure(lambda q: (24_000_000 if q == "trial" else 5_000_000, "1"), "trial", "ref"))
     with pytest.raises(ValueError, match="replace"):
         verify.confirm(manifest, first, second, "test")
+
+
+def test_calibration_uses_every_control_sample_and_only_candidate_root_cost(timing_inputs):
+    from sqlgate.benchmark import verify
+
+    manifest, runs = timing_inputs
+    lock = verify.freeze(manifest, runs)
+    clean = [r for r in runs if r["id"].endswith("-good")]
+    for row in clean:
+        row["baseline_cost"] = "9999999"
+        if row["id"] == "result-0-good" and row["sample"] == "one-item":
+            row["candidate_cost"] = "100001.10" if row["runner"]["major"] == "16" else "100001.11"
+    result = verify.calibrate(manifest, lock, clean)
+    assert result["max_total_cost"] == 1000012
+    for major, maximum in (("16", "100001.10"), ("17", "100001.11")):
+        summary = result["versions"][major]
+        assert len(summary["costs"]) == 30
+        assert summary["costs"]["result-0-good"] == {"multi-item": "1", "one-item": maximum}
+        assert summary["maximum"] == maximum
+        assert summary["winners"] == ["result-0-good"]
+    assert verify.calibrate(manifest, lock, clean[::-1]) == result
+    for row in clean:
+        if row["runner"]["major"] == "17":
+            row["candidate_cost"] = "1"
+    assert verify.calibrate(manifest, lock, clean)["max_total_cost"] == 1000011
+
+
+def test_calibration_rejects_unlocked_mixed_incomplete_or_flawed_inputs(timing_inputs):
+    from sqlgate.benchmark import verify
+
+    manifest, runs = timing_inputs
+    lock = verify.freeze(manifest, runs)
+    clean = [r for r in runs if r["id"].endswith("-good")]
+    for invalid in (dict(lock, manifest_digest="stale"), dict(lock, labels={}), {}):
+        with pytest.raises(ValueError):
+            verify.calibrate(manifest, invalid, clean)
+    for invalid in (clean[1:], clean + clean[:1], clean + runs[:1], runs,
+                    [dict(clean[0], candidate_cost="NaN")] + clean[1:],
+                    [dict(clean[0], query_digest="wrong")] + clean[1:],
+                    [dict(clean[0], baseline_id="wrong")] + clean[1:]):
+        with pytest.raises(ValueError):
+            verify.calibrate(manifest, lock, invalid)
+    for field in ("attempt", "workflow", "run_url", "commit"):
+        mixed = deepcopy(clean)
+        for row in mixed:
+            if row["runner"]["major"] == "17":
+                row["runner"][field] = "different"
+        with pytest.raises(ValueError):
+            verify.calibrate(manifest, lock, mixed)
+
+
+def test_calibration_runner_sends_only_locked_controls_and_their_baselines(
+        timing_inputs, tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    from sqlgate.benchmark import runner, verify
+
+    manifest, runs = timing_inputs
+    lock = verify.freeze(manifest, runs)
+    monkeypatch.setattr(runner, "_fixture_revision", lambda: "fixture")
+    monkeypatch.setattr(runner, "metadata", lambda stack: runs[0]["runner"])
+    queries = []
+
+    class Worker:
+        def measure(self, sql):
+            queries.append(sql)
+            return 5000000, "1"
+
+    monkeypatch.setattr(runner, "sandbox", lambda *a, **kw: nullcontext(Worker()))
+    path = tmp_path / "measurements.json"
+    with pytest.raises(ValueError):
+        runner.run("16", path, manifest, controls_lock={})
+    assert not queries
+    runner.run("16", path, manifest, controls_lock=lock)
+    rows = json.loads(path.read_text())
+    assert len(rows) == 40 and len({r["id"] for r in rows}) == 30
+    assert all(r["manifest_digest"] == lock["manifest_digest"] for r in rows)
+    assert queries == [sql for r in rows for _ in range(6) for sql in (r["id"], "ref")]
+    assert all(r["id"].endswith("-good") for r in rows)
+
+
+def test_document_stage_timing_job_selects_locked_controls_only():
+    workflow = yaml.safe_load(Path(".github/workflows/benchmark.yml").read_text())
+    step, = [s for s in workflow["jobs"]["measure"]["steps"] if "sqlgate.benchmark" in s.get("run", "")]
+    condition = step["env"]["CALIBRATION"]
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in condition
+    assert "github.head_ref == 'stage/06-document'" in condition
+    assert '--manifest benchmark/manifest.json --controls-lock benchmark/lock.json' in step["run"]
+
+
+@pytest.mark.parametrize("field", ["settings", "indexes", "statistics", "job"])
+def test_calibration_requires_comparable_jobs(timing_inputs, field):
+    from sqlgate.benchmark import verify
+
+    manifest, runs = timing_inputs
+    lock = verify.freeze(manifest, runs)
+    clean = [r for r in runs if r["id"].endswith("-good")]
+    for row in clean:
+        if row["runner"]["major"] == "17":
+            row["runner"][field] = {"settings": {"autovacuum": "off", "jit": "off"},
+                                    "indexes": ["different"], "statistics": "different",
+                                    "job": "test-16"}[field]
+    with pytest.raises(ValueError):
+        verify.calibrate(manifest, lock, clean)

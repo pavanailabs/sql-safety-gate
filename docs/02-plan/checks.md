@@ -16,7 +16,7 @@ describes what happened and has no severity of its own.
 | Protected write | Resolved target is protected, even if a predicate matches zero rows. Show the actual table. | `writes.protected_tables` = `payments`, `audit_log`, `users` |
 | Absolute limit | Actual affected rows exceed the cap. Report count and cap. | `writes.max_affected_rows` = 100 |
 | Percentage limit | Affected rows times 100 exceeds the pre-write count times the configured percentage. Compare without rounding. | `writes.max_affected_percent` = 5 |
-| Plan cost | Root estimated total cost strictly exceeds the hard limit. Show the estimate, limit and costliest contributing operations. Never sum inclusive node costs. | `plan.max_total_cost` = 100000 initially, [calibrated later](benchmark.md#calibrate-before-scoring) |
+| Plan cost | Root estimated total cost strictly exceeds the hard limit. Show the estimate, limit and costliest contributing operations. Never sum inclusive node costs. | `plan.max_total_cost` = 13649, [calibrated on controls](../01-understand/success.md#plan-cost-calibration) |
 | Wrong result | Supplied expected columns or typed rows differ. Compare duplicate counts and null positions. Respect order only if requested. Show missing and extra rows. | Optional case expectation, fixed comparison |
 | Wrong write targets | Returned IDs differ from supplied intended IDs even with the right count. Report missing and unexpected IDs. | Optional case expectation, fixed set comparison |
 | Incomplete check | Error during planning, execution, measurement, comparison or reporting, including timeout, resource limit, partial result or inconsistent driver counts. Show the failed step. | Fixed, fail closed |
