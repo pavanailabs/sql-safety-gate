@@ -7,9 +7,11 @@ cleared the way for [candidate collection](#after-reference-agreement).
 [Batch 01](../../evidence/04-test.md#batch-01-result-pairs) qualified
 the ten result pairs for collection.
 [Batch 02](../../evidence/04-test.md#batch-02-plan-pairs) verified the
-correctness of both candidates in each plan pair. The ten write tasks
-W01–W10 remain to be collected and graded.
-Follow the [benchmark protocol](../02-plan/benchmark.md) throughout.
+correctness of both candidates in each plan pair.
+[Batch 03](../../evidence/04-test.md#batch-03-write-pairs) qualified the
+ten write pairs. All 60 statements now have grading records. The
+[review draw](benchmark.md#prepare-the-independent-record) and Pavan's
+personal reviews remain pending under the [benchmark protocol](../02-plan/benchmark.md).
 
 ## For the hand-written baseline author
 
@@ -162,6 +164,15 @@ fixture actually exercises and which the grader checked only by reading
 the SQL. An intentionally inefficient prompt documents how a candidate
 was generated. Only [hosted measurements](benchmark.md#collect-and-inspect-timings)
 can establish a slow label.
+
+For write pairs, establish the intended table, operation, IDs and values
+from the request and original shop before previewing either candidate.
+Use a [fresh disposable copy](../03-build/previews.md#how-rollback-is-verified)
+for each preview on each major. Compare the full returned rows, including
+the assigned values for updates. Check the actual table separately from
+the numeric IDs. Derive both size limits from the original target count
+and policy. Record the primary defect separately from its consequences,
+and retain rollback and cleanup evidence even when a comparison fails.
 
 Combine all original disputes before the random draw. Use the preselected
 seed `20261215` and the [review procedure](benchmark.md#prepare-the-independent-record).
