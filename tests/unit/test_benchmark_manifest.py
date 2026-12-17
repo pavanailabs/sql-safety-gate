@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from sqlgate.benchmark.__main__ import load
+from sqlgate.benchmark.timing import digest
 from sqlgate.benchmark.verify import admit
 
 
@@ -37,7 +38,12 @@ def test_personal_reviews_retain_the_draw_and_superseded_flags():
     draw = manifest["sampling"]
     assert len(draw["mandatory"]) == 38
     assert draw["random"] == ["W01-b", "W04-a", "W05-b", "W07-b", "W08-a"]
-    reviews = {c["id"]: c["review"] for c in manifest["cases"] if "review" in c}
+    # Reconstruct the original draw before checking the new export separately.
+    reviews = {c["id"]: c["review"] for c in manifest["cases"]
+               if "review" in c and c["revision"] == "01"}
+    for exclusion in manifest["exclusions"]:
+        reviews.update(exclusion["reviews"])
+    assert digest(reviews) == "d4c4168923ef7d60701c376cb450847f13aea76dde04add981efe799a1f092f4"
     assert reviews.keys() == set(draw["mandatory"] + draw["random"])
     flagged = {"R04-a", "R04-b", "R07-a", "R08-a", "P10-a", "P10-b"}
     events = []
@@ -51,3 +57,66 @@ def test_personal_reviews_retain_the_draw_and_superseded_flags():
         else:
             assert history[-1]["decision"] == "approved"
     assert sorted(events) == list(range(1, 47))
+
+
+def test_plan_replacements_preserve_exclusions_and_verified_inputs():
+    manifest = load(Path("benchmark/manifest.json"))
+    pairs = {f"P{n:02}" for n in range(1, 11) if n != 4}
+    excluded = manifest["exclusions"]
+    assert len(excluded) == 9
+    assert {row["pair"] for row in excluded} == pairs
+    for row in excluded:
+        assert row["revision"] == "01"
+        assert set(row["reviews"]) == {row["pair"] + suffix for suffix in ("-a", "-b")}
+        assert set(row["difference_ms"]) == {"16", "17"}
+        assert min(row["difference_ms"].values()) < 20
+    cases = manifest["cases"]
+    # Pin the other 42 records and all reference evidence to the #42 collection.
+    unchanged = [c for c in cases if c["pair"] not in pairs]
+    assert digest(unchanged) == "2ca5df5d8c19e8c07e7e6cdccfd850b66280816e05e9dbd72bd15579e506e553"
+    inputs = {c["id"]: [c["references"], c["outputs"], c.get("python_check"), c.get("scope")]
+              for c in cases}
+    assert digest(inputs) == "2b1dd2c1d015093d97670c3f0578e9f71755c0432d32b1b112a699e979403eac"
+    for case in cases:
+        if case["pair"] in pairs:
+            assert case["revision"] == "02" and case["candidate"]["attempts"] == ["02"]
+            assert case["performance_label"] == "pending"
+            assert case["candidate"]["source"].endswith("-02.json")
+            for field in ("grade_source", "observation_source"):
+                source, pointer = case[field].split("#")
+                assert source.endswith("-02.json") and source in manifest["sources_sha256"]
+                assert pointer.startswith("/candidates/")
+
+
+def test_replacement_reviews_bind_new_sql_and_preserve_both_p10_flags():
+    manifest = load(Path("benchmark/manifest.json"))
+    events, flags = [], set()
+    for case in manifest["cases"]:
+        if case["revision"] != "02":
+            continue
+        review = case["review"]
+        assert case["selection"] == "dispute"
+        assert review["decision"] == "approved"
+        assert review["sql_sha256"] == case["candidate"]["sql_sha256"]
+        event, = review["export_history"]
+        events.append(event["sequence"])
+        if event["decision"] == "flagged":
+            flags.add(case["id"])
+            assert "paid" in review["resolution"] and "inspection" in review["resolution"]
+            assert "NULL" in review["notes"]
+        else:
+            assert event["decision"] == "approved"
+    assert flags == {"P10-a", "P10-b"}
+    assert sorted(events) == list(range(1, 19))
+
+
+def test_cross_table_filter_requires_credit_at_the_join():
+    manifest = load(Path("benchmark/manifest.json"))
+    case = next(c for c in manifest["cases"] if c["id"] == "P09-b")
+    assert "scan_targets" not in case
+    for major in ("16", "17"):
+        target = case["join_targets"][major]
+        assert target["operation"] == "Hash Join" and target["path"] == "0.0"
+        assert [f for f in case["findings"] if f["major"] == major] == [
+            dict(sample="multi-item", major=major, code="plan_cost", path=target["path"])
+        ]

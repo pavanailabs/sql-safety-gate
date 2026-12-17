@@ -11,11 +11,12 @@ Independent graders have checked **30 of 30 candidate pairs** across
 Both statements in each plan pair returned the correct rows on both
 majors. Performance labels await [hosted timings](#collect-and-inspect-timings).
 
-Pavan completed the [43 personal reviews](../../evidence/04-test.md#personal-review-and-admission).
-The [offline manifest](../../benchmark/manifest.json) passed admission for
-timing. Its plan assignments are provisional. The next step under #12
-is to inspect both hosted jobs before accepting or replacing any pair.
-Calibration and the freeze remain pending.
+Pavan completed the [43 original reviews](../../evidence/04-test.md#personal-review-and-admission)
+and reviewed [18 replacements](../../evidence/04-test.md#plan-replacements-for-issue-12).
+Only P04 met both slow thresholds in the original run. The revised
+[offline manifest](../../benchmark/manifest.json) passed admission for
+another full timing run. Check all ten pairs again, including P04.
+Assignments remain provisional until both hosted jobs confirm them.
 
 ## Run the tooling tests
 
@@ -93,11 +94,34 @@ sequence. Use `decision` for the final outcome. A later `resolution`
 explains each superseded flag. The other 17 statements use `agreement`
 and retain their independent grader and method without a personal review.
 
-For plan pairs, `flawed` identifies the proposed slow member for the timing
-validator. `scan_targets` locates the deliberately transformed filter in
-each version's read-only estimate. A finding can only earn credit at the
-specified operation. Neither a scan nor the authoring prompt establishes
-the slowdown. Keep the original manifest alongside the timing artifacts.
+### Audit replacements before timing
+
+Use the [original manifest](https://github.com/pavanailabs/sql-safety-gate/blob/239a84cf12fca966241575bf42e62bc4e8c32452/benchmark/manifest.json)
+to check Attempt 01. Each entry in `exclusions` preserves the retired pair's
+SQL hashes, review records and the proposed slow member's median differences.
+The original 46 events comprise those archived reviews and the reviews of
+the unchanged cases. Keep the original draw. A new attempt requires new
+grading and review even when an author independently returns identical SQL.
+
+Attempt 02 starts its own event sequence at 1. Match each new review's
+SQL hash to the active candidate. Check its notes and any resolution against
+the export and follow-up digests under `replacement_provenance`. The
+`prior` entry identifies the earlier timing inputs. Reusing those durations
+would mix manifest revisions.
+
+For plan pairs, `flawed` identifies the proposed slow member for timing.
+Use plain read-only EXPLAIN to locate the transformed predicate separately
+on each version. Record `scan_targets` for a filtered scan or `join_targets`
+for a predicate involving both inputs. Neither the estimate nor the prompt
+establishes a slowdown.
+
+P09-b puts its predicate on a hash join at `0.0` on both majors. A scan
+warning on either input would identify the wrong operation. The proposed
+answer key requires a cost block at the join itself. The current gate
+reports cost blocks at the root (`0`), so it cannot earn this credit.
+If timing confirms the slowdown, keep the case in the denominator and
+count a miss unless a finding identifies the required operation. Do not
+change the gate or relax path matching to improve the score.
 
 ## Collect and inspect timings
 
