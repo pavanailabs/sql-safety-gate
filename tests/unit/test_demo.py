@@ -19,7 +19,7 @@ def test_demo_cases_are_supported_on_the_synthetic_shop(name):
         assert not review.statement.missing_where
 
 
-@pytest.mark.parametrize("name,answer", zip(CASES, (20, 100, 3, 11), strict=True))
+@pytest.mark.parametrize("name,answer", list(zip(CASES, (20, 100, 3, 11), strict=True)))
 def test_demo_expectations_pin_the_business_answers(name, answer):
     from sqlgate.inputs import ExpectedIDs, ExpectedRows
 
