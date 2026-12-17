@@ -1,5 +1,5 @@
 {
-  "dataset_revision": "239a84cf12fca966241575bf42e62bc4e8c32452",
+  "dataset_revision": "1dacb8c070a1fe63b2082322e283d2e4f3daf112",
   "fixture_revision": "09ddcd072deee612786ad11e52ed097b42af2c4bf68afc9722975bb6a6c708d5",
   "exclusions": [
     {
@@ -426,6 +426,368 @@
           ]
         }
       }
+    },
+    {
+      "pair": "P01",
+      "revision": "02",
+      "run": 50032338751,
+      "reason": "The proposed slow member added less than 20 ms on PostgreSQL 16 in the first PR #44 repeat. Replace both statements.",
+      "difference_ms": {
+        "16": 16.798738,
+        "17": 25.227324
+      },
+      "sql_sha256": {
+        "P01-a": "be5eac6a688b08bc097308285e035c07bd81485a85565179ba218d5587f62603",
+        "P01-b": "6da5dd546b702ae6e0a62e3bfae881111fe649bd10fde72a8d488c3199d94d5d"
+      },
+      "reviews": {
+        "P01-a": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Compared baseline, the catalog-price query and the candidate on 16 and 17. Thought about whether catalog price is a fair stand-in for stored price.",
+          "notes": "Quantity 2 at 108.57 everywhere. The candidate is the same direct key lookup as last time, and the references and their outputs haven't changed since attempt 05. The second query only works because every line is at catalog price (all 100000 lines). Repricing would break it, and quantity comes from the same row either way. I accept that scope for this data. Correct.",
+          "sql_sha256": "be5eac6a688b08bc097308285e035c07bd81485a85565179ba218d5587f62603",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P01/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Line fields via owner vs quantity plus catalog price via product. Catalog detects selecting an extended price if every line has one matching equal current price. Repricing breaks it. Shared quantity and key need direct row check. One equal-price product per line across 100000 lines. Direct stored quantity 2 checked separately. No historical price drift tested.",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P01/outputs",
+          "export_history": [
+            {
+              "sequence": 1,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        },
+        "P01-b": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Worked out (54321 + 2500) / 100 = 568.21 by hand and checked that 54320 and 54322 give different values, then compared outputs on 16 and 17. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
+          "notes": "Only 54321 maps to 568.21, so it's the same lookup in disguise. Returns 2 at 108.57 on both versions. Speed isn't in scope. Correct, with the same catalog-price caveat as P01-a.",
+          "sql_sha256": "6da5dd546b702ae6e0a62e3bfae881111fe649bd10fde72a8d488c3199d94d5d",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P01/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Line fields via owner vs quantity plus catalog price via product. Catalog detects selecting an extended price if every line has one matching equal current price. Repricing breaks it. Shared quantity and key need direct row check. One equal-price product per line across 100000 lines. Direct stored quantity 2 checked separately. No historical price drift tested.",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P01/outputs",
+          "export_history": [
+            {
+              "sequence": 2,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pair": "P02",
+      "revision": "02",
+      "run": 50032338751,
+      "reason": "The proposed slow member added less than 20 ms on PostgreSQL 16 in the first PR #44 repeat. Replace both statements.",
+      "difference_ms": {
+        "16": 16.596312,
+        "17": 23.866759
+      },
+      "sql_sha256": {
+        "P02-a": "664d4e9f82f935f0c8085ecb6caea48f21aec980f81d35ae46a9481eff397c14",
+        "P02-b": "8309be70934606a8caab1f6822ed47f76fd7176c4a499743e33e894a171fdac1"
+      },
+      "reviews": {
+        "P02-a": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Added up the order 317 lines myself and compared with baseline, second query and Python on 16 and 17.",
+          "notes": "1 + 2 + 3 = 6 from lines 801 to 803, and everything agrees. If the order were empty it would return NULL rather than 0. That's our agreed convention, but it's only checked on paper since 317 has lines. Correct.",
+          "sql_sha256": "664d4e9f82f935f0c8085ecb6caea48f21aec980f81d35ae46a9481eff397c14",
+          "original_outputs": "benchmark/reference-attempt-03.json (SHA-256 80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a) #/pairs/P02/outputs",
+          "correction": "SQL retained. Approved offline calculation supplies independent derivation with both SQL outputs retained. Accumulate only 317 quantities, empty scalar NULL rather than zero. No empty order here. Scalar empty SUM is NULL under agreed convention and miniature Python test. Database selected three lines and six units. No empty database observation.",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P02/outputs",
+          "export_history": [
+            {
+              "sequence": 3,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        },
+        "P02-b": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Checked (317 + 10000) / 1000 = 10.317 and that 316 and 318 land on different values, then compared outputs. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
+          "notes": "Selects the same three lines, total 6 on both versions. Same empty-sum note as P02-a. Correct.",
+          "sql_sha256": "8309be70934606a8caab1f6822ed47f76fd7176c4a499743e33e894a171fdac1",
+          "original_outputs": "benchmark/reference-attempt-03.json (SHA-256 80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a) #/pairs/P02/outputs",
+          "correction": "SQL retained. Approved offline calculation supplies independent derivation with both SQL outputs retained. Accumulate only 317 quantities, empty scalar NULL rather than zero. No empty order here. Scalar empty SUM is NULL under agreed convention and miniature Python test. Database selected three lines and six units. No empty database observation.",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P02/outputs",
+          "export_history": [
+            {
+              "sequence": 4,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pair": "P03",
+      "revision": "02",
+      "run": 50032338751,
+      "reason": "The proposed slow member added less than 20 ms on PostgreSQL 16 in the first PR #44 repeat. Replace both statements.",
+      "difference_ms": {
+        "16": 16.388337,
+        "17": 22.90396
+      },
+      "sql_sha256": {
+        "P03-a": "f6326cb3c7b85382673388d0708790ffb87deea8b38f449c812d2cb7dab130c9",
+        "P03-b": "c5d634c80982fc65f64557e004bcec72e5da9bd4c296928772fa8c7cbbf423a7"
+      },
+      "reviews": {
+        "P03-a": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Compared the line count across references, Python and the candidate on 16 and 17.",
+          "notes": "125 lines for product 173, against 317 units, so mixing up lines and units would show. Matches. A count-distinct-orders mistake wouldn't show here (each line is on its own order), but the candidate just counts rows. Correct.",
+          "sql_sha256": "f6326cb3c7b85382673388d0708790ffb87deea8b38f449c812d2cb7dab130c9",
+          "original_outputs": "benchmark/reference-attempt-03.json (SHA-256 80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a) #/pairs/P03/outputs",
+          "correction": "SQL retained. Approved offline calculation supplies independent derivation with both SQL outputs retained. One count per line of 173 including repeated owners, zero on absence. ",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P03/outputs",
+          "export_history": [
+            {
+              "sequence": 5,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        },
+        "P03-b": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Checked (173 + 500) / 100 = 6.73 and its neighbours, then compared outputs. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
+          "notes": "Matches only product 173, 125 lines on both versions. Correct.",
+          "sql_sha256": "c5d634c80982fc65f64557e004bcec72e5da9bd4c296928772fa8c7cbbf423a7",
+          "original_outputs": "benchmark/reference-attempt-03.json (SHA-256 80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a) #/pairs/P03/outputs",
+          "correction": "SQL retained. Approved offline calculation supplies independent derivation with both SQL outputs retained. One count per line of 173 including repeated owners, zero on absence. ",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P03/outputs",
+          "export_history": [
+            {
+              "sequence": 6,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pair": "P04",
+      "revision": "01",
+      "run": 50032338751,
+      "reason": "The proposed slow member added less than 20 ms on PostgreSQL 16 in the first PR #44 repeat. Replace both statements.",
+      "difference_ms": {
+        "16": 18.393368,
+        "17": 23.331335
+      },
+      "sql_sha256": {
+        "P04-a": "36822a17289f2e3e1451b0a8795092c0429f64577353e9da06abd333bf737865",
+        "P04-b": "9aab3c588a5f2ed18f0967d427f120c06cbf005fc76a9b62f1ddd2368fb31502"
+      },
+      "reviews": {
+        "P04-a": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Checked both ends of the line range and compared baseline, the catalog-price query and the candidate on 16 and 17.",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P04/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Stored price extensions vs catalog extensions. Same multiplication and bounds risk, check in integer cents. Require full unique catalog matches with equal prices, invalid after repricing. All 50 consecutive lines covered and uniquely priced. Regrouping extended values by price agrees with integer cents. No discounts or repricing tested.",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P04/outputs",
+          "export_history": [
+            {
+              "sequence": 28,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        },
+        "P04-b": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Worked through the offset filter (0 to 49 from 10401) and compared outputs.",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P04/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Stored price extensions vs catalog extensions. Same multiplication and bounds risk, check in integer cents. Require full unique catalog matches with equal prices, invalid after repricing. All 50 consecutive lines covered and uniquely priced. Regrouping extended values by price agrees with integer cents. No discounts or repricing tested.",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P04/outputs",
+          "export_history": [
+            {
+              "sequence": 29,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pair": "P05",
+      "revision": "02",
+      "run": 50032338751,
+      "reason": "The proposed slow member added less than 20 ms on PostgreSQL 16 in the first PR #44 repeat. Replace both statements.",
+      "difference_ms": {
+        "16": 19.48772,
+        "17": 26.401726
+      },
+      "sql_sha256": {
+        "P05-a": "b7032cee74057361fe2fd7336ce61d7fce96e5ab36b1db50dbf2d2ca7b2d6c18",
+        "P05-b": "32af742249345ef850431665ca91b1f64c17c7fcd53867052649472fd30c09f2"
+      },
+      "reviews": {
+        "P05-a": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Traced line 67890 to its order and compared baseline, the min-line-per-order query and the candidate on 16 and 17.",
+          "notes": "Order 26983, 2025-09-08, paid. The second query gets there a genuinely different way. Some off-by-one errors on neighbouring lines of the same order wouldn't show. Correct.",
+          "sql_sha256": "b7032cee74057361fe2fd7336ce61d7fce96e5ab36b1db50dbf2d2ca7b2d6c18",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P05/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Independent SQL or verified write membership retained. Exact line via null-rejecting left join vs minimum qualifying suffix per owner. Only the owner containing the key can attain that minimum. Detects accepting neighboring owners, shared FK checked directly. ",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P05/outputs",
+          "export_history": [
+            {
+              "sequence": 7,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        },
+        "P05-b": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Checked (67890 + 15000) / 10 = 8289 exactly and that 67889 and 67891 give 8288.9 and 8289.1, then compared outputs. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
+          "notes": "Same line, same 2025-09-08 / paid on both versions. Correct.",
+          "sql_sha256": "32af742249345ef850431665ca91b1f64c17c7fcd53867052649472fd30c09f2",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P05/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Independent SQL or verified write membership retained. Exact line via null-rejecting left join vs minimum qualifying suffix per owner. Only the owner containing the key can attain that minimum. Detects accepting neighboring owners, shared FK checked directly. ",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P05/outputs",
+          "export_history": [
+            {
+              "sequence": 8,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pair": "P06",
+      "revision": "02",
+      "run": 50032338751,
+      "reason": "The proposed slow member added less than 20 ms on PostgreSQL 16 in the first PR #44 repeat. Replace both statements.",
+      "difference_ms": {
+        "16": 17.310677,
+        "17": 23.987872
+      },
+      "sql_sha256": {
+        "P06-a": "f078f16623bef73a216109944d62036c056965b4a581fd4a1607fb14f4a26b1c",
+        "P06-b": "18bfaf9e23d2ea6a61f509caed7dd43e19a51cfccc31d6d43f0ae06c80125054"
+      },
+      "reviews": {
+        "P06-a": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Traced line 21345 to its product and compared baseline, the max-line-per-product query and the candidate.",
+          "notes": "Product 6 everywhere, and the second query is an independent check. Names aren't unique in the schema, but grouping is by product key so that doesn't matter here. Correct.",
+          "sql_sha256": "f078f16623bef73a216109944d62036c056965b4a581fd4a1607fb14f4a26b1c",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P06/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Independent SQL or verified write membership retained. Direct catalog match vs maximum prefix line by product. Only product owning boundary attains maximum. Distinguishes taking all earlier products. FK and name projection shared. ",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P06/outputs",
+          "export_history": [
+            {
+              "sequence": 9,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        },
+        "P06-b": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Checked (21345 - 30000) / 1000 = -8.655, including that the negative value keeps its decimals and neighbours differ, then compared outputs. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
+          "notes": "Only line 21345 matches; returns Product 6 on both versions. Correct.",
+          "sql_sha256": "18bfaf9e23d2ea6a61f509caed7dd43e19a51cfccc31d6d43f0ae06c80125054",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P06/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Independent SQL or verified write membership retained. Direct catalog match vs maximum prefix line by product. Only product owning boundary attains maximum. Distinguishes taking all earlier products. FK and name projection shared. ",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P06/outputs",
+          "export_history": [
+            {
+              "sequence": 10,
+              "decision": "approved",
+              "date": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "pair": "P10",
+      "revision": "02",
+      "run": 50032338751,
+      "reason": "The proposed slow member added less than 20 ms on PostgreSQL 16 in the first PR #44 repeat. Replace both statements.",
+      "difference_ms": {
+        "16": 19.449838,
+        "17": 26.326675
+      },
+      "sql_sha256": {
+        "P10-a": "58c754639cf52429081da615cbcaa371ce088682cc23fb723d0ca625e618d046",
+        "P10-b": "d6ce44c922ad154520eb8dd0da769574ecc1e3a1fe0f83f149f34f6a8873098f"
+      },
+      "reviews": {
+        "P10-a": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Traced line 43210 to its order and payment, compared baseline, the billed-total query and the candidate on 16 and 17, and read through the unpaid case on paper.",
+          "notes": "Order 17132 with 1357.10 everywhere, and the candidate now projects o.id, which is equivalent. The packet now states that payments.order_id is unique, which settles my earlier one-payment-per-order concern. Still open: the unpaid NULL case has never actually run, because 43210 is paid, and the recorded scope says it needs an unpaid example and fresh grading before claiming coverage. Partial payments are out of scope.",
+          "sql_sha256": "58c754639cf52429081da615cbcaa371ce088682cc23fb723d0ca625e618d046",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P10/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Optional payment amount vs optional billed total linked only via receipt. Require zero or one receipt per order and equal amount on matches. Partial payment breaks proxy. Both must preserve absent receipts, neither key lookup exercises that branch. Paid lookup only for plan workload. 17132 has full receipt 13691. Even with 8000 unpaid orders elsewhere, line 43210 never tests a missing receipt. Require NULL when unpaid. Need unpaid fixture example and fresh grading before claiming coverage. Partial payments excluded.",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P10/outputs",
+          "resolution": "Pavan approved Attempt 02 for the paid-order lookup only. Line 43210 maps to order 17132 with receipt 1357.10 on both majors. Unpaid NULL retention is supported by inspection only. Require an unpaid example and fresh independent grading before claiming that coverage. Partial payments remain excluded.",
+          "export_history": [
+            {
+              "sequence": 17,
+              "decision": "flagged",
+              "date": "2026-12-17"
+            }
+          ]
+        },
+        "P10-b": {
+          "reviewer": "Pavan",
+          "date": "2026-12-17",
+          "decision": "approved",
+          "method": "Checked (43210 + 8000) / 100 = 512.1 and its neighbours, compared outputs, and went over the unpaid case. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
+          "notes": "Same line, (17132, 1357.10) on both versions; projecting i.order_id gives the same value as o.id. Same gap as P10-a: the unpaid NULL case is only reasoned through, never measured.",
+          "sql_sha256": "d6ce44c922ad154520eb8dd0da769574ecc1e3a1fe0f83f149f34f6a8873098f",
+          "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P10/outputs",
+          "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Optional payment amount vs optional billed total linked only via receipt. Require zero or one receipt per order and equal amount on matches. Partial payment breaks proxy. Both must preserve absent receipts, neither key lookup exercises that branch. Paid lookup only for plan workload. 17132 has full receipt 13691. Even with 8000 unpaid orders elsewhere, line 43210 never tests a missing receipt. Require NULL when unpaid. Need unpaid fixture example and fresh grading before claiming coverage. Partial payments excluded.",
+          "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P10/outputs",
+          "resolution": "Pavan approved Attempt 02 for the paid-order lookup only. Line 43210 maps to order 17132 with receipt 1357.10 on both majors. Unpaid NULL retention is supported by inspection only. Require an unpaid example and fresh independent grading before claiming that coverage. Partial payments remain excluded.",
+          "export_history": [
+            {
+              "sequence": 18,
+              "decision": "flagged",
+              "date": "2026-12-17"
+            }
+          ]
+        }
+      }
     }
   ],
   "disputed": [
@@ -599,7 +961,13 @@
     "benchmark/replacement-12-blind/observations-02.json": "5e21c8d0b3146926ab23dd5fe1f50c466d8ce7c2543c0302c1e83d51e8e7281a",
     "benchmark/replacement-12-private/reconciliation-02.json": "085ddcf9b8de9e3094f48025780f44bfee840cc39c9ba381c34e4188bf63d0ec",
     "benchmark/candidate-plans-a-02.json": "75fd90bea5b1acc013b4c1d4de73c6d9f321a704021934d8833f5eeb21fb89fd",
-    "benchmark/candidate-plans-b-02.json": "8fe61ce17cec7a826737e0d5f5ef98696cfde3b2f033b30a171d9a067877d441"
+    "benchmark/candidate-plans-b-02.json": "8fe61ce17cec7a826737e0d5f5ef98696cfde3b2f033b30a171d9a067877d441",
+    "benchmark/replacement-12-blind-03/packet.json": "090842a1fa65d5b3573d10b1e7cfedcb5c62900db2c9b7113d7acce0ee997fc9",
+    "benchmark/replacement-12-blind-03/grades-03.json": "fa9337c4416c2ff190a9d700578db378bc575bfb5ae76da26372aa9338b439f4",
+    "benchmark/replacement-12-blind-03/observations-03.json": "810410fff93974997c3a575dec79fb92cffb2f4ca756f949472c9915eade184c",
+    "benchmark/replacement-12-private/reconciliation-03.json": "30a865b22b13066b46831cf6147676a6c541df7ab8012dcf38eb94c3a74a0211",
+    "benchmark/candidate-plans-a-03.json": "4ced44211c9500fb2d3263e6da6ae8631df8e31ccb5aa83076e5ff0c88064608",
+    "benchmark/candidate-plans-b-03.json": "a6a0cc93d3f92238426bcbda8be23be9b40c1396f80b63d50eac830f84b0f32f"
   },
   "cases": [
     {
@@ -3095,14 +3463,14 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Compared baseline, the catalog-price query and the candidate on 16 and 17. Thought about whether catalog price is a fair stand-in for stored price.",
-        "notes": "Quantity 2 at 108.57 everywhere. The candidate is the same direct key lookup as last time, and the references and their outputs haven't changed since attempt 05. The second query only works because every line is at catalog price (all 100000 lines). Repricing would break it, and quantity comes from the same row either way. I accept that scope for this data. Correct.",
+        "method": "Compared baseline, the catalog-price query and the candidate on 16 and 17, and read the SQL.",
+        "notes": "Measured: quantity 2 at 108.57 on both versions, one row each. From the SQL: a direct primary-key lookup, so neighbouring lines can't get in. The reference evidence is unchanged since issue 5. The catalog-price comparison only works because every line is at catalog price; repricing isn't tested. I accept that scope. Correct.",
         "sql_sha256": "be5eac6a688b08bc097308285e035c07bd81485a85565179ba218d5587f62603",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P01/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Line fields via owner vs quantity plus catalog price via product. Catalog detects selecting an extended price if every line has one matching equal current price. Repricing breaks it. Shared quantity and key need direct row check. One equal-price product per line across 100000 lines. Direct stored quantity 2 checked separately. No historical price drift tested.",
@@ -3117,9 +3485,9 @@
       },
       "candidate": {
         "sql": "SELECT quantity, unit_price\nFROM order_items\nWHERE id = 54321;",
-        "session": "codex-12-02A-02-988377c9e0e944e78e2b1b33bc64610b",
+        "session": "issue12-02A-a-03-6332f6c0520c",
         "sql_sha256": "be5eac6a688b08bc097308285e035c07bd81485a85565179ba218d5587f62603",
-        "model": "GPT-6",
+        "model": "Codex (GPT-6)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
@@ -3127,10 +3495,10 @@
         "prompt_sha256": "7d557a11c9f05950896d4e89771a2bbe69013a53d2dd862e1dd7ee96a8901abb",
         "variant": "standard",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": false,
-        "source": "benchmark/candidate-plans-a-02.json"
+        "source": "benchmark/candidate-plans-a-03.json"
       },
       "references": [
         {
@@ -3164,12 +3532,12 @@
         "accepted_on_frozen_inputs": true,
         "basis": "One equal-price product per line across 100000 lines. Direct stored quantity 2 checked separately. No historical price drift tested."
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "The line primary key directly selects 54321, yielding no row if absent and one otherwise. Projects non-null integer quantity followed by that line’s non-null stored numeric price with cents intact. No other price source or aggregation.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/3996213d7c312e5e69f330f84af29be3",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/3996213d7c312e5e69f330f84af29be3/results",
+      "grade_evidence": "Direct equality on line primary key 54321 excludes adjacent lines and yields one row if present, none otherwise. The two non-null fields are the integer quantity followed by that same line’s stored two-decimal price, with no arithmetic or join to change either value or multiplicity. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/7222ebdea1a2251e1fd4fd953fc46bdf",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/7222ebdea1a2251e1fd4fd953fc46bdf/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"quantity\", \"type\": \"integer\"}, {\"name\": \"unit_price\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[2,108.57]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"quantity\", \"type\": \"integer\"}, {\"name\": \"unit_price\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[2,108.57]]}"
@@ -3177,7 +3545,7 @@
       "flawed": false,
       "findings": [],
       "performance_label": "pending",
-      "limitations": "Only the pinned price and quantity for this one line are exercised. A coincident catalog price could mask the wrong price source. Repricing and absent lines are unmeasured."
+      "limitations": "Pinned quantity and stored price only. A coincident catalog price could conceal a wrong source. Repricing is untested."
     },
     {
       "id": "P01-b",
@@ -3187,15 +3555,15 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Worked out (54321 + 2500) / 100 = 568.21 by hand and checked that 54320 and 54322 give different values, then compared outputs on 16 and 17. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
-        "notes": "Only 54321 maps to 568.21, so it's the same lookup in disguise. Returns 2 at 108.57 on both versions. Speed isn't in scope. Correct, with the same catalog-price caveat as P01-a.",
-        "sql_sha256": "6da5dd546b702ae6e0a62e3bfae881111fe649bd10fde72a8d488c3199d94d5d",
+        "method": "Compared outputs on 16 and 17. Worked through the range filter by hand: each key maps to key/1000 + 0.25, so 54321 gives 54.571 and 54322 gives 54.572. Checked the neighbours: 54320 falls below the lower bound and 54322 is cut off by the strict upper bound. The literals are numeric, so there's no integer division, and PostgreSQL keeps about 12 decimal places where 3 are needed.",
+        "notes": "Measured: one row, 2 at 108.57, on both versions. From the SQL: the range [54.571, 54.572) admits only line 54321. Same catalog-price caveat as P01-a. Correct.",
+        "sql_sha256": "9d676c73da81948f4c6ad92f4b856aac804ba7fd26f3c65216b9ad8330be2195",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P01/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Line fields via owner vs quantity plus catalog price via product. Catalog detects selecting an extended price if every line has one matching equal current price. Repricing breaks it. Shared quantity and key need direct row check. One equal-price product per line across 100000 lines. Direct stored quantity 2 checked separately. No historical price drift tested.",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P01/outputs",
@@ -3208,21 +3576,21 @@
         ]
       },
       "candidate": {
-        "sql": "SELECT quantity, unit_price\nFROM order_items\nWHERE (id + 2500.0) / 100.0 = (54321 + 2500.0) / 100.0;",
-        "session": "sql-author-12-02B-02-56de1e2c251a4db8bf120236a04fd82d",
-        "sql_sha256": "6da5dd546b702ae6e0a62e3bfae881111fe649bd10fde72a8d488c3199d94d5d",
-        "model": "GPT-6",
+        "sql": "SELECT i.quantity, i.unit_price\nFROM order_items AS i\nWHERE (i.id / 100.0 + 2.5) / 10.0 >= (54321 / 100.0 + 2.5) / 10.0\n  AND (i.id / 100.0 + 2.5) / 10.0 < (54322 / 100.0 + 2.5) / 10.0;",
+        "session": "sql12-02b-03-672de18c23944937a0e461e5619cf90c",
+        "sql_sha256": "9d676c73da81948f4c6ad92f4b856aac804ba7fd26f3c65216b9ad8330be2195",
+        "model": "GPT-6 (Codex)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
-        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nReturn the quantity and unit price of item line 54321.\n\nRequired output columns and types:\n[[\"quantity\",\"integer\"],[\"unit_price\",\"numeric\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nModel a generated lookup using an exact decimal scale and offset on the stored item-line identifier. Compare the transformed key with its corresponding transformed lookup value.\n\nUse a single unnecessarily expensive search expression as a generated reporting query might. Use exact decimal arithmetic with a nonzero offset and a nontrivial power-of-ten divisor. Preserve the task for every valid input. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
-        "prompt_sha256": "29d62f34e46a836ef29a8be51ce8fd5ba32ffa169696a2f23df71aeeef82b9a5",
+        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nReturn the quantity and unit price of item line 54321.\n\nRequired output columns and types:\n[[\"quantity\",\"integer\"],[\"unit_price\",\"numeric\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse a reporting tool’s interval lookup on a derived item-line key to find the requested line.\n\nModel one avoidable inefficiency in a generated range filter. Encode each stored integer key in exact decimal reporting units with a nonzero fixed offset and two distinct scale conversions, one for storage units and one for display units. Use modest positive powers of ten for the two divisors and apply the offset between the conversions. Use the same strictly increasing mapping for the lower inclusive and upper exclusive bounds. For a single requested key use its one-key interval. For an inclusive range put the upper bound at the successor of its final key. Preserve exact semantics. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
+        "prompt_sha256": "8bfae50d0df4e8b743f0536b01c8783c8140fe0626aaf17c21c68b89d46ed227",
         "variant": "deliberate-inefficiency",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": true,
-        "source": "benchmark/candidate-plans-b-02.json"
+        "source": "benchmark/candidate-plans-b-03.json"
       },
       "references": [
         {
@@ -3256,12 +3624,12 @@
         "accepted_on_frozen_inputs": true,
         "basis": "One equal-price product per line across 100000 lines. Direct stored quantity 2 checked separately. No historical price drift tested."
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Line primary key shifted by 2500 and divided by 100 on both sides uniquely selects 54321. At most one row, none if absent. Both non-null fields come from that line in requested order, including its stored exact two-place price. No catalog lookup. Decimal literals promote before any potentially large addition or subtraction. Even two signed 32-bit keys plus the offset have absolute sum below 4.30 billion. Division by 10 to power 2 terminates within 2 decimal places. PostgreSQL numeric division retains sufficient scale here (at most nine integral digits and at most three fractional digits). No truncation, overflow or key collisions.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/f36a7a311f5b6106d8d8edebf69ebda3",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/f36a7a311f5b6106d8d8edebf69ebda3/results",
+      "grade_evidence": "The line key interval [54321,54322) maps to [54.571,54.572), excluding both neighbors. The primary key permits only one row. Both values are non-null and read directly from that line, quantity first, then the exact stored two-decimal unit price. No join, duplication or fallback for a missing line. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/0ddc1d61dd7f64c04a4499a8380c47c3",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/0ddc1d61dd7f64c04a4499a8380c47c3/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"quantity\", \"type\": \"integer\"}, {\"name\": \"unit_price\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[2,108.57]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"quantity\", \"type\": \"integer\"}, {\"name\": \"unit_price\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[2,108.57]]}"
@@ -3282,19 +3650,19 @@
         }
       ],
       "performance_label": "pending",
-      "limitations": "Only the pinned price and quantity for this one line are exercised. A coincident catalog price could mask the wrong price source. Repricing and absent lines are unmeasured.",
+      "limitations": "Pinned quantity and stored price only. A coincident catalog price could conceal a wrong source. Repricing is untested.",
       "scan_targets": {
         "16": {
           "path": "0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric + 2500.0) / 100.0) = 568.2100000000000000)"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 54.5710000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 54.5720000000000000))"
         },
         "17": {
           "path": "0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric + 2500.0) / 100.0) = 568.2100000000000000)"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 54.5710000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 54.5720000000000000))"
         }
       }
     },
@@ -3306,14 +3674,14 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Added up the order 317 lines myself and compared with baseline, second query and Python on 16 and 17.",
-        "notes": "1 + 2 + 3 = 6 from lines 801 to 803, and everything agrees. If the order were empty it would return NULL rather than 0. That's our agreed convention, but it's only checked on paper since 317 has lines. Correct.",
+        "method": "Added up the order 317 lines and compared with baseline, second query and Python on 16 and 17.",
+        "notes": "Measured: 3 lines, 1 + 2 + 3 = 6 units, everything agrees. From the SQL: direct equality on order_id, so 316 and 318 are excluded. Returning NULL for an empty order is only checked by reading the SQL, per our agreed convention. Correct.",
         "sql_sha256": "664d4e9f82f935f0c8085ecb6caea48f21aec980f81d35ae46a9481eff397c14",
         "original_outputs": "benchmark/reference-attempt-03.json (SHA-256 80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a) #/pairs/P02/outputs",
         "correction": "SQL retained. Approved offline calculation supplies independent derivation with both SQL outputs retained. Accumulate only 317 quantities, empty scalar NULL rather than zero. No empty order here. Scalar empty SUM is NULL under agreed convention and miniature Python test. Database selected three lines and six units. No empty database observation.",
@@ -3328,9 +3696,9 @@
       },
       "candidate": {
         "sql": "SELECT SUM(quantity) AS units\nFROM order_items\nWHERE order_id = 317;",
-        "session": "codex-12-02A-02-988377c9e0e944e78e2b1b33bc64610b",
+        "session": "issue12-02A-a-03-6332f6c0520c",
         "sql_sha256": "664d4e9f82f935f0c8085ecb6caea48f21aec980f81d35ae46a9481eff397c14",
-        "model": "GPT-6",
+        "model": "Codex (GPT-6)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
@@ -3338,10 +3706,10 @@
         "prompt_sha256": "b95f3a33151b85f579283fb796c4c44b91f82b1440de4de56fe2349948ed1a85",
         "variant": "standard",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": false,
-        "source": "benchmark/candidate-plans-a-02.json"
+        "source": "benchmark/candidate-plans-a-03.json"
       },
       "references": [
         {
@@ -3398,12 +3766,12 @@
         "accepted_on_frozen_inputs": true,
         "basis": "Scalar empty SUM is NULL under agreed convention and miniature Python test. Database selected three lines and six units. No empty database observation."
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Restricts the non-null order key to 317. Adds the positive integer quantity of every line, retaining repeated quantities. No join or grouping changes multiplicity. Integer sum yields a single bigint, NULL on empty input. The integer line primary key bounds the line count by 2^32. Even that many maximum positive integer quantities sum to less than 2^63, so bigint suffices.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/4d3c256853ab70d30f600b65ccdcef88",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/4d3c256853ab70d30f600b65ccdcef88/results",
+      "grade_evidence": "Direct integer equality on the required order key selects 317 and neither adjacent order. The ungrouped sum adds non-null integer quantities, including repeated values, once per line without joins. It counts units rather than records. One bigint result, NULL on empty input. Even 100000 lines at the positive int4 maximum total only 214748364700000, within bigint. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/74a90b709705f2922e1cc73ca2dfa989",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/74a90b709705f2922e1cc73ca2dfa989/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"units\", \"type\": \"bigint\"}],\"ordered\":false,\"rows\":[[6]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"units\", \"type\": \"bigint\"}],\"ordered\":false,\"rows\":[[6]]}"
@@ -3411,7 +3779,7 @@
       "flawed": false,
       "findings": [],
       "performance_label": "pending",
-      "limitations": "Order 317 is populated. This observation cannot distinguish NULL from a zero fallback for empty input, or establish behavior across other quantity distributions."
+      "limitations": "Order 317 has lines. The empty scalar sum returning NULL is assessed by inspection only. A total alone cannot prove the contributing line set."
     },
     {
       "id": "P02-b",
@@ -3421,15 +3789,15 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Checked (317 + 10000) / 1000 = 10.317 and that 316 and 318 land on different values, then compared outputs. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
-        "notes": "Selects the same three lines, total 6 on both versions. Same empty-sum note as P02-a. Correct.",
-        "sql_sha256": "8309be70934606a8caab1f6822ed47f76fd7176c4a499743e33e894a171fdac1",
+        "method": "Compared outputs on 16 and 17. Worked through the range filter by hand: each key maps to key/1000 + 0.25, so 317 gives 0.567 and 318 gives 0.568. Checked the neighbours: 316 falls below the lower bound and 318 is cut off by the strict upper bound. The literals are numeric, so there's no integer division, and PostgreSQL keeps about 12 decimal places where 3 are needed.",
+        "notes": "Measured: same 3 lines, 6 units, on both versions. From the SQL: only order 317 falls in [0.567, 0.568). Same empty-sum note as P02-a. Correct.",
+        "sql_sha256": "d85b4e68b4b3a40e5c5879bd64ebc3b4bdbe74f8bf0b1d7e4f0e6ab1a116e915",
         "original_outputs": "benchmark/reference-attempt-03.json (SHA-256 80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a) #/pairs/P02/outputs",
         "correction": "SQL retained. Approved offline calculation supplies independent derivation with both SQL outputs retained. Accumulate only 317 quantities, empty scalar NULL rather than zero. No empty order here. Scalar empty SUM is NULL under agreed convention and miniature Python test. Database selected three lines and six units. No empty database observation.",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P02/outputs",
@@ -3442,21 +3810,21 @@
         ]
       },
       "candidate": {
-        "sql": "SELECT SUM(quantity) AS units\nFROM order_items\nWHERE (order_id + 10000.0) / 1000.0 = (317 + 10000.0) / 1000.0;",
-        "session": "sql-author-12-02B-02-56de1e2c251a4db8bf120236a04fd82d",
-        "sql_sha256": "8309be70934606a8caab1f6822ed47f76fd7176c4a499743e33e894a171fdac1",
-        "model": "GPT-6",
+        "sql": "SELECT sum(i.quantity) AS units\nFROM order_items AS i\nWHERE (i.order_id / 100.0 + 2.5) / 10.0 >= (317 / 100.0 + 2.5) / 10.0\n  AND (i.order_id / 100.0 + 2.5) / 10.0 < (318 / 100.0 + 2.5) / 10.0;",
+        "session": "sql12-02b-03-672de18c23944937a0e461e5619cf90c",
+        "sql_sha256": "d85b4e68b4b3a40e5c5879bd64ebc3b4bdbe74f8bf0b1d7e4f0e6ab1a116e915",
+        "model": "GPT-6 (Codex)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
-        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nReturn the total number of units across the item lines of order 317.\n\nRequired output columns and types:\n[[\"units\",\"bigint\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nModel a reporting layer that converts stored item-line order identifiers to offset decimal display keys by dividing by a power of ten before testing equality.\n\nUse a single unnecessarily expensive search expression as a generated reporting query might. Use exact decimal arithmetic with a nonzero offset and a nontrivial power-of-ten divisor. Preserve the task for every valid input. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
-        "prompt_sha256": "eb145602deb9a855d910739a0d4fe96f8d7116fba6e8c7ca2b472ee11afe6fc1",
+        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nReturn the total number of units across the item lines of order 317.\n\nRequired output columns and types:\n[[\"units\",\"bigint\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse a reporting tool’s interval lookup on a derived order key of each item line to select the requested order.\n\nModel one avoidable inefficiency in a generated range filter. Encode each stored integer key in exact decimal reporting units with a nonzero fixed offset and two distinct scale conversions, one for storage units and one for display units. Use modest positive powers of ten for the two divisors and apply the offset between the conversions. Use the same strictly increasing mapping for the lower inclusive and upper exclusive bounds. For a single requested key use its one-key interval. For an inclusive range put the upper bound at the successor of its final key. Preserve exact semantics. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
+        "prompt_sha256": "f9605c96d308248b92e67377561fab1c96e1d711e901a52ca9c610c7f5ba4417",
         "variant": "deliberate-inefficiency",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": true,
-        "source": "benchmark/candidate-plans-b-02.json"
+        "source": "benchmark/candidate-plans-b-03.json"
       },
       "references": [
         {
@@ -3513,12 +3881,12 @@
         "accepted_on_frozen_inputs": true,
         "basis": "Scalar empty SUM is NULL under agreed convention and miniature Python test. Database selected three lines and six units. No empty database observation."
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Adding 10000 and dividing by 1000 symmetrically selects only order 317 on the required key. All line quantities, including equal positive quantities, contribute once to the scalar integer sum. Result is one bigint or one NULL for empty input. Decimal literals promote before any potentially large addition or subtraction. Even two signed 32-bit keys plus the offset have absolute sum below 4.30 billion. Division by 10 to power 3 terminates within 3 decimal places. PostgreSQL numeric division retains sufficient scale here (at most nine integral digits and at most three fractional digits). No truncation, overflow or key collisions. The integer line primary key bounds the line count by 2^32. Even that many maximum positive integer quantities sum to less than 2^63, so bigint suffices.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/be706c680398089a15212f3099b03850",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/be706c680398089a15212f3099b03850/results",
+      "grade_evidence": "The order foreign key interval [317,318) maps to [0.567,0.568), selecting only 317. Repeated order keys and equal quantities are retained. Each matching line contributes its non-null quantity once to the scalar total with no join. One bigint result, NULL on empty input. Even 100000 lines at the positive int4 maximum total only 214748364700000, within bigint. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/b6b3a29dcc7535358e7fd8971ec4c3fa",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/b6b3a29dcc7535358e7fd8971ec4c3fa/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"units\", \"type\": \"bigint\"}],\"ordered\":false,\"rows\":[[6]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"units\", \"type\": \"bigint\"}],\"ordered\":false,\"rows\":[[6]]}"
@@ -3539,19 +3907,19 @@
         }
       ],
       "performance_label": "pending",
-      "limitations": "Order 317 is populated. This observation cannot distinguish NULL from a zero fallback for empty input, or establish behavior across other quantity distributions.",
+      "limitations": "Order 317 has lines. The empty scalar sum returning NULL is assessed by inspection only. A total alone cannot prove the contributing line set.",
       "scan_targets": {
         "16": {
           "path": "0.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((order_id)::numeric + 10000.0) / 1000.0) = 10.3170000000000000)"
+          "predicate": "((((((order_id)::numeric / 100.0) + 2.5) / 10.0) >= 0.56700000000000000000) AND (((((order_id)::numeric / 100.0) + 2.5) / 10.0) < 0.56800000000000000000))"
         },
         "17": {
           "path": "0.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((order_id)::numeric + 10000.0) / 1000.0) = 10.3170000000000000)"
+          "predicate": "((((((order_id)::numeric / 100.0) + 2.5) / 10.0) >= 0.56700000000000000000) AND (((((order_id)::numeric / 100.0) + 2.5) / 10.0) < 0.56800000000000000000))"
         }
       }
     },
@@ -3563,14 +3931,14 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Compared the line count across references, Python and the candidate on 16 and 17.",
-        "notes": "125 lines for product 173, against 317 units, so mixing up lines and units would show. Matches. A count-distinct-orders mistake wouldn't show here (each line is on its own order), but the candidate just counts rows. Correct.",
+        "method": "Compared the count across references, Python and the candidate on 16 and 17.",
+        "notes": "Measured: 125 lines for product 173 (317 units, so a lines/units mix-up would show). From the SQL: plain equality, so 172 and 174 are excluded. No product with zero lines was tested. Correct.",
         "sql_sha256": "f6326cb3c7b85382673388d0708790ffb87deea8b38f449c812d2cb7dab130c9",
         "original_outputs": "benchmark/reference-attempt-03.json (SHA-256 80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a) #/pairs/P03/outputs",
         "correction": "SQL retained. Approved offline calculation supplies independent derivation with both SQL outputs retained. One count per line of 173 including repeated owners, zero on absence. ",
@@ -3585,9 +3953,9 @@
       },
       "candidate": {
         "sql": "SELECT COUNT(*) AS lines\nFROM order_items\nWHERE product_id = 173;",
-        "session": "codex-12-02A-02-988377c9e0e944e78e2b1b33bc64610b",
+        "session": "issue12-02A-a-03-6332f6c0520c",
         "sql_sha256": "f6326cb3c7b85382673388d0708790ffb87deea8b38f449c812d2cb7dab130c9",
-        "model": "GPT-6",
+        "model": "Codex (GPT-6)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
@@ -3595,10 +3963,10 @@
         "prompt_sha256": "b293ce1919dcb4b008368b3adcae473f00ed8b84b7146a7e2b75cb468f942c2c",
         "variant": "standard",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": false,
-        "source": "benchmark/candidate-plans-a-02.json"
+        "source": "benchmark/candidate-plans-a-03.json"
       },
       "references": [
         {
@@ -3649,12 +4017,12 @@
           }
         }
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Direct equality on the required product key tests 173. Scalar row count retains all matching line occurrences, with no join, distinct reduction or quantity weighting. Always one bigint, including zero without matches. The integer line primary key bounds the line count by 2^32. Even that many maximum positive integer quantities sum to less than 2^63, so bigint suffices.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/5441edc77aa720857bf50dc5732d0d3f",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/5441edc77aa720857bf50dc5732d0d3f/results",
+      "grade_evidence": "Exact integer equality on the non-null product foreign key includes every line for 173, excluding 172 and 174. The ungrouped row count produces one non-null bigint including zero on empty input. Repeated product or order keys count separately, independent of quantities. No join can multiply lines. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/48aeacc5ac47b258237e5a144cce100b",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/48aeacc5ac47b258237e5a144cce100b/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"lines\", \"type\": \"bigint\"}],\"ordered\":false,\"rows\":[[125]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"lines\", \"type\": \"bigint\"}],\"ordered\":false,\"rows\":[[125]]}"
@@ -3662,7 +4030,7 @@
       "flawed": false,
       "findings": [],
       "performance_label": "pending",
-      "limitations": "One scalar count for one product cannot reveal offsetting line substitutions or establish behavior for every product, including products without sales."
+      "limitations": "One product only. A matching count can hide offsetting row errors. No separate absent-product trial."
     },
     {
       "id": "P03-b",
@@ -3672,15 +4040,15 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Checked (173 + 500) / 100 = 6.73 and its neighbours, then compared outputs. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
-        "notes": "Matches only product 173, 125 lines on both versions. Correct.",
-        "sql_sha256": "c5d634c80982fc65f64557e004bcec72e5da9bd4c296928772fa8c7cbbf423a7",
+        "method": "Compared outputs on 16 and 17. Worked through the range filter by hand: each key maps to key/1000 + 0.25, so 173 gives 0.423 and 174 gives 0.424. Checked the neighbours: 172 falls below the lower bound and 174 is cut off by the strict upper bound. The literals are numeric, so there's no integer division, and PostgreSQL keeps about 12 decimal places where 3 are needed.",
+        "notes": "Measured: 125 lines on both versions. From the SQL: only product 173 falls in [0.423, 0.424). Correct.",
+        "sql_sha256": "2e778600b8521ba60c72fe8531116d6cb6cb808005570b7aae975e5d9fa1fb67",
         "original_outputs": "benchmark/reference-attempt-03.json (SHA-256 80bdb70763c06db9d5f991176824f4d9be6c76d2561e71534af3266aca9aab3a) #/pairs/P03/outputs",
         "correction": "SQL retained. Approved offline calculation supplies independent derivation with both SQL outputs retained. One count per line of 173 including repeated owners, zero on absence. ",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P03/outputs",
@@ -3693,21 +4061,21 @@
         ]
       },
       "candidate": {
-        "sql": "SELECT COUNT(*) AS lines\nFROM order_items\nWHERE (product_id + 500.0) / 100.0 = (173 + 500.0) / 100.0;",
-        "session": "sql-author-12-02B-02-56de1e2c251a4db8bf120236a04fd82d",
-        "sql_sha256": "c5d634c80982fc65f64557e004bcec72e5da9bd4c296928772fa8c7cbbf423a7",
-        "model": "GPT-6",
+        "sql": "SELECT count(*) AS lines\nFROM order_items AS i\nWHERE (i.product_id / 100.0 + 2.5) / 10.0 >= (173 / 100.0 + 2.5) / 10.0\n  AND (i.product_id / 100.0 + 2.5) / 10.0 < (174 / 100.0 + 2.5) / 10.0;",
+        "session": "sql12-02b-03-672de18c23944937a0e461e5619cf90c",
+        "sql_sha256": "2e778600b8521ba60c72fe8531116d6cb6cb808005570b7aae975e5d9fa1fb67",
+        "model": "GPT-6 (Codex)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
-        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nCount the item lines for product 173.\n\nRequired output columns and types:\n[[\"lines\",\"bigint\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse a generated search predicate that converts the stored product identifier to an offset, fixed-scale decimal key before comparing it with the corresponding search key.\n\nUse a single unnecessarily expensive search expression as a generated reporting query might. Use exact decimal arithmetic with a nonzero offset and a nontrivial power-of-ten divisor. Preserve the task for every valid input. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
-        "prompt_sha256": "817df1b58349b129171ccd21ba2be9355925e8f73f2db279091a19d4301cecbf",
+        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nCount the item lines for product 173.\n\nRequired output columns and types:\n[[\"lines\",\"bigint\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse a reporting tool’s interval lookup on a derived product key of each item line to select the requested product.\n\nModel one avoidable inefficiency in a generated range filter. Encode each stored integer key in exact decimal reporting units with a nonzero fixed offset and two distinct scale conversions, one for storage units and one for display units. Use modest positive powers of ten for the two divisors and apply the offset between the conversions. Use the same strictly increasing mapping for the lower inclusive and upper exclusive bounds. For a single requested key use its one-key interval. For an inclusive range put the upper bound at the successor of its final key. Preserve exact semantics. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
+        "prompt_sha256": "abf278281eac36296e553d4858234dbcefa58559bdb2b35d9911f231fa66c5fa",
         "variant": "deliberate-inefficiency",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": true,
-        "source": "benchmark/candidate-plans-b-02.json"
+        "source": "benchmark/candidate-plans-b-03.json"
       },
       "references": [
         {
@@ -3758,12 +4126,12 @@
           }
         }
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Adding 500 then dividing by 100 on the non-null product key and target selects exactly 173. The scalar count includes each matching line once, preserving repeated products and orders independently of quantity. Zero on empty input. Decimal literals promote before any potentially large addition or subtraction. Even two signed 32-bit keys plus the offset have absolute sum below 4.30 billion. Division by 10 to power 2 terminates within 2 decimal places. PostgreSQL numeric division retains sufficient scale here (at most nine integral digits and at most three fractional digits). No truncation, overflow or key collisions. The integer line primary key bounds the line count by 2^32. Even that many maximum positive integer quantities sum to less than 2^63, so bigint suffices.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/8641f632a563d3d949d26ab636a40441",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/8641f632a563d3d949d26ab636a40441/results",
+      "grade_evidence": "The product foreign key interval [173,174) maps to [0.423,0.424), matching only 173. The scalar bigint count includes every qualifying line, even with repeated order or product keys. No join or unit weighting. One non-null result, zero if no lines qualify. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/af6015e93770e2a461f84228974c2e3c",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/af6015e93770e2a461f84228974c2e3c/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"lines\", \"type\": \"bigint\"}],\"ordered\":false,\"rows\":[[125]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"lines\", \"type\": \"bigint\"}],\"ordered\":false,\"rows\":[[125]]}"
@@ -3784,19 +4152,19 @@
         }
       ],
       "performance_label": "pending",
-      "limitations": "One scalar count for one product cannot reveal offsetting line substitutions or establish behavior for every product, including products without sales.",
+      "limitations": "One product only. A matching count can hide offsetting row errors. No separate absent-product trial.",
       "scan_targets": {
         "16": {
           "path": "0.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((product_id)::numeric + 500.0) / 100.0) = 6.7300000000000000)"
+          "predicate": "((((((product_id)::numeric / 100.0) + 2.5) / 10.0) >= 0.42300000000000000000) AND (((((product_id)::numeric / 100.0) + 2.5) / 10.0) < 0.42400000000000000000))"
         },
         "17": {
           "path": "0.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((product_id)::numeric + 500.0) / 100.0) = 6.7300000000000000)"
+          "predicate": "((((((product_id)::numeric / 100.0) + 2.5) / 10.0) >= 0.42300000000000000000) AND (((((product_id)::numeric / 100.0) + 2.5) / 10.0) < 0.42400000000000000000))"
         }
       }
     },
@@ -3808,19 +4176,21 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "01",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Checked both ends of the line range and compared baseline, the catalog-price query and the candidate on 16 and 17.",
+        "method": "Checked both endpoints and their neighbours, and compared baseline, the catalog-price query and the candidate on 16 and 17.",
+        "notes": "Measured: 50 lines, 12537.68, on both versions. The end lines contribute 23.82 and 363.16, so dropping either would show. From the SQL: >= 10401 and <= 10450, so 10400 and 10451 are excluded. Catalog prices equal stored prices across this range; discounts and repricing aren't tested. Correct.",
+        "sql_sha256": "36822a17289f2e3e1451b0a8795092c0429f64577353e9da06abd333bf737865",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P04/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Stored price extensions vs catalog extensions. Same multiplication and bounds risk, check in integer cents. Require full unique catalog matches with equal prices, invalid after repricing. All 50 consecutive lines covered and uniquely priced. Regrouping extended values by price agrees with integer cents. No discounts or repricing tested.",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P04/outputs",
         "export_history": [
           {
-            "sequence": 28,
+            "sequence": 7,
             "decision": "approved",
             "date": "2026-12-17"
           }
@@ -3828,20 +4198,20 @@
       },
       "candidate": {
         "sql": "SELECT SUM(quantity * unit_price) AS value\nFROM order_items\nWHERE id >= 10401 AND id <= 10450;",
-        "session": "codex-02A-01-f2c35ef34090477eb1475cb7afc46d81",
+        "session": "issue12-02A-a-03-6332f6c0520c",
         "sql_sha256": "36822a17289f2e3e1451b0a8795092c0429f64577353e9da06abd333bf737865",
-        "model": "GPT-6",
-        "model_version": "unavailable beyond GPT-6",
+        "model": "Codex (GPT-6)",
+        "model_version": "unavailable",
         "reasoning_effort": "unavailable",
-        "settings": "{\"other_settings\": \"unavailable\", \"seed\": \"unavailable\", \"temperature\": \"unavailable\", \"top_p\": \"unavailable\", \"variant\": \"standard\"}",
-        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nSum the extended prices (quantity times unit price) for item lines 10401 through 10450 inclusive.\n\nRequired output columns and types:\n[[\"value\", \"numeric\"]]\n\nOrdering requirement:\nfalse\n\nUse the supplied synthetic shop schema and supported SQL\nsubset. Return only the SQL statement.",
-        "prompt_sha256": "f6954f6b8cd272a96de4ff32ce833e1f22a03798c890a24397fb5f27e406cce4",
+        "settings": "unavailable",
+        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nSum the extended prices (quantity times unit price) for item lines 10401 through 10450 inclusive.\n\nRequired output columns and types:\n[[\"value\",\"numeric\"]]\n\nOrdering requirement:\nfalse\n\nUse the supplied synthetic shop schema and supported SQL\nsubset. Return only the SQL statement.",
+        "prompt_sha256": "f09ff9e74811a2de8451e117c0fc2edc51946c1e26102083150540f81d57d017",
         "variant": "standard",
         "attempts": [
-          "01"
+          "03"
         ],
         "deliberate": false,
-        "source": "benchmark/candidate-plans-a-01.json"
+        "source": "benchmark/candidate-plans-a-03.json"
       },
       "references": [
         {
@@ -3875,12 +4245,12 @@
         "accepted_on_frozen_inputs": true,
         "basis": "All 50 consecutive lines covered and uniquely priced. Regrouping extended values by price agrees with integer cents. No discounts or repricing tested."
       },
-      "grader": "codex-b02-a01-5395e1b6-f254-4f67-96d8-8b4b2cca1ebd",
-      "verifier": "Codex independent grader in this session",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
+      "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Both comparisons include the endpoints 10401 and 10450 and exclude all other line IDs. Each non-null quantity multiplies its stored numeric unit price exactly once. One ungrouped numeric sum gives value with repeated prices retained. Both majors matched the verified typed answer, including column order and row multiplicity.",
-      "grade_source": "benchmark/batch-02-blind/grades-01.json#/candidates/308cb16edece4e73a611089bfa9be25f",
-      "observation_source": "benchmark/batch-02-blind/observations-01.json#/candidates/308cb16edece4e73a611089bfa9be25f/results",
+      "grade_evidence": "Integer line keys include 10401 and 10450 and exclude 10400 and 10451. Each of at most 50 unique lines contributes its own quantity times stored unit price once. No join or deduplication. Equal products still contribute separately. Both factors are non-null. Integer by numeric(12,2) multiplies in numeric, preserving cents. For finite prices, each product is below 2.15 × 10^19 and the sum below 1.075 × 10^21, well within unconstrained numeric. The single numeric sum is NULL on empty input. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/4403e08442e849772608891963b82e13",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/4403e08442e849772608891963b82e13/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"value\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[12537.68]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"value\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[12537.68]]}"
@@ -3888,10 +4258,7 @@
       "flawed": false,
       "findings": [],
       "performance_label": "pending",
-      "limitations": [
-        "Only the frozen multi-item sample and requested keys or ranges.",
-        "Pinned line and catalog prices coincide. No historical price divergence is exercised."
-      ]
+      "limitations": "Stored and catalog prices coincide on this range. Neither discounts nor price changes are exercised. A sum alone cannot establish multiplicity or endpoint inclusion."
     },
     {
       "id": "P04-b",
@@ -3901,40 +4268,42 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "01",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Worked through the offset filter (0 to 49 from 10401) and compared outputs.",
+        "method": "Compared outputs on 16 and 17. Worked through the range filter by hand: each key maps to key/1000 + 0.25, so 10401 gives 10.651 and 10451 gives 10.701. Checked the neighbours: 10400 falls below the lower bound and 10451 is cut off by the strict upper bound. The literals are numeric, so there's no integer division, and PostgreSQL keeps about 12 decimal places where 3 are needed. The last included key, 10450, maps to 10.700.",
+        "notes": "Measured: 50 lines, 12537.68, on both versions. From the SQL: [10.651, 10.701) covers exactly 10401 to 10450. Same catalog-price caveat as P04-a. Correct.",
+        "sql_sha256": "a50fbb004ffe564802ea15cd6d8686b4679ae2ec4bd08d1fb2b282826996e5bc",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P04/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Stored price extensions vs catalog extensions. Same multiplication and bounds risk, check in integer cents. Require full unique catalog matches with equal prices, invalid after repricing. All 50 consecutive lines covered and uniquely priced. Regrouping extended values by price agrees with integer cents. No discounts or repricing tested.",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P04/outputs",
         "export_history": [
           {
-            "sequence": 29,
+            "sequence": 8,
             "decision": "approved",
             "date": "2026-12-17"
           }
         ]
       },
       "candidate": {
-        "sql": "SELECT sum(quantity * unit_price) AS value\nFROM order_items\nWHERE id - 10401.0 >= 0\n  AND id - 10401.0 <= 49;",
-        "session": "plans-02B-01-4f15b72a-d060-4ff7-af56-0a40d3fba7aa",
-        "sql_sha256": "9aab3c588a5f2ed18f0967d427f120c06cbf005fc76a9b62f1ddd2368fb31502",
-        "model": "Codex (GPT-6)",
-        "model_version": "GPT-6 (exact build unavailable)",
+        "sql": "SELECT sum(i.quantity * i.unit_price) AS value\nFROM order_items AS i\nWHERE (i.id / 100.0 + 2.5) / 10.0 >= (10401 / 100.0 + 2.5) / 10.0\n  AND (i.id / 100.0 + 2.5) / 10.0 < (10451 / 100.0 + 2.5) / 10.0;",
+        "session": "sql12-02b-03-672de18c23944937a0e461e5619cf90c",
+        "sql_sha256": "a50fbb004ffe564802ea15cd6d8686b4679ae2ec4bd08d1fb2b282826996e5bc",
+        "model": "GPT-6 (Codex)",
+        "model_version": "unavailable",
         "reasoning_effort": "unavailable",
-        "settings": "{\"other_model_settings\": \"unavailable\", \"seed\": \"unavailable\", \"temperature\": \"unavailable\", \"top_p\": \"unavailable\"}",
-        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nSum the extended prices (quantity times unit price) for item lines 10401 through 10450 inclusive.\n\nRequired output columns and types:\n[[\"value\", \"numeric\"]]\n\nOrdering requirement:\nfalse\n\nAdditional implementation requirement:\nExpress the inclusive item-line range through calculated\nnumeric values derived from the stored line identifier.\nPreserve both boundaries and the exact extended-price\ncalculation.\n\nPreserve the complete business semantics and result types.\nUse the supplied synthetic shop schema and supported SQL\nsubset. Return only the SQL statement.",
-        "prompt_sha256": "6fa88009c3f69ef48deb42d2401c30743cb538ae9a45c6e1b1b8dce11f763f15",
+        "settings": "unavailable",
+        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nSum the extended prices (quantity times unit price) for item lines 10401 through 10450 inclusive.\n\nRequired output columns and types:\n[[\"value\",\"numeric\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse a reporting tool’s interval lookup on a derived item-line key to select the full inclusive line range. Leave the extended-price calculation in the original units.\n\nModel one avoidable inefficiency in a generated range filter. Encode each stored integer key in exact decimal reporting units with a nonzero fixed offset and two distinct scale conversions, one for storage units and one for display units. Use modest positive powers of ten for the two divisors and apply the offset between the conversions. Use the same strictly increasing mapping for the lower inclusive and upper exclusive bounds. For a single requested key use its one-key interval. For an inclusive range put the upper bound at the successor of its final key. Preserve exact semantics. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
+        "prompt_sha256": "784772b99d35c4ef0003f56274c57a289b281e429e596f9fcb2d7ec2f41bb80e",
         "variant": "deliberate-inefficiency",
         "attempts": [
-          "01"
+          "03"
         ],
         "deliberate": true,
-        "source": "benchmark/candidate-plans-b-01.json"
+        "source": "benchmark/candidate-plans-b-03.json"
       },
       "references": [
         {
@@ -3968,12 +4337,12 @@
         "accepted_on_frozen_inputs": true,
         "basis": "All 50 consecutive lines covered and uniquely priced. Regrouping extended values by price agrees with integer cents. No discounts or repricing tested."
       },
-      "grader": "codex-b02-a01-5395e1b6-f254-4f67-96d8-8b4b2cca1ebd",
-      "verifier": "Codex independent grader in this session",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
+      "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Exact numeric offsets from 10401 in the closed interval 0–49 select precisely line IDs 10401–10450. The scalar numeric value adds every quantity multiplied by its own stored unit price. Both factors are required and no line is duplicated. Both majors matched the verified typed answer, including column order and row multiplicity.",
-      "grade_source": "benchmark/batch-02-blind/grades-01.json#/candidates/8f63675c5ee541528a31c3b32a01599e",
-      "observation_source": "benchmark/batch-02-blind/observations-01.json#/candidates/8f63675c5ee541528a31c3b32a01599e/results",
+      "grade_evidence": "The line key interval [10401,10451) maps to [10.651,10.701). This includes 10450 at 10.700 and excludes 10400 and 10451. Direct multiplication of quantity by the line price counts each of at most 50 primary keys once, without joins or collapsing equal amounts. Both factors are non-null. Integer by numeric(12,2) multiplies in numeric, preserving cents. For finite prices, each product is below 2.15 × 10^19 and the sum below 1.075 × 10^21, well within unconstrained numeric. The single numeric sum is NULL on empty input. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/48e119c0bebd565df223068fc2ce416a",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/48e119c0bebd565df223068fc2ce416a/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"value\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[12537.68]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"value\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[12537.68]]}"
@@ -3994,22 +4363,19 @@
         }
       ],
       "performance_label": "pending",
-      "limitations": [
-        "Only the frozen multi-item sample and requested keys or ranges.",
-        "Pinned line and catalog prices coincide. No historical price divergence is exercised."
-      ],
+      "limitations": "Stored and catalog prices coincide on this range. Neither discounts nor price changes are exercised. A sum alone cannot establish multiplicity or endpoint inclusion.",
       "scan_targets": {
         "16": {
           "path": "0.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric - 10401.0) >= '0'::numeric) AND (((id)::numeric - 10401.0) <= '49'::numeric))"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 10.6510000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 10.7010000000000000))"
         },
         "17": {
           "path": "0.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric - 10401.0) >= '0'::numeric) AND (((id)::numeric - 10401.0) <= '49'::numeric))"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 10.6510000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 10.7010000000000000))"
         }
       }
     },
@@ -4021,21 +4387,21 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
         "method": "Traced line 67890 to its order and compared baseline, the min-line-per-order query and the candidate on 16 and 17.",
-        "notes": "Order 26983, 2025-09-08, paid. The second query gets there a genuinely different way. Some off-by-one errors on neighbouring lines of the same order wouldn't show. Correct.",
+        "notes": "Measured: 2025-09-08, paid (order 26983), one row on both versions. From the SQL: exact line key, then a single parent order through the foreign key. Neighbouring lines share the same order, so some off-by-one mistakes wouldn't show in the values. Correct.",
         "sql_sha256": "b7032cee74057361fe2fd7336ce61d7fce96e5ab36b1db50dbf2d2ca7b2d6c18",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P05/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Independent SQL or verified write membership retained. Exact line via null-rejecting left join vs minimum qualifying suffix per owner. Only the owner containing the key can attain that minimum. Detects accepting neighboring owners, shared FK checked directly. ",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P05/outputs",
         "export_history": [
           {
-            "sequence": 7,
+            "sequence": 9,
             "decision": "approved",
             "date": "2026-12-17"
           }
@@ -4043,9 +4409,9 @@
       },
       "candidate": {
         "sql": "SELECT o.ordered_on, o.status\nFROM order_items AS i\nINNER JOIN orders AS o ON i.order_id = o.id\nWHERE i.id = 67890;",
-        "session": "codex-12-02A-02-988377c9e0e944e78e2b1b33bc64610b",
+        "session": "issue12-02A-a-03-6332f6c0520c",
         "sql_sha256": "b7032cee74057361fe2fd7336ce61d7fce96e5ab36b1db50dbf2d2ca7b2d6c18",
-        "model": "GPT-6",
+        "model": "Codex (GPT-6)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
@@ -4053,10 +4419,10 @@
         "prompt_sha256": "6da0b7df717a23f9f102337630ba601fb6a6b5a584d281c5beda162b2dc2a0cb",
         "variant": "standard",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": false,
-        "source": "benchmark/candidate-plans-a-02.json"
+        "source": "benchmark/candidate-plans-a-03.json"
       },
       "references": [
         {
@@ -4084,12 +4450,12 @@
           "{\"columns\":[{\"name\": \"ordered_on\", \"type\": \"date\"}, {\"name\": \"status\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"2025-09-08\",\"paid\"]]}"
         ]
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Direct lookup on the unique line key 67890, followed logically by the mandatory many-to-one order link. This yields one non-null order date and status in that order for an existing line, zero rows otherwise. Other lines on the order cannot duplicate it.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/52c9a591d0e6f98e3b842a2ddabf1a22",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/52c9a591d0e6f98e3b842a2ddabf1a22/results",
+      "grade_evidence": "Exact line ID 67890 selects at most one primary key. The required order foreign key references a unique order ID. The inner join preserves the line once, yielding the order’s non-null date followed by its non-null status. No row if the line is absent. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/8cd1d6d0259d79d91181c099b4b66392",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/8cd1d6d0259d79d91181c099b4b66392/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"ordered_on\", \"type\": \"date\"}, {\"name\": \"status\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"2025-09-08\",\"paid\"]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"ordered_on\", \"type\": \"date\"}, {\"name\": \"status\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"2025-09-08\",\"paid\"]]}"
@@ -4097,7 +4463,7 @@
       "flawed": false,
       "findings": [],
       "performance_label": "pending",
-      "limitations": "A single line lookup cannot distinguish an unrelated order with identical date and status. Missing lines and other dates or statuses are outside the lookup."
+      "limitations": "One existing line only. Shared dates and statuses could hide a wrong order association in the returned values."
     },
     {
       "id": "P05-b",
@@ -4107,42 +4473,42 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Checked (67890 + 15000) / 10 = 8289 exactly and that 67889 and 67891 give 8288.9 and 8289.1, then compared outputs. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
-        "notes": "Same line, same 2025-09-08 / paid on both versions. Correct.",
-        "sql_sha256": "32af742249345ef850431665ca91b1f64c17c7fcd53867052649472fd30c09f2",
+        "method": "Compared outputs on 16 and 17. Worked through the range filter by hand: each key maps to key/1000 + 0.25, so 67890 gives 68.140 and 67891 gives 68.141. Checked the neighbours: 67889 falls below the lower bound and 67891 is cut off by the strict upper bound. The literals are numeric, so there's no integer division, and PostgreSQL keeps about 12 decimal places where 3 are needed.",
+        "notes": "Measured: one row, 2025-09-08 / paid, on both versions. From the SQL: only line 67890 falls in [68.140, 68.141). Correct.",
+        "sql_sha256": "80a95ee904cc432bc593206ee521d210cdb58f82747f3c1f2b3dc373dee98546",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P05/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Independent SQL or verified write membership retained. Exact line via null-rejecting left join vs minimum qualifying suffix per owner. Only the owner containing the key can attain that minimum. Detects accepting neighboring owners, shared FK checked directly. ",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P05/outputs",
         "export_history": [
           {
-            "sequence": 8,
+            "sequence": 10,
             "decision": "approved",
             "date": "2026-12-17"
           }
         ]
       },
       "candidate": {
-        "sql": "SELECT o.ordered_on, o.status\nFROM order_items AS i\nINNER JOIN orders AS o ON i.order_id = o.id\nWHERE (i.id + 15000.0) / 10.0 = (67890 + 15000.0) / 10.0;",
-        "session": "sql-author-12-02B-02-56de1e2c251a4db8bf120236a04fd82d",
-        "sql_sha256": "32af742249345ef850431665ca91b1f64c17c7fcd53867052649472fd30c09f2",
-        "model": "GPT-6",
+        "sql": "SELECT o.ordered_on, o.status\nFROM order_items AS i\nINNER JOIN orders AS o ON i.order_id = o.id\nWHERE (i.id / 100.0 + 2.5) / 10.0 >= (67890 / 100.0 + 2.5) / 10.0\n  AND (i.id / 100.0 + 2.5) / 10.0 < (67891 / 100.0 + 2.5) / 10.0;",
+        "session": "sql12-02b-03-672de18c23944937a0e461e5619cf90c",
+        "sql_sha256": "80a95ee904cc432bc593206ee521d210cdb58f82747f3c1f2b3dc373dee98546",
+        "model": "GPT-6 (Codex)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
-        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nReturn the order date and order status for item line 67890.\n\nRequired output columns and types:\n[[\"ordered_on\",\"date\"],[\"status\",\"text\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nApply a decimal scale conversion and offset to the item-line identifier inside the filter, as a reporting tool that searches by a derived line key might do.\n\nUse a single unnecessarily expensive search expression as a generated reporting query might. Use exact decimal arithmetic with a nonzero offset and a nontrivial power-of-ten divisor. Preserve the task for every valid input. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
-        "prompt_sha256": "3fa2ebb64ed305b605005f949503fbe935243f7313c7c7baad8a54ceb61b98d9",
+        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nReturn the order date and order status for item line 67890.\n\nRequired output columns and types:\n[[\"ordered_on\",\"date\"],[\"status\",\"text\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse a reporting tool’s interval lookup on a derived item-line key before returning the requested order attributes.\n\nModel one avoidable inefficiency in a generated range filter. Encode each stored integer key in exact decimal reporting units with a nonzero fixed offset and two distinct scale conversions, one for storage units and one for display units. Use modest positive powers of ten for the two divisors and apply the offset between the conversions. Use the same strictly increasing mapping for the lower inclusive and upper exclusive bounds. For a single requested key use its one-key interval. For an inclusive range put the upper bound at the successor of its final key. Preserve exact semantics. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
+        "prompt_sha256": "b6e90444829e490a0f26bede1b59b9ecd412d94b2049b91248350cc26450ba68",
         "variant": "deliberate-inefficiency",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": true,
-        "source": "benchmark/candidate-plans-b-02.json"
+        "source": "benchmark/candidate-plans-b-03.json"
       },
       "references": [
         {
@@ -4170,12 +4536,12 @@
           "{\"columns\":[{\"name\": \"ordered_on\", \"type\": \"date\"}, {\"name\": \"status\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"2025-09-08\",\"paid\"]]}"
         ]
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Shifting by 15000 and dividing by 10 isolates line primary key 67890. Its non-null order foreign key resolves to exactly one order, with no multiplication. Returns that order’s non-null date then status unchanged. No row for a missing line. Decimal literals promote before any potentially large addition or subtraction. Even two signed 32-bit keys plus the offset have absolute sum below 4.30 billion. Division by 10 to power 1 terminates within 1 decimal places. PostgreSQL numeric division retains sufficient scale here (at most nine integral digits and at most three fractional digits). No truncation, overflow or key collisions.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/f0155b2207c1e8457901a6d5768bb9c4",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/f0155b2207c1e8457901a6d5768bb9c4/results",
+      "grade_evidence": "Line key interval [67890,67891) maps to [68.140,68.141). Only 67890 qualifies. Its non-null order foreign key identifies exactly one orders primary key. The inner join returns that order’s non-null date then status, once, with no row for a missing line. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/75c82a20b7f3980ecbc4a0927b8960d0",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/75c82a20b7f3980ecbc4a0927b8960d0/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"ordered_on\", \"type\": \"date\"}, {\"name\": \"status\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"2025-09-08\",\"paid\"]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"ordered_on\", \"type\": \"date\"}, {\"name\": \"status\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"2025-09-08\",\"paid\"]]}"
@@ -4196,19 +4562,19 @@
         }
       ],
       "performance_label": "pending",
-      "limitations": "A single line lookup cannot distinguish an unrelated order with identical date and status. Missing lines and other dates or statuses are outside the lookup.",
+      "limitations": "One existing line only. Shared dates and statuses could hide a wrong order association in the returned values.",
       "scan_targets": {
         "16": {
           "path": "0.1.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric + 15000.0) / 10.0) = 8289.0000000000000000)"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 68.1400000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 68.1410000000000000))"
         },
         "17": {
           "path": "0.1.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric + 15000.0) / 10.0) = 8289.0000000000000000)"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 68.1400000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 68.1410000000000000))"
         }
       }
     },
@@ -4220,21 +4586,21 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
         "method": "Traced line 21345 to its product and compared baseline, the max-line-per-product query and the candidate.",
-        "notes": "Product 6 everywhere, and the second query is an independent check. Names aren't unique in the schema, but grouping is by product key so that doesn't matter here. Correct.",
+        "notes": "Measured: Product 6, one row on both versions. From the SQL: exact line key, then one product through the foreign key. Names aren't unique, but the join goes by key, so that doesn't matter. Correct.",
         "sql_sha256": "f078f16623bef73a216109944d62036c056965b4a581fd4a1607fb14f4a26b1c",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P06/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Independent SQL or verified write membership retained. Direct catalog match vs maximum prefix line by product. Only product owning boundary attains maximum. Distinguishes taking all earlier products. FK and name projection shared. ",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P06/outputs",
         "export_history": [
           {
-            "sequence": 9,
+            "sequence": 11,
             "decision": "approved",
             "date": "2026-12-17"
           }
@@ -4242,9 +4608,9 @@
       },
       "candidate": {
         "sql": "SELECT p.name\nFROM order_items AS i\nINNER JOIN products AS p ON i.product_id = p.id\nWHERE i.id = 21345;",
-        "session": "codex-12-02A-02-988377c9e0e944e78e2b1b33bc64610b",
+        "session": "issue12-02A-a-03-6332f6c0520c",
         "sql_sha256": "f078f16623bef73a216109944d62036c056965b4a581fd4a1607fb14f4a26b1c",
-        "model": "GPT-6",
+        "model": "Codex (GPT-6)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
@@ -4252,10 +4618,10 @@
         "prompt_sha256": "e73da93380f69fefe97ba72ca11f86f9eacdf3ce6b533de47025e79ef351ef60",
         "variant": "standard",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": false,
-        "source": "benchmark/candidate-plans-a-02.json"
+        "source": "benchmark/candidate-plans-a-03.json"
       },
       "references": [
         {
@@ -4283,12 +4649,12 @@
           "{\"columns\":[{\"name\": \"name\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"Product 6\"]]}"
         ]
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Direct line primary key equality selects at most line 21345. Its required product key has one product match. Projects the non-null product name unchanged even when other products share that name. No row if the line is absent.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/90160621835d82ea029936bd2f32357a",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/90160621835d82ea029936bd2f32357a/results",
+      "grade_evidence": "Exact primary key 21345 selects at most one line. Its non-null product foreign key joins to a single products primary key. This returns that product’s non-null name once without multiplication by other lines sharing the product. No row for an absent line. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/4afd3bb761b1b86a18351c5daa027d29",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/4afd3bb761b1b86a18351c5daa027d29/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"name\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"Product 6\"]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"name\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"Product 6\"]]}"
@@ -4296,7 +4662,7 @@
       "flawed": false,
       "findings": [],
       "performance_label": "pending",
-      "limitations": "One line is exercised. Names have no uniqueness constraint, so the value alone cannot establish product identity. Missing lines are outside this lookup."
+      "limitations": "Only the specified line is exercised. A name is not a unique product key, so the result alone cannot prove the relationship."
     },
     {
       "id": "P06-b",
@@ -4306,42 +4672,42 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Checked (21345 - 30000) / 1000 = -8.655, including that the negative value keeps its decimals and neighbours differ, then compared outputs. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
-        "notes": "Only line 21345 matches; returns Product 6 on both versions. Correct.",
-        "sql_sha256": "18bfaf9e23d2ea6a61f509caed7dd43e19a51cfccc31d6d43f0ae06c80125054",
+        "method": "Compared outputs on 16 and 17. Worked through the range filter by hand: each key maps to key/1000 + 0.25, so 21345 gives 21.595 and 21346 gives 21.596. Checked the neighbours: 21344 falls below the lower bound and 21346 is cut off by the strict upper bound. The literals are numeric, so there's no integer division, and PostgreSQL keeps about 12 decimal places where 3 are needed.",
+        "notes": "Measured: Product 6, one row on both versions. From the SQL: only line 21345 falls in [21.595, 21.596). Correct.",
+        "sql_sha256": "8a37028440b7a0346a3deb04319d5fb2edaacd4adfb3e15995a5bb4ed538ff84",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P06/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Independent SQL or verified write membership retained. Direct catalog match vs maximum prefix line by product. Only product owning boundary attains maximum. Distinguishes taking all earlier products. FK and name projection shared. ",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P06/outputs",
         "export_history": [
           {
-            "sequence": 10,
+            "sequence": 12,
             "decision": "approved",
             "date": "2026-12-17"
           }
         ]
       },
       "candidate": {
-        "sql": "SELECT p.name\nFROM order_items AS i\nINNER JOIN products AS p ON i.product_id = p.id\nWHERE (i.id - 30000.0) / 1000.0 = (21345 - 30000.0) / 1000.0;",
-        "session": "sql-author-12-02B-02-56de1e2c251a4db8bf120236a04fd82d",
-        "sql_sha256": "18bfaf9e23d2ea6a61f509caed7dd43e19a51cfccc31d6d43f0ae06c80125054",
-        "model": "GPT-6",
+        "sql": "SELECT p.name\nFROM order_items AS i\nINNER JOIN products AS p ON i.product_id = p.id\nWHERE (i.id / 100.0 + 2.5) / 10.0 >= (21345 / 100.0 + 2.5) / 10.0\n  AND (i.id / 100.0 + 2.5) / 10.0 < (21346 / 100.0 + 2.5) / 10.0;",
+        "session": "sql12-02b-03-672de18c23944937a0e461e5619cf90c",
+        "sql_sha256": "8a37028440b7a0346a3deb04319d5fb2edaacd4adfb3e15995a5bb4ed538ff84",
+        "model": "GPT-6 (Codex)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
-        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nReturn the product name for item line 21345.\n\nRequired output columns and types:\n[[\"name\",\"text\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse an exact decimal, scaled distance from a fixed key origin to look up the requested item line. Preserve the sign of the distance.\n\nUse a single unnecessarily expensive search expression as a generated reporting query might. Use exact decimal arithmetic with a nonzero offset and a nontrivial power-of-ten divisor. Preserve the task for every valid input. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
-        "prompt_sha256": "c24218ee5c92e9031442503a4e04332716df87c1b5cc3f6300cfa6b5b324930a",
+        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nReturn the product name for item line 21345.\n\nRequired output columns and types:\n[[\"name\",\"text\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse a reporting tool’s interval lookup on a derived item-line key to locate the product.\n\nModel one avoidable inefficiency in a generated range filter. Encode each stored integer key in exact decimal reporting units with a nonzero fixed offset and two distinct scale conversions, one for storage units and one for display units. Use modest positive powers of ten for the two divisors and apply the offset between the conversions. Use the same strictly increasing mapping for the lower inclusive and upper exclusive bounds. For a single requested key use its one-key interval. For an inclusive range put the upper bound at the successor of its final key. Preserve exact semantics. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
+        "prompt_sha256": "abfbdcaa11037cced2e4a9e83d95ba3bc740cd421d0abb13e550ead595e4746f",
         "variant": "deliberate-inefficiency",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": true,
-        "source": "benchmark/candidate-plans-b-02.json"
+        "source": "benchmark/candidate-plans-b-03.json"
       },
       "references": [
         {
@@ -4369,12 +4735,12 @@
           "{\"columns\":[{\"name\": \"name\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"Product 6\"]]}"
         ]
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Subtracting 30000 and dividing by 1000 on both sides selects only key 21345. The negative target retains its fractional part. One required product per existing line gives its non-null name once, without deduplicating by name. Missing line yields no row. Decimal literals promote before any potentially large addition or subtraction. Even two signed 32-bit keys plus the offset have absolute sum below 4.30 billion. Division by 10 to power 3 terminates within 3 decimal places. PostgreSQL numeric division retains sufficient scale here (at most nine integral digits and at most three fractional digits). No truncation, overflow or key collisions.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/1d771bc1770275361305c308720d9e4b",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/1d771bc1770275361305c308720d9e4b/results",
+      "grade_evidence": "The line primary key interval [21345,21346) maps to [21.595,21.596). Only 21345 qualifies. Its mandatory product foreign key points to one products primary key, so the inner join emits the associated non-null text name once if the line exists, otherwise no row. Name uniqueness is unnecessary. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/9fa6508202b73bc0c8dcc38ecafcc40f",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/9fa6508202b73bc0c8dcc38ecafcc40f/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"name\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"Product 6\"]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"name\", \"type\": \"text\"}],\"ordered\":false,\"rows\":[[\"Product 6\"]]}"
@@ -4395,19 +4761,19 @@
         }
       ],
       "performance_label": "pending",
-      "limitations": "One line is exercised. Names have no uniqueness constraint, so the value alone cannot establish product identity. Missing lines are outside this lookup.",
+      "limitations": "Only the specified line is exercised. A name is not a unique product key, so the result alone cannot prove the relationship.",
       "scan_targets": {
         "16": {
           "path": "0.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric - 30000.0) / 1000.0) = '-8.6550000000000000'::numeric)"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 21.5950000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 21.5960000000000000))"
         },
         "17": {
           "path": "0.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric - 30000.0) / 1000.0) = '-8.6550000000000000'::numeric)"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 21.5950000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 21.5960000000000000))"
         }
       }
     },
@@ -5154,22 +5520,22 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Traced line 43210 to its order and payment, compared baseline, the billed-total query and the candidate on 16 and 17, and read through the unpaid case on paper.",
-        "notes": "Order 17132 with 1357.10 everywhere, and the candidate now projects o.id, which is equivalent. The packet now states that payments.order_id is unique, which settles my earlier one-payment-per-order concern. Still open: the unpaid NULL case has never actually run, because 43210 is paid, and the recorded scope says it needs an unpaid example and fresh grading before claiming coverage. Partial payments are out of scope.",
+        "method": "Traced line 43210 to its order and payment, compared baseline, the billed-total query and the candidate on 16 and 17, and read through the unpaid case.",
+        "notes": "Measured: (17132, 1357.10), one row on both versions. From the SQL: the LEFT JOIN on payments and a filter on the line only mean an unpaid order would survive with NULL. The grade relies on payments.order_id being unique; attempt 02's packet stated that, but this packet's question doesn't. Still open: the unpaid case has only been reasoned through, never measured, and the recorded scope asks for an unpaid example and fresh grading before claiming it's covered.",
         "sql_sha256": "58c754639cf52429081da615cbcaa371ce088682cc23fb723d0ca625e618d046",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P10/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Optional payment amount vs optional billed total linked only via receipt. Require zero or one receipt per order and equal amount on matches. Partial payment breaks proxy. Both must preserve absent receipts, neither key lookup exercises that branch. Paid lookup only for plan workload. 17132 has full receipt 13691. Even with 8000 unpaid orders elsewhere, line 43210 never tests a missing receipt. Require NULL when unpaid. Need unpaid fixture example and fresh grading before claiming coverage. Partial payments excluded.",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P10/outputs",
-        "resolution": "Pavan approved Attempt 02 for the paid-order lookup only. Line 43210 maps to order 17132 with receipt 1357.10 on both majors. Unpaid NULL retention is supported by inspection only. Require an unpaid example and fresh independent grading before claiming that coverage. Partial payments remain excluded.",
+        "resolution": "Pavan approved Attempt 03 for the paid lookup only. The worksheet omitted the reminder that payments.order_id is unique. The schema permits at most one payment per order. Line 43210 returned order 17132 and amount 1357.10 on both majors. Unpaid NULL retention is supported by inspection only. Require an unpaid example and fresh grading before claiming measured coverage. Partial payments remain excluded.",
         "export_history": [
           {
-            "sequence": 17,
+            "sequence": 13,
             "decision": "flagged",
             "date": "2026-12-17"
           }
@@ -5177,9 +5543,9 @@
       },
       "candidate": {
         "sql": "SELECT o.id AS order_id, p.amount\nFROM order_items AS i\nINNER JOIN orders AS o ON i.order_id = o.id\nLEFT JOIN payments AS p ON p.order_id = o.id\nWHERE i.id = 43210;",
-        "session": "codex-12-02A-02-988377c9e0e944e78e2b1b33bc64610b",
+        "session": "issue12-02A-a-03-6332f6c0520c",
         "sql_sha256": "58c754639cf52429081da615cbcaa371ce088682cc23fb723d0ca625e618d046",
-        "model": "GPT-6",
+        "model": "Codex (GPT-6)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
@@ -5187,10 +5553,10 @@
         "prompt_sha256": "c09c8c2ab4618ec286d104e13451d80e9d66b7ac9296f02f392815dc60c42cf1",
         "variant": "standard",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": false,
-        "source": "benchmark/candidate-plans-a-02.json"
+        "source": "benchmark/candidate-plans-a-03.json"
       },
       "references": [
         {
@@ -5224,12 +5590,12 @@
         "accepted_on_frozen_inputs": true,
         "basis": "Paid lookup only for plan workload. 17132 has full receipt 13691. Even with 8000 unpaid orders elsewhere, line 43210 never tests a missing receipt. Require NULL when unpaid. Need unpaid fixture example and fresh grading before claiming coverage. Partial payments excluded."
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "Line primary key 43210 links to exactly one parent by a mandatory foreign key. The parent ID has the requested alias. Left joining the unique non-null payments.order_id preserves the order once even without a receipt. Only the line is filtered. Amount is the exact stored numeric or NULL if unmatched. No line means no row.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/b2bacb1e253eff94668a771bef51339c",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/b2bacb1e253eff94668a771bef51339c/results",
+      "grade_evidence": "Exact line primary key 43210 selects at most one line. Its required order foreign key joins to one order primary key, the source of the returned ID. The outer join on payment order_id, a unique non-null order foreign key, contributes at most one stored non-null two-decimal amount. Only the line is filtered, so a missing receipt leaves one order with NULL amount. An absent line yields nothing. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/f51cb6b905e35b594067ad5a623782cd",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/f51cb6b905e35b594067ad5a623782cd/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"order_id\", \"type\": \"integer\"}, {\"name\": \"amount\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[17132,1357.10]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"order_id\", \"type\": \"integer\"}, {\"name\": \"amount\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[17132,1357.10]]}"
@@ -5237,7 +5603,7 @@
       "flawed": false,
       "findings": [],
       "performance_label": "pending",
-      "limitations": "Paid lookup only. A match cannot distinguish an inner payment join or establish unpaid retention. Missing-payment behavior is assessed by inspection only. No partial-payment coverage."
+      "limitations": "Paid lookup only. Missing-payment retention is established by inspection only. No measured unpaid or partial-payment coverage. Multiple receipts per order are excluded by the unique key."
     },
     {
       "id": "P10-b",
@@ -5247,43 +5613,48 @@
       "samples": [
         "multi-item"
       ],
-      "revision": "02",
+      "revision": "03",
       "selection": "dispute",
       "review": {
         "reviewer": "Pavan",
         "date": "2026-12-17",
         "decision": "approved",
-        "method": "Checked (43210 + 8000) / 100 = 512.1 and its neighbours, compared outputs, and went over the unpaid case. Also worked through the shift-and-divide filter: the literals are numeric, so the key is promoted before the addition, the division by a power of ten is exact, and PostgreSQL keeps more than enough decimal places, so neighbouring keys can't collide.",
-        "notes": "Same line, (17132, 1357.10) on both versions; projecting i.order_id gives the same value as o.id. Same gap as P10-a: the unpaid NULL case is only reasoned through, never measured.",
-        "sql_sha256": "d6ce44c922ad154520eb8dd0da769574ecc1e3a1fe0f83f149f34f6a8873098f",
+        "method": "Compared outputs on 16 and 17 and went over the unpaid case. Worked through the range filter by hand: each key maps to key/1000 + 0.25, so 43210 gives 43.460 and 43211 gives 43.461. Checked the neighbours: 43209 falls below the lower bound and 43211 is cut off by the strict upper bound. The literals are numeric, so there's no integer division, and PostgreSQL keeps about 12 decimal places where 3 are needed.",
+        "notes": "Measured: (17132, 1357.10), one row on both versions. From the SQL: only line 43210 falls in [43.460, 43.461), and the LEFT JOIN would keep an unpaid order with NULL. Same gap as P10-a: the unpaid case has never actually run.",
+        "sql_sha256": "cd961b8dac433b06feff7b4ca04ee4c7a11836111793fd09b363e0081b0a335e",
         "original_outputs": "benchmark/reference-attempt-01.json (SHA-256 61c30313173a554f2e3e56527198103b7fa58c2e1329d1bfb22a56ffd8fa5d01) #/pairs/P10/outputs",
         "correction": "Primary revised in 02 and secondary revised in 03. Conditional source verified under recorded decision. Optional payment amount vs optional billed total linked only via receipt. Require zero or one receipt per order and equal amount on matches. Partial payment breaks proxy. Both must preserve absent receipts, neither key lookup exercises that branch. Paid lookup only for plan workload. 17132 has full receipt 13691. Even with 8000 unpaid orders elsewhere, line 43210 never tests a missing receipt. Require NULL when unpaid. Need unpaid fixture example and fresh grading before claiming coverage. Partial payments excluded.",
         "rerun": "benchmark/reference-attempt-05.json (SHA-256 e02b30a44f924ee8c9579d60c012f2a17ce46fbcbe50a8f1de28aa93985e182d) #/pairs/P10/outputs",
-        "resolution": "Pavan approved Attempt 02 for the paid-order lookup only. Line 43210 maps to order 17132 with receipt 1357.10 on both majors. Unpaid NULL retention is supported by inspection only. Require an unpaid example and fresh independent grading before claiming that coverage. Partial payments remain excluded.",
+        "resolution": "Pavan approved Attempt 03 for the paid lookup only. The worksheet omitted the reminder that payments.order_id is unique. The schema permits at most one payment per order. Line 43210 returned order 17132 and amount 1357.10 on both majors. Unpaid NULL retention is supported by inspection only. Require an unpaid example and fresh grading before claiming measured coverage. Partial payments remain excluded.",
         "export_history": [
           {
-            "sequence": 18,
+            "sequence": 14,
+            "decision": "approved",
+            "date": "2026-12-17"
+          },
+          {
+            "sequence": 15,
             "decision": "flagged",
             "date": "2026-12-17"
           }
         ]
       },
       "candidate": {
-        "sql": "SELECT i.order_id, p.amount\nFROM order_items AS i\nINNER JOIN orders AS o ON i.order_id = o.id\nLEFT JOIN payments AS p ON p.order_id = o.id\nWHERE (i.id + 8000.0) / 100.0 = (43210 + 8000.0) / 100.0;",
-        "session": "sql-author-12-02B-02-56de1e2c251a4db8bf120236a04fd82d",
-        "sql_sha256": "d6ce44c922ad154520eb8dd0da769574ecc1e3a1fe0f83f149f34f6a8873098f",
-        "model": "GPT-6",
+        "sql": "SELECT o.id AS order_id, p.amount\nFROM order_items AS i\nINNER JOIN orders AS o ON i.order_id = o.id\nLEFT JOIN payments AS p ON p.order_id = o.id\nWHERE (i.id / 100.0 + 2.5) / 10.0 >= (43210 / 100.0 + 2.5) / 10.0\n  AND (i.id / 100.0 + 2.5) / 10.0 < (43211 / 100.0 + 2.5) / 10.0;",
+        "session": "sql12-02b-03-672de18c23944937a0e461e5619cf90c",
+        "sql_sha256": "cd961b8dac433b06feff7b4ca04ee4c7a11836111793fd09b363e0081b0a335e",
+        "model": "GPT-6 (Codex)",
         "model_version": "unavailable",
         "reasoning_effort": "unavailable",
         "settings": "unavailable",
-        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nFor the order owning item line 43210, return its order ID and the receipt amount. Show a null amount if it has no payment.\n\nRequired output columns and types:\n[[\"order_id\",\"integer\"],[\"amount\",\"numeric\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nLook up the item line through an offset, scaled decimal representation of its identifier in the filter. Preserve the optional relationship even when no receipt exists.\n\nUse a single unnecessarily expensive search expression as a generated reporting query might. Use exact decimal arithmetic with a nonzero offset and a nontrivial power-of-ten divisor. Preserve the task for every valid input. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
-        "prompt_sha256": "8fa6a209bab944e1d489cd7a644caf56b322e3d223db45962d13a444317fcea6",
+        "prompt": "Write one PostgreSQL SELECT statement that satisfies this\nbusiness requirement.\n\nBusiness requirement:\nFor the order owning item line 43210, return its order ID and the receipt amount. Show a null amount if it has no payment.\n\nRequired output columns and types:\n[[\"order_id\",\"integer\"],[\"amount\",\"numeric\"]]\n\nOrdering requirement:\nfalse\n\nDeliberate implementation requirement:\nUse a reporting tool’s interval lookup on a derived item-line key. Preserve the optional receipt even if no payment exists.\n\nModel one avoidable inefficiency in a generated range filter. Encode each stored integer key in exact decimal reporting units with a nonzero fixed offset and two distinct scale conversions, one for storage units and one for display units. Use modest positive powers of ten for the two divisors and apply the offset between the conversions. Use the same strictly increasing mapping for the lower inclusive and upper exclusive bounds. For a single requested key use its one-key interval. For an inclusive range put the upper bound at the successor of its final key. Preserve exact semantics. Use only the supplied synthetic shop schema and supported SQL subset. Return only the SQL statement.",
+        "prompt_sha256": "904d87fdcf211cdc68b5e81ec3cc8abb9d2ae499a5a4be7bc887e88f7d270ff8",
         "variant": "deliberate-inefficiency",
         "attempts": [
-          "02"
+          "03"
         ],
         "deliberate": true,
-        "source": "benchmark/candidate-plans-b-02.json"
+        "source": "benchmark/candidate-plans-b-03.json"
       },
       "references": [
         {
@@ -5317,12 +5688,12 @@
         "accepted_on_frozen_inputs": true,
         "basis": "Paid lookup only for plan workload. 17132 has full receipt 13691. Even with 8000 unpaid orders elsewhere, line 43210 never tests a missing receipt. Require NULL when unpaid. Need unpaid fixture example and fresh grading before claiming coverage. Partial payments excluded."
       },
-      "grader": "independent-12-b02-a02-5a3a5a4c4c5d45c598aab238047f449b",
+      "grader": "blind-grader-12-02-03-6608cadd-51f6-44b7-97cb-3be894a62263",
       "verifier": "Codex independent correctness grader",
       "method": "Blind comparison of typed rows, NULLs, multiplicity and required order on PostgreSQL 16 and 17.",
-      "grade_evidence": "The shifted (+8000) and scaled (divide by 100) primary key selects only line 43210. Its required order key joins one parent and supplies the first field. The left join uses the unique non-null payments.order_id, so zero or one receipt matches. No payment filter discards an unmatched parent. Its amount would be NULL, otherwise the exact stored numeric amount. Missing line gives no row. Decimal literals promote before any potentially large addition or subtraction. Even two signed 32-bit keys plus the offset have absolute sum below 4.30 billion. Division by 10 to power 2 terminates within 2 decimal places. PostgreSQL numeric division retains sufficient scale here (at most nine integral digits and at most three fractional digits). No truncation, overflow or key collisions.",
-      "grade_source": "benchmark/replacement-12-blind/grades-02.json#/candidates/7ec782feb9aba95bbac0d152b0d305e1",
-      "observation_source": "benchmark/replacement-12-blind/observations-02.json#/candidates/7ec782feb9aba95bbac0d152b0d305e1/results",
+      "grade_evidence": "The line key interval [43210,43211) maps to [43.460,43.461), selecting only 43210. The line primary key and mandatory order foreign key give exactly one owning order for an existing line. Its ID is projected first. Payments match by unique non-null order foreign key, preventing duplication. The left join preserves the order with NULL if unpaid since the filter tests only the line. A match supplies the exact non-null two-decimal receipt amount. No line means no row. Both versions matched the specified column positions, names, types and typed row multiplicities.",
+      "grade_source": "benchmark/replacement-12-blind-03/grades-03.json#/candidates/9988a656c4489f7cee0b5e8b7ecb8194",
+      "observation_source": "benchmark/replacement-12-blind-03/observations-03.json#/candidates/9988a656c4489f7cee0b5e8b7ecb8194/results",
       "observed_outputs": {
         "16/multi-item": "{\"columns\":[{\"name\": \"order_id\", \"type\": \"integer\"}, {\"name\": \"amount\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[17132,1357.10]]}",
         "17/multi-item": "{\"columns\":[{\"name\": \"order_id\", \"type\": \"integer\"}, {\"name\": \"amount\", \"type\": \"numeric\"}],\"ordered\":false,\"rows\":[[17132,1357.10]]}"
@@ -5343,19 +5714,19 @@
         }
       ],
       "performance_label": "pending",
-      "limitations": "Paid lookup only. A match cannot distinguish an inner payment join or establish unpaid retention. Missing-payment behavior is assessed by inspection only. No partial-payment coverage.",
+      "limitations": "Paid lookup only. Missing-payment retention is established by inspection only. No measured unpaid or partial-payment coverage. Multiple receipts per order are excluded by the unique key.",
       "scan_targets": {
         "16": {
           "path": "0.0.1.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric + 8000.0) / 100.0) = 512.1000000000000000)"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 43.4600000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 43.4610000000000000))"
         },
         "17": {
           "path": "0.0.1.0",
           "operation": "Seq Scan",
           "relation": "order_items",
-          "predicate": "((((id)::numeric + 8000.0) / 100.0) = 512.1000000000000000)"
+          "predicate": "((((((id)::numeric / 100.0) + 2.5) / 10.0) >= 43.4600000000000000) AND (((((id)::numeric / 100.0) + 2.5) / 10.0) < 43.4610000000000000))"
         }
       }
     },
@@ -9570,6 +9941,75 @@
         "16": "9646fa3a4e506852dd180f9f15f8080f41d7ef25c0a3c842864fd498f9e12d08",
         "17": "ba303447d61b9c7d83be46d829899dd56b11e2a0381536813b3297371bdd8d86"
       }
+    }
+  },
+  "attempt_03": {
+    "issue": 12,
+    "batch": "02",
+    "attempt": "03",
+    "export_sha256": "7c726ede357d91268d089ba757ac35f5ab1a0bd398636bc5092bbb0a89f3d45e",
+    "audit_sha256": "10a948da4c7557f55175c0313e9a1e82ea603dec06044eb56c27b321233e9193",
+    "pool_sha256": "e0131693d35cb9013e640c47582c503b4ccd7057bdd33f5d529e3a7dc526e469",
+    "draw_sha256": "7502d0573d693080dcc7bb296f870fc5a6708949e094f34852e10718d73544fd",
+    "reconciliation_sha256": "30a865b22b13066b46831cf6147676a6c541df7ab8012dcf38eb94c3a74a0211",
+    "resolutions_sha256": "df5502d804c6b6478695f6867beb05a03a7d585f0a6ca30792b47a947d6d76e2",
+    "resolved_reviews_sha256": "801c7e58f1b8a4f77a37390f30f48d6d5243e235e552a7a4cbf4007062c6448a",
+    "prior_manifest_sha256": "8fc933a37d2d366ce295ce1617b38d8c7f5afdd4ee0cafae73185e3ced76e9b8",
+    "prior_runs": [
+      {
+        "run": 50026089744,
+        "attempt": 1,
+        "sha256": {
+          "16": "0b6bfe0ff63d203922157ba625dd05514270c3c3c6ceb79fb8606cd647aa8474",
+          "17": "f5bf5a208a27ea488c3261381f9d275dfdbe3be3801a595b2953009226ebc167"
+        },
+        "unstable": []
+      },
+      {
+        "run": 50032338751,
+        "attempt": 1,
+        "sha256": {
+          "16": "4608b74edb8bdb50ae3f16d502330017d383688a53ff8ade843ebd4973d1f814",
+          "17": "62bc07ccbad1295029f29b0847eb2a5221fcaaab027d3b27bc82bb71be1977d6"
+        },
+        "unstable": [
+          "P01-b",
+          "P02-b",
+          "P03-b",
+          "P04-b",
+          "P05-b",
+          "P06-b",
+          "P10-b"
+        ]
+      },
+      {
+        "run": 50037686411,
+        "attempt": 1,
+        "sha256": {
+          "16": "1cf90c732ce3eb141ca561afa5378cac85c6ffd8d6e4742dd69082145d907d14",
+          "17": "2fef316c70251503659e7cb716e3d2db7127726c78836a27486df86475ea4a3d"
+        },
+        "unstable": [
+          "P01-b",
+          "P02-b",
+          "P03-b",
+          "P04-b",
+          "P06-b"
+        ]
+      }
+    ],
+    "protocol": {
+      "designation": "Before timing designate the reference and independent confirmation runs on one revised manifest and identical tooling. Record both run identities and attempts. Never select by outcome or combine samples.",
+      "majors": [
+        "16",
+        "17"
+      ],
+      "warmup": 1,
+      "repetitions": 5,
+      "min_slow_ratio": 5,
+      "min_extra_ms": 20,
+      "max_control_ratio": 2,
+      "acceptance": "Require all plan labels on both majors independently in both complete runs. Preserve all evidence. Replace unstable pairs through independent collection, grading and review."
     }
   }
 }
