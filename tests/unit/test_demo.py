@@ -17,3 +17,14 @@ def test_demo_cases_are_supported_on_the_synthetic_shop(name):
     if name == "cancel-overdue":
         assert review.statement.target == "orders"
         assert not review.statement.missing_where
+
+
+@pytest.mark.parametrize("name,answer", zip(CASES, (20, 100, 3, 11), strict=True))
+def test_demo_expectations_pin_the_business_answers(name, answer):
+    from sqlgate.inputs import ExpectedIDs, ExpectedRows
+
+    expected = load_review(Path("cases") / name, Path("sqlgate.toml")).expected
+    if name == "cancel-overdue":
+        assert isinstance(expected, ExpectedIDs) and expected.ids == {answer}
+    else:
+        assert isinstance(expected, ExpectedRows) and expected.rows == ((answer,),)
