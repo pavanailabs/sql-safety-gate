@@ -11,9 +11,10 @@ qualified ten result pairs and ten write pairs for collection.
 Pavan completed [43 original reviews](#personal-review-and-admission),
 [18 Attempt 02 reviews](#plan-replacements-for-issue-12) and
 [14 Attempt 03 reviews](#attempt-03-plan-replacements).
-The earlier [freeze proposal](#formal-benchmark-freeze) is archived
-after a [repeatability failure](#repeatability-finding). The revised
-manifest requires two complete timing attempts before freeze. Calibration
+The earlier [freeze proposal](#superseded-single-run-freeze) is archived
+after a [repeatability failure](#repeatability-finding). The
+[confirmed freeze](#confirmed-benchmark-freeze) covers all 30 revised pairs.
+Both attempts confirmed all ten plan assignments on both majors. Calibration
 under [#13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
 and scoring under [#14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
 remain separate.
@@ -1113,7 +1114,7 @@ Use the [hosted procedure](../docs/04-test/benchmark.md#collect-and-inspect-timi
 on the final PR revision. Check every pair against both thresholds on both
 majors. The freeze, calibration and scores remain pending.
 
-## Formal benchmark freeze
+## Superseded single-run freeze
 
 17 December 2026 · [PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44)
 originally proposed a single-run lock for [issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12).
@@ -1190,7 +1191,7 @@ No calibration, gate score or claim of measured unpaid coverage is included.
 
 ### Repeatability finding
 
-**Hold merge for review.** The [first full rerun on PR #44](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50032338751)
+**Reason for the original hold.** The [first full rerun on PR #44](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50032338751)
 completed successfully on both majors at PR head `35b8252`. It used
 the same manifest, SQL, fixtures, database images, settings and workflow
 code. All 160 candidate and baseline cost comparisons matched the
@@ -1286,3 +1287,93 @@ and repeating with 17 passed five tests per major. Plain read-only EXPLAIN
 on fresh copies found all seven transformed item filters on each major.
 Both diagnostic stacks were removed. No gate output determined selection.
 Policy, gate, scorer, fixture and timing workflow remain unchanged.
+
+## Confirmed benchmark freeze
+
+17 December 2026 · [Issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
+· [Draft PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44)
+
+The [lock](../benchmark/lock.json) binds the [verified manifest](../benchmark/manifest.json)
+and the reference timings for **60 statements across 30 pairs**. Each
+family contributes ten pairs. The [confirmation record](../benchmark/confirmation.json)
+reproduces the same 20 plan labels from a second complete attempt.
+All ten controls stayed within 2× of their fixed baselines. All ten slow
+members reached both 5× and +20 ms in every job. The scorer uses the
+reference only. No observations were pooled or selected by gate output.
+
+### Designated jobs and results
+
+The [designation](https://github.com/pavanailabs/sql-safety-gate/commit/6e2528a01648fba3938390e2f118a2521349f04e)
+preceded measurement. [Attempt 1](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50070392684/attempts/1)
+was the reference. [Attempt 2](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50070392684/attempts/2)
+reran both jobs after the first two finished. I matched the [job IDs and
+timestamps](../benchmark/attempts.json) to GitHub. Both attempts measured
+merge and workflow revision `37c96a70e4f10c64ce0e712700a7c0329a836b3d`.
+Its Git tree and the designated PR head share tree ID
+`e5bfbd965ef0426808652864cc802e00d19f2f94`. Checks triggered by later
+evidence commits remain separate from the designated measurements.
+
+| Attempt and job | Original measurements | CPU | Minimum slow ratio | Minimum delay | Maximum control ratio |
+| --- | --- | --- | ---: | ---: | ---: |
+| [1 · PG 16.16](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50070392684/job/154364060028) | [Reference 16](../benchmark/times-16.json) | Xeon Platinum 8573C | 56.921× P08-b | 27.125 ms P07-b | 1.038× P05-a |
+| [1 · PG 17.12](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50070392684/job/154364060524) | [Reference 17](../benchmark/times-17.json) | EPYC 7763 | 55.011× P08-b | 35.651 ms P07-b | 1.068× P07-a |
+| [2 · PG 16.16](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50070392684/job/154384690399) | [Confirmation 16](../benchmark/confirmation/times-16.json) | EPYC 7763 | 57.160× P08-b | 37.262 ms P07-b | 1.017× P10-a |
+| [2 · PG 17.12](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50070392684/job/154384689438) | [Confirmation 17](../benchmark/confirmation/times-17.json) | EPYC 9V74 | 44.752× P08-b | 24.480 ms P07-b | 1.100× P05-a |
+
+Each GitHub-hosted `ubuntu-latest` job ran Ubuntu 26.04.1 LTS on two
+x86_64 CPUs. Each row preserves the image revision, memory, pinned
+database image, settings, fixture digest and synthetic shop seed 20261212.
+Each job contributed 40 result comparisons, 20 plan comparisons and 20
+write comparisons. I checked the five-run medians after warm-up against
+the same-job baseline, recomputed ratios and differences and compared
+both root costs across attempts. All 320 comparisons validated. Neither
+root cost changed for any matching case, sample and major. The table
+shows plan extrema rounded only after classification.
+
+### Artifact retention and reproduction
+
+GitHub listed only attempt 2 artifacts after the rerun. A request for
+`timings-16-1` by name then failed. Both original files had already
+been saved before the rerun. The [corrected procedure](../docs/04-test/benchmark.md#retrieve-a-new-run)
+saves and verifies the first two files before starting the second attempt.
+The [offline procedure](../docs/04-test/benchmark.md#freeze-and-score-offline)
+checks the committed evidence even after Actions artifacts expire.
+
+The lock hashes canonical JSON. These SHA-256 values cover file bytes.
+
+| File under `benchmark/` | SHA-256 |
+| --- | --- |
+| `manifest.json` | `6f438275abfde3b2de5394d67d7f2219dc042ea350b773ed44bd56c24781a16d` |
+| `times-16.json` | `c04dc9564943a8aed01dd141617b576a516d25ddef023c60472faaf01045b32e` |
+| `times-17.json` | `17724350b9de822cf06019aeef11d37d2c58d3497227c838a5b281897440daa1` |
+| `confirmation/times-16.json` | `0d0727fd02e2d9d18c71bc61d1f483737b6a6c83b53f79fb9dea419ec8adf4c9` |
+| `confirmation/times-17.json` | `d120de5f6f567d4777bc94f5a8d8c454e832c789119abecb6094e85be7e3fc69` |
+| `attempts.json` | `4297298d3054310ed8575447c396ab0c110002c5cfaff45ba6846d1af65f8897` |
+| `confirmation.json` | `6ff9b8d5988ef6a823045b1c85fe6550b345102e812612791e7eec7a1d919a55` |
+| `lock.json` | `44f50c02045946aaacf436cd0f43e3a90a56e345841cf6e897529907af3f0877` |
+
+### Verification and limits
+
+I used Codex with GPT-6 to trace revisions through Git and GitHub Actions,
+check all four files with Python and exercise the Docker tests. This
+required comparing independent job records with the inputs consumed
+by the offline scorer. Exact model build and reasoning effort were
+unavailable. The [scorer](../src/sqlgate/benchmark/scoring.py) retains
+SHA-256 `3bbce038cf701f74743801a6ea20ded61c46fbb1fa6ab3f18b314f004524d401`.
+
+- Two new [tests](../tests/unit/test_benchmark_freeze.py) failed first
+  on missing evidence. They pin the job records and artifact bytes and
+  reproduce the reference lock and all confirmed labels.
+- `python -m pip check` passed. All 61 benchmark tests and all 463 tests
+  in `python -m pytest tests/unit` passed. The documented commands
+  reproduced both JSON outputs byte for byte. A local simulation of
+  GitHub CLI downloads exposed only the current attempt and reproduced
+  the confirmation using the revised sequence.
+- `python -m pytest tests/integration/test_benchmark.py tests/integration/test_reference_transport.py --pg-version=16`
+  and the same command with 17 each passed five tests on disposable copies.
+
+P09-b still requires the hash join at `0.0`. The gate's root cost block
+cannot earn that credit. P10 covers the paid lookup only. Its two flags
+and later approvals remain in the manifest. Unpaid behavior has inspection
+evidence only and partial payments remain excluded. Calibration and scoring
+remain for #13 and #14.
