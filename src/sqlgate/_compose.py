@@ -44,15 +44,19 @@ RUN python3.12 -I -c 'import psycopg'
     return image
 
 
-def configuration(project: str, version: str, worker_image: str | None = None) -> str:
+def configuration(
+    project: str, version: str, worker_image: str | None = None, *, timing: bool = False,
+) -> str:
     # The setup role can log in only by local peer authentication.
     # Only the limited role may connect over the two-service network.
     roles = "sqlgate,sqlgate_preview" if worker_image else "sqlgate"
+    # Only the disposable timing server needs stable template statistics over many clones.
+    maintenance = " -c autovacuum=off" if timing else ""
     boot = f"""
 initdb -D {DATA} --no-locale --encoding=UTF8 --auth-local=peer --auth-host=reject
 printf '%s\\n' 'local all postgres peer' 'host all {roles} all trust' > {DATA}/pg_hba.conf
 exec postgres -D {DATA} -k {DATA} -c listen_addresses='*' -c cluster_name={project} \\
-    -c timezone=UTC -c statement_timeout=30000 -c idle_in_transaction_session_timeout=30000
+    -c timezone=UTC -c statement_timeout=30000 -c idle_in_transaction_session_timeout=30000{maintenance}
 """
     common = {
         "image": IMAGES[version],

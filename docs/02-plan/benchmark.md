@@ -153,6 +153,12 @@ attempt with **each result**. Include the commit, fixture seed, PostgreSQL
 build, Docker image digest, settings, indexes and statistics preparation.
 Capture only these details. Never dump the runner environment.
 
+For the [disposable timing servers](../04-test/benchmark.md#collect-and-inspect-timings),
+pin autovacuum off from startup and retain the initial statistics build.
+Otherwise background maintenance can change the sealed template's page
+counts and plans between repetitions even when every row matches.
+Record the setting with each result and reject changes in root cost.
+
 ### Establish slow labels
 
 A slow candidate must take at least **5 times** the reference median and

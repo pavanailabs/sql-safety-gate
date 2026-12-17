@@ -244,7 +244,7 @@ def test_freeze_requires_both_majors_for_every_fixture_and_refuses_practice(monk
                       os="test", arch="test", cpu="test", cpus=2, memory_kib=1024, seed=SEED,
                       run_url="test", job="test-" + major, attempt="1", commit="rev", workflow="w",
                       fixture_revision="fixture", postgres=major+".1", image=IMAGES[major],
-                      settings={"x": "y"}, indexes=["test"], statistics="test")
+                      settings={"autovacuum": "off"}, indexes=["test"], statistics="test")
         for case in cases:
             for sample in case["samples"]:
                 ms = 25 if case["flawed"] else 5

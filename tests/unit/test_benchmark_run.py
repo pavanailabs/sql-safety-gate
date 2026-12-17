@@ -13,7 +13,8 @@ def environment():
                 os="test", arch="arch", cpu="test", cpus=2, memory_kib=1024, seed=SEED,
                 run_url="example", job="test-16", attempt="1", commit="rev", workflow="revision",
                 fixture_revision="fixture", postgres="16.1", image=IMAGES["16"],
-                settings={"statement_timeout": "30s"}, indexes=["example"], statistics="test")
+                settings={"statement_timeout": "30s", "autovacuum": "off"},
+                indexes=["example"], statistics="test")
 
 
 def timing():
@@ -34,6 +35,17 @@ def test_modified_baseline_context(key):
         validate_run(run)
 
 
+@pytest.mark.parametrize("settings", [{"autovacuum": "on"}, {"statement_timeout": "30s"}])
+def test_reference_timings_require_pinned_maintenance(settings):
+    from sqlgate.benchmark.timing import validate_run
+
+    run = timing()
+    for key in ("runner", "baseline_runner"):
+        run[key]["settings"] = settings
+    with pytest.raises(ValueError, match="autovacuum"):
+        validate_run(run)
+
+
 def test_gate_runner_only_receives_sql_and_persists_failure(tmp_path, monkeypatch):
     from contextlib import contextmanager
     from sqlgate.benchmark import runner
@@ -50,6 +62,7 @@ def test_gate_runner_only_receives_sql_and_persists_failure(tmp_path, monkeypatc
 
     @contextmanager
     def fake(*args, **kwargs):
+        assert kwargs.get("timing") is True
         yield Worker()
 
     monkeypatch.setattr(runner, "sandbox", fake)

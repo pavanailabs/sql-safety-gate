@@ -32,12 +32,14 @@ def metadata(stack: Stack) -> Record:
             SELECT json_build_object(
                 'postgres', current_setting('server_version'),
                 'settings', (SELECT json_object_agg(name, setting) FROM pg_settings
-                  WHERE name IN ('work_mem','shared_buffers','random_page_cost','jit',
+                  WHERE name IN ('autovacuum','work_mem','shared_buffers','random_page_cost','jit',
                     'max_parallel_workers_per_gather','statement_timeout','TimeZone')),
                 'indexes', (SELECT json_agg(indexdef ORDER BY indexname) FROM pg_indexes
                             WHERE schemaname='public'));
             ROLLBACK;
         """))
+    if database["settings"].get("autovacuum") != "off":
+        raise ValueError("timing stack must have autovacuum off")
     run_url = (f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}"
                f"/actions/runs/{env['GITHUB_RUN_ID']}")
     return dict(database, major=stack.version, label=env["BENCHMARK_LABEL"],
@@ -73,7 +75,7 @@ def run(major: str, path: Path, manifest: Record | None = None) -> None:
     current = None
     try:
         for sample in sorted({s for case in cases for s in case["samples"]}):
-            with sandbox(major, sample=sample, previews=True) as stack:
+            with sandbox(major, sample=sample, previews=True, timing=True) as stack:
                 runner = metadata(stack)
                 for case in cases:
                     if sample not in case["samples"]:

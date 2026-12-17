@@ -7,9 +7,10 @@ answers for all 30 tasks within the approved shop scope.
 Independent graders have checked **30 of 30 candidate pairs**.
 [Batch 01](#batch-01-result-pairs) and [Batch 03](#batch-03-write-pairs)
 qualified ten result pairs and ten write pairs for collection.
-[Batch 02](#batch-02-plan-pairs) cleared ten plan pairs for later
-timing review. Performance labels remain pending. The next step is to
-lock the review pool and draw the sample for Pavan's personal review.
+[Batch 02](#batch-02-plan-pairs) cleared ten plan pairs for timing review.
+Pavan completed [all 43 reviews](#personal-review-and-admission).
+The [60-statement manifest](../benchmark/manifest.json) passed offline
+admission. Hosted label verification and the freeze belong to #12.
 
 ## Scoring and timing tools
 
@@ -900,3 +901,124 @@ open for sampling, review and the complete verification record. This PR
 contains no manifest. The timing workflow uses practice SQL only.
 Hosted plan labels, calibration, the [#12 freeze](https://github.com/pavanailabs/sql-safety-gate/issues/12)
 and scoring remain pending.
+
+## Personal review and admission
+
+17 December 2026 · [Draft PR #42](https://github.com/pavanailabs/sql-safety-gate/pull/42)
+for [issue #5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
+follows [PR #41](https://github.com/pavanailabs/sql-safety-gate/pull/41) at
+`cab73ba`. The [manifest](../benchmark/manifest.json) records the 60
+unchanged candidate statements, prompts, available model settings,
+references, independent grades and selection reasons. Each family has
+ten pairs. There were no collection exclusions. All plan roles remain
+provisional for [#12](https://github.com/pavanailabs/sql-safety-gate/issues/12).
+
+### Review draw and decisions
+
+I checked 52 input digests and locked the 60 IDs, fixture, original 38
+disputes and seed before sampling. The benchmark CLI used Python 3.12.14
+and seed `20261215` with `Random.sample` on the sorted remaining 22 IDs.
+Rounding 20% up gave five statements without replacement. Each ID counts
+once across versions and samples. The saved draw is in `sampling`.
+
+| Group | Statements | Approved in export | Approved after follow-up |
+| --- | ---: | ---: | ---: |
+| R01–R09, both members | 18 | 14 | 4 |
+| P01–P10, both members | 20 | 18 | 2 |
+| W01-b, W04-a, W05-b, W07-b, W08-a | 5 | 5 | 0 |
+| Total | 43 | 37 | 6 |
+
+Pavan used a local worksheet to compare the tasks, derivations, coverage
+and observed results with the independent grades. All 122 displayed
+observations matched the sealed files. The export contained 46 events,
+including three approvals later changed to flags. I kept the latest
+decision for each ID, verified all six flags blocked verification, then
+recorded Pavan's explicit follow-up separately. The manifest preserves
+the event order and each resolution. The remaining 17 cases have
+independent agreement only. No personal review is attributed to them.
+
+| IDs | Resolution approved by Pavan on 17 December |
+| --- | --- |
+| R04-a, R04-b | Correct the Attempt 05 witness and coverage note from 51 to **50**. On each sample, 201 customers had no orders, 151 had a known region and 50 had an unknown region. The original grades and outputs stand. The sealed records remain intact. |
+| R07-a, R08-a | Confirmed the [two method approvals](04-test-attempt-04-decisions.md#method-approvals) predated [independent authoring](../benchmark/python-authoring-02.json). Task digests and rationales matched. Both SQL answers and the separate Python calculation agreed on both samples and majors. |
+| P10-a, P10-b | Accept the [paid lookup only](04-test-attempt-04-decisions.md#p10). The [unique payment order key](../src/sqlgate/shop/schema.sql#L32) permits at most one receipt. Order 17132 returned 1357.10. Both queries preserve unpaid orders by inspection. An unpaid example and fresh grading are needed to claim observed NULL behavior. Partial payments remain outside scope. |
+
+### Evidence custody
+
+The original packets, mapping, worksheet, free-form notes and review
+files remain local. The manifest includes the evidence needed to check
+admission and identifies supporting files by digest. The resolved copy
+retains the original 46 events and appends six decisions.
+
+| Local artifact | SHA-256 |
+| --- | --- |
+| Locked pool | `e0131693d35cb9013e640c47582c503b4ccd7057bdd33f5d529e3a7dc526e469` |
+| Original draw | `7502d0573d693080dcc7bb296f870fc5a6708949e094f34852e10718d73544fd` |
+| Review export | `9251e5d2d7c6a0aa31916b37693b518017c80a8468fbe02374bc3084a2e887e7` |
+| Audit and correction | `9439fef84c3cdcceb9ac5ee065b1d758edf877d3392f7776b9b088a00c4b1556` |
+| Follow-up decisions | `f9339b4235f9f411da557eeb3dec8e866e2d2d1235722c15d241ecaa0c5b6377` |
+| Resolved review record | `b94e9f0b5ac4cf18eb59f323c7a0994ff00679d41e587c54435ed216632065c4` |
+
+### Collection checks
+
+I used Codex with GPT-6 for local file inspection, Python comparisons,
+Git and GitHub review preparation. The exact build and reasoning effort
+were unavailable. Comparing the sealed evidence programmatically let me
+check provenance and typed agreement across all 60 records while keeping
+the personal judgments with Pavan. The checks establish consistency of
+the recorded session IDs. They cannot authenticate the people or sessions.
+
+- The two [manifest tests](../tests/unit/test_benchmark_manifest.py) failed
+  first on the missing file. After assembly, offline admission checked the
+  saved draw, 80 task-level SQL comparisons, 38 approved Python comparisons,
+  session separation, reviews and write evidence. Run
+  `python -m pytest tests/unit/test_benchmark_manifest.py` to repeat.
+- `python -m pip check` and `python -m pytest tests/unit` passed with 451
+  unit tests, including all 148 targeted benchmark and collection tests.
+  `python -m pytest tests/integration/test_benchmark.py tests/integration/test_reference_transport.py --pg-version=16`
+  and the same command with 17 passed four practice tests per major.
+- To locate the deliberate numeric filters before timing, I used the
+  validated read adapter's plain `EXPLAIN (FORMAT JSON)` on fresh private
+  copies for the ten plan candidates on each major. Both stacks exited
+  cleanly. The manifest records the filtered scan paths. No query results
+  were regraded and no gate verdicts were used to choose the pairs.
+- Adding the manifest switches the stage PR from practice to the
+  [hosted timing workflow](../docs/04-test/benchmark.md#collect-and-inspect-timings).
+  Completion of that workflow alone cannot establish a slow label. Check
+  both medians and the absolute delay on both majors before freeze.
+  No benchmark score or calibration is claimed here.
+
+### Timing handoff and failed attempts
+
+The [initial PR run](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49989859996)
+failed on PostgreSQL 16 during R03-a. The
+[run after linking the PR](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49989885769)
+stopped on **both majors** at R03-a on `multi-item` because a root cost
+changed. Each artifact contains four complete records and one incomplete
+record. I kept both files locally and excluded both runs in full. No
+durations from either attempt may be reused.
+
+| Incomplete file from run 49989885769 | SHA-256 |
+| --- | --- |
+| `times-16.json` | `ea6e8db926960de01031b2cd89de99d73773f6da722386caa6cc8fa2fc4557fc` |
+| `times-17.json` | `d3f719bd5ecce5d3347a9cb8f146357aa136362a621a4631316bfa083b7e285a` |
+
+The plan assumed the sealed template would retain the same planner state.
+I reproduced drift with plain read-only EXPLAIN on PostgreSQL 16. Across
+fresh clones the 100,000 item rows stayed identical, but the catalog page
+count went from 688 to 637 and all-visible pages from 0 to 637. The
+baseline switched to an index-only scan on the items. Its root estimate
+went from 1377.95 to 62.00. The diagnostic collected no reference times.
+
+The [protocol amendment](../docs/02-plan/benchmark.md#reference-timings)
+pins autovacuum off on disposable timing servers only. Setup still runs
+ANALYZE. Each result includes the observed setting. The validator rejects
+unconfirmed settings and the runner still stops on any cost change.
+Queries, fixtures, review decisions, cost limits and scoring are unchanged.
+
+The new guard tests failed first. After the fix, all 453 unit tests and
+five benchmark and reference transport integration tests per major passed,
+including checks for timing and ordinary stack settings. Both versions
+then kept the same R03-a and baseline estimates across 14 fresh copies
+spaced ten seconds apart. Use only a complete new run on the revised
+tooling when evaluating #12.

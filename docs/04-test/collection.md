@@ -9,9 +9,12 @@ the ten result pairs for collection.
 [Batch 02](../../evidence/04-test.md#batch-02-plan-pairs) verified the
 correctness of both candidates in each plan pair.
 [Batch 03](../../evidence/04-test.md#batch-03-write-pairs) qualified the
-ten write pairs. All 60 statements now have grading records. The
-[review draw](benchmark.md#prepare-the-independent-record) and Pavan's
-personal reviews remain pending under the [benchmark protocol](../02-plan/benchmark.md).
+ten write pairs. The [offline manifest](../../benchmark/manifest.json)
+contains the 60 records, the original draw and Pavan's
+[43 completed reviews](../../evidence/04-test.md#personal-review-and-admission).
+Keep the original draw when checking these records. Follow the
+[admission and timing procedure](benchmark.md#check-the-collected-evidence)
+before accepting performance labels.
 
 ## For the hand-written baseline author
 
