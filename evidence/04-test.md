@@ -10,8 +10,11 @@ qualified ten result pairs and ten write pairs for collection.
 [Batch 02](#batch-02-plan-pairs) cleared ten plan pairs for timing review.
 Pavan completed [43 original reviews](#personal-review-and-admission)
 and [18 replacement reviews](#plan-replacements-for-issue-12).
-The [60-statement manifest](../benchmark/manifest.json) passed offline
-admission. Hosted label verification and the freeze belong to #12.
+The [formal benchmark freeze](#formal-benchmark-freeze) locks 30 pairs,
+their expected findings and the measured plan labels. Calibration
+under [#13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
+and scoring under [#14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
+remain separate.
 
 ## Scoring and timing tools
 
@@ -1107,3 +1110,78 @@ verdict informed selection. Gate, policy and scoring code are unchanged.
 Use the [hosted procedure](../docs/04-test/benchmark.md#collect-and-inspect-timings)
 on the final PR revision. Check every pair against both thresholds on both
 majors. The freeze, calibration and scores remain pending.
+
+## Formal benchmark freeze
+
+17 December 2026 · [PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44)
+closes [issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12).
+The [lock](../benchmark/lock.json) covers the [manifest](../benchmark/manifest.json)
+and 160 timing records. The 30 pairs comprise ten result, ten plan and
+ten write tasks. The manifest retains the blind grades, expected findings,
+38 mandatory IDs, five random selections, replacement decisions and prior
+exclusions. The plan roles inside that input reflect the state before
+measurement. The lock confirms all ten controls and all ten slow members.
+
+### Source and revision
+
+I used [run 50026089744, attempt 1](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50026089744)
+from the final head of [PR #43](https://github.com/pavanailabs/sql-safety-gate/pull/43).
+I downloaded both files again and compared them byte for byte with the
+saved copies. The workflow and tooling revision `547e9e8559d5d14ac8df3662ef72ce0abc3c7f84`
+was GitHub's test merge. Its tree, PR head `f6623b3` and merged main
+[`a917758`](https://github.com/pavanailabs/sql-safety-gate/commit/a91775893ae243ed2acead08b90fee7b1242ec88)
+all have tree ID `8f733aa63020b0ab40fc1922a2b3b336042f3d0a`.
+The earlier [run on 2aa9d3e](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50025886968)
+was superseded. No other attempt contributes durations to this lock.
+Any measurement triggered by this evidence update is a separate rerun.
+
+Each job used its own GitHub-hosted `ubuntu-latest` runner. Both recorded
+Ubuntu 26.04.1 LTS, image `ubuntu26` version `20261129.15.1`, x86_64,
+two CPUs and AMD EPYC 7763. The files retain memory, pinned database
+images, seed, indexes, settings including autovacuum off, initial ANALYZE,
+fixture digest and job details with each record. All inputs were synthetic.
+
+| Job and complete file | Comparisons | Lowest slow ratio | Smallest added delay | Highest control ratio |
+| --- | ---: | ---: | ---: | ---: |
+| [16.16 job](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50026089744/job/154211566788) · [JSON](../benchmark/times-16.json) | 80 | 34.818× P03-b | 22.768 ms P03-b | 1.340× P08-a |
+| [17.12 job](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50026089744/job/154211567304) · [JSON](../benchmark/times-17.json) | 80 | 31.302× P03-b | 22.032 ms P03-b | 1.029× P05-a |
+
+Each version covers 40 result comparisons across two samples, 20 plan
+comparisons and 20 write comparisons. I recomputed the two medians,
+ratio and difference from each pair of five-run arrays after warm-up
+and checked both root costs. Classification used unrounded measurements
+against 5× and 20 ms for slow members and 2× for controls. Table extrema
+cover plan pairs only. No candidate was replaced after these measurements.
+
+### Reproducing the decision
+
+Follow the [offline check](../docs/04-test/benchmark.md#freeze-and-score-offline)
+with the original file order. The lock contains the canonical JSON digests.
+The values below are SHA-256 hashes of file bytes.
+
+| File | SHA-256 |
+| --- | --- |
+| `benchmark/manifest.json` | `8fc933a37d2d366ce295ce1617b38d8c7f5afdd4ee0cafae73185e3ced76e9b8` |
+| `benchmark/times-16.json` | `0b6bfe0ff63d203922157ba625dd05514270c3c3c6ceb79fb8606cd647aa8474` |
+| `benchmark/times-17.json` | `f5bf5a208a27ea488c3261381f9d275dfdbe3be3801a595b2953009226ebc167` |
+| `benchmark/lock.json` | `7575f50d3b9dc14792fa293e517fb5c28e559046ee29f75978a9ca0d8c579330` |
+| [Scorer at merge](https://github.com/pavanailabs/sql-safety-gate/blob/a91775893ae243ed2acead08b90fee7b1242ec88/src/sqlgate/benchmark/scoring.py) | `3bbce038cf701f74743801a6ea20ded61c46fbb1fa6ab3f18b314f004524d401` |
+
+I used Codex with GPT-6 for Git tree comparison, GitHub Actions artifact
+inspection, Python validation and review preparation. The exact build and
+reasoning effort were unavailable. The work required tracing provenance
+across the PR merge and independently checking the arithmetic. The
+existing offline command generated the lock. No query or scoring rule changed.
+
+- Both [freeze tests](../tests/unit/test_benchmark_freeze.py) failed on
+  missing evidence first. They now pin the original files and scorer,
+  verify the selected jobs and reproduce the lock and labels.
+- With Python 3.12.14, `python -m pip check`, the 56 benchmark unit tests
+  and all 458 tests in `python -m pytest tests/unit` passed. The documented
+  freeze command reproduced the lock byte for byte.
+- `python -m pytest tests/integration/test_benchmark.py tests/integration/test_reference_transport.py --pg-version=16`
+  and the same command with 17 each passed five tests on disposable copies.
+
+P09-b remains in the denominator. Only the frozen finding at the hash
+join can earn credit. P10 coverage remains limited to the paid lookup.
+No calibration, gate score or claim of measured unpaid coverage is included.
