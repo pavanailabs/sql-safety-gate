@@ -201,9 +201,11 @@ def calibrate(manifest: Record, lock: Record, runs: list[Record]) -> Record:
     """Take the largest safe candidate root across both versions and all samples."""
     cases = controls(manifest, lock)
     timings = _matched(manifest, cases, runs)
-    jobs = [row["runner"] for row in runs]
-    if len({(j["run_url"], j["attempt"], j["workflow"]) for j in jobs}) != 1:
-        raise ValueError("calibration requires one workflow attempt")
+    jobs = {row["runner"]["major"]: row["runner"] for row in runs}
+    shared = ("run_url", "attempt", "workflow", "settings", "indexes", "statistics")
+    if (any(jobs["16"][key] != jobs["17"][key] for key in shared)
+            or any(not job["job"].endswith("-" + major) for major, job in jobs.items())):
+        raise ValueError("need matching planner settings and both jobs from one attempt")
     versions = {}
     for major in MAJORS:
         costs = {case["id"]: {
@@ -214,8 +216,8 @@ def calibrate(manifest: Record, lock: Record, runs: list[Record]) -> Record:
         versions[major] = dict(costs=costs, maximum=str(maximum),
                                winners=sorted(k for k, cost in peaks.items() if cost == maximum))
     largest = max(Decimal(v["maximum"]) for v in versions.values())
-    return dict(manifest_digest=lock["manifest_digest"], run_url=jobs[0]["run_url"],
-                attempt=jobs[0]["attempt"], versions=versions, max_total_cost=ceil(largest * 10))
+    return dict(manifest_digest=lock["manifest_digest"], run_url=jobs["16"]["run_url"],
+                attempt=jobs["16"]["attempt"], versions=versions, max_total_cost=ceil(largest * 10))
 
 
 def freeze(manifest: Record, runs: list[Record]) -> Record:
