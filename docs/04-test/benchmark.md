@@ -11,10 +11,11 @@ Independent graders have checked **30 of 30 candidate pairs** across
 Both statements in each plan pair returned the correct rows on both
 majors. Performance labels await [hosted timings](#collect-and-inspect-timings).
 
-Next, [prepare the independent record](#prepare-the-independent-record)
-and lock the review pool before drawing the sample. Personal reviews
-and manifest admission must precede official timings. Calibration and
-the freeze remain pending.
+Pavan completed the [43 personal reviews](../../evidence/04-test.md#personal-review-and-admission).
+The [offline manifest](../../benchmark/manifest.json) passed admission for
+timing. Its plan assignments are provisional. The next step under #12
+is to inspect both hosted jobs before accepting or replacing any pair.
+Calibration and the freeze remain pending.
 
 ## Run the tooling tests
 
@@ -24,7 +25,7 @@ times practice reads, updates and deletes on fresh copies and checks
 removal, unchanged counts and an execution error.
 
 ```sh
-python -m pytest tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py
+python -m pytest tests/unit/test_benchmark.py tests/unit/test_benchmark_run.py tests/unit/test_benchmark_manifest.py
 python -m pytest tests/integration/test_benchmark.py --pg-version=16
 python -m pytest tests/integration/test_benchmark.py --pg-version=17
 python -m sqlgate.benchmark --help
@@ -77,6 +78,26 @@ IDs, parsed query differences and typed agreement. It cannot authenticate
 a review, prove independent reasoning or establish the business rule.
 Resolve disputes before putting the completed record in
 `benchmark/manifest.json`. Keep this offline answer key out of gate inputs.
+
+### Check the collected evidence
+
+Run `python -m pytest tests/unit/test_benchmark_manifest.py` to check
+admission, the original draw, the correspondence to the tasks and the
+review history. The tests parse the collected SQL without executing it.
+The private author and grading packets stay local. Use `sources_sha256`
+to match their bytes to the file names in the manifest. The part after
+`#` in each grade or observation source locates the statement in that file.
+
+For a personal review, `export_history` lists the original events in
+sequence. Use `decision` for the final outcome. A later `resolution`
+explains each superseded flag. The other 17 statements use `agreement`
+and retain their independent grader and method without a personal review.
+
+For plan pairs, `flawed` identifies the proposed slow member for the timing
+validator. `scan_targets` locates the deliberately transformed filter in
+each version's read-only estimate. A finding can only earn credit at the
+specified operation. Neither a scan nor the authoring prompt establishes
+the slowdown. Keep the original manifest alongside the timing artifacts.
 
 ## Collect and inspect timings
 
