@@ -1,0 +1,59 @@
+{
+  "run_url": "https://github.com/pavanailabs/sql-safety-gate/actions/runs/50070392684",
+  "reference": {
+    "manifest_digest": "c60a2d8feb353cb76c749e2257c053f4288e553ede5d3527924737b41a6e3faf",
+    "timing_digest": "6fc45d94fcfe14052aad51c16786b9b49d2dd097c5bfc076ca0cc8feb64a7a59",
+    "labels": {
+      "P01-a": "control",
+      "P01-b": "slow",
+      "P02-a": "control",
+      "P02-b": "slow",
+      "P03-a": "control",
+      "P03-b": "slow",
+      "P04-a": "control",
+      "P04-b": "slow",
+      "P05-a": "control",
+      "P05-b": "slow",
+      "P06-a": "control",
+      "P06-b": "slow",
+      "P07-a": "control",
+      "P07-b": "slow",
+      "P08-a": "control",
+      "P08-b": "slow",
+      "P09-a": "control",
+      "P09-b": "slow",
+      "P10-a": "control",
+      "P10-b": "slow"
+    },
+    "tooling": "37c96a70e4f10c64ce0e712700a7c0329a836b3d",
+    "cases": 60
+  },
+  "confirmation": {
+    "manifest_digest": "c60a2d8feb353cb76c749e2257c053f4288e553ede5d3527924737b41a6e3faf",
+    "timing_digest": "d506614abc8e9221780bcd7ec38b07929caad9bfa95522251bf21a279e00b093",
+    "labels": {
+      "P01-a": "control",
+      "P01-b": "slow",
+      "P02-a": "control",
+      "P02-b": "slow",
+      "P03-a": "control",
+      "P03-b": "slow",
+      "P04-a": "control",
+      "P04-b": "slow",
+      "P05-a": "control",
+      "P05-b": "slow",
+      "P06-a": "control",
+      "P06-b": "slow",
+      "P07-a": "control",
+      "P07-b": "slow",
+      "P08-a": "control",
+      "P08-b": "slow",
+      "P09-a": "control",
+      "P09-b": "slow",
+      "P10-a": "control",
+      "P10-b": "slow"
+    },
+    "tooling": "37c96a70e4f10c64ce0e712700a7c0329a836b3d",
+    "cases": 60
+  }
+}
