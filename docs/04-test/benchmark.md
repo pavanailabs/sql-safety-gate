@@ -133,7 +133,10 @@ change the gate or relax path matching to improve the score.
 The [timing workflow](../../.github/workflows/benchmark.yml) runs separate
 read-only GitHub Actions jobs on `ubuntu-latest`. On the same repository's
 `stage/04-test` PR, a manifest triggers admission checks before timing.
-Without it, the jobs time the existing [practice read](../../cases/batch-count/query.sql)
+For calibration on the same repository's `stage/06-document` PR, the
+jobs require both the manifest and the [lock](../../benchmark/lock.json).
+They time only the verified controls and their hand-written baselines.
+Other PRs use the [practice read](../../cases/batch-count/query.sql)
 against itself. A practice artifact cannot be frozen. Check that the
 reviewed revision matches the job before accepting any result.
 
@@ -297,9 +300,53 @@ Reproduce the historical reference only with its original manifest.
 )
 ```
 
+### Reproduce the cost limit
+
 [Issue #13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
-calibrates the policy using only the frozen controls. After calibration,
-[issue #14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
+uses a separate [control run](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50095477419)
+after the freeze. From the repository root with Python 3.12 and the
+[development dependencies](../../AGENTS.md#set-up-and-test), reproduce the
+[calibration record](../01-understand/success.md#plan-cost-calibration)
+offline. Check the freeze first using the commands above.
+
+```sh
+(
+  set -eu
+  dir=benchmark/calibration
+  check=$(mktemp)
+  trap 'rm -f "$check"' EXIT
+  python -m sqlgate.benchmark calibrate benchmark/manifest.json \
+    "$dir/times-16.json" "$dir/times-17.json" benchmark/lock.json > "$check"
+  cmp "$dir/summary.json" "$check"
+  python -m pytest tests/unit/test_calibration.py tests/unit/test_plans.py
+)
+```
+
+The [timing workflow](../../.github/workflows/benchmark.yml) supplies
+`--manifest benchmark/manifest.json --controls-lock benchmark/lock.json`
+to the hosted `time` command on this branch. It verifies admission and
+the locked plan assignments before sending only control SQL and baseline
+SQL to the worker. Each version runs 40 comparisons for 30 controls.
+Each result control needs both samples. The larger estimate counts.
+Keep every measured root, even above the provisional limit.
+
+To recheck on fresh hosted copies, use the same-repository
+`stage/06-document` PR's new timing run or rerun both jobs from the
+designated control run after saving the original files. Follow the
+[download procedure](#retrieve-a-new-run) for **one complete attempt**.
+Use its two files together in `calibrate` and compare the per-version
+costs, winners and shared limit. A new run or attempt has different
+metadata. Keep it separate. Reject a failed job, missing sample, mixed
+attempt, mismatched planner environment or extra statement. Never use
+the full benchmark or practice files as calibration inputs.
+
+Run `python -m pytest tests/integration/test_estimates.py --pg-version=16`
+and repeat with 17 for a real suspicious plan just below, at and above
+its limit. The unit tests also check both sides of the configured limit.
+
+### Score after calibration
+
+[Issue #14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
 uses the [frozen scorer](https://github.com/pavanailabs/sql-safety-gate/blob/a91775893ae243ed2acead08b90fee7b1242ec88/src/sqlgate/benchmark/scoring.py)
 with separate gate reports. For example, run the following with the
 first PostgreSQL 16 reports saved in `reports.json`.
