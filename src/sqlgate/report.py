@@ -54,6 +54,11 @@ def review(folder: Path, major: str, *, rejection: str | None = None) -> Report:
         "intent": "intent not verified", "result": UNAVAILABLE, "plan": UNAVAILABLE,
         "write": UNAVAILABLE, "comparison": UNAVAILABLE,
     }
+
+    def finish() -> Report:
+        record["verdict"], record["exit_code"] = decide([f["level"] for f in findings])
+        return record
+
     step = "package metadata lookup"
     try:
         record["engine_version"] = version("sql-safety-gate")
@@ -69,7 +74,9 @@ def review(folder: Path, major: str, *, rejection: str | None = None) -> Report:
             "protected_tables": sorted(policy.protected_tables),
         }
         if rejection:
-            raise ValueError(rejection)
+            # An interrupted CLI may already have executed SQL.
+            add("error", "case review", rejection)
+            return finish()
         case = load_case(folder, policy)
         if case.expected is not None:
             record["intent"] = "expectation not evaluated"
@@ -163,8 +170,7 @@ def review(folder: Path, major: str, *, rejection: str | None = None) -> Report:
     except Exception:
         # Do not forward raw driver errors, paths or exception traces to PR output.
         add("error", step, f"Failed during {step}.")
-    record["verdict"], record["exit_code"] = decide([f["level"] for f in findings])
-    return record
+    return finish()
 
 
 def _encode(value: object) -> str:
