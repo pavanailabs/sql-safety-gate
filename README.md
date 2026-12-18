@@ -1,8 +1,11 @@
 # SQL Safety Gate
 
+[Download v0.1.0.dev0 (tar.gz)](https://github.com/pavanailabs/sql-safety-gate/releases/download/v0.1.0.dev0/sql-safety-gate-d602fb2.tar.gz) · [Release notes and checksum](https://github.com/pavanailabs/sql-safety-gate/releases/tag/v0.1.0.dev0) · [Setup](#try-it)
+
 Review a proposed PostgreSQL query before it reaches a shared database.
-The CLI and GitHub Action run one statement against a fictional shop.
-They show the result, estimated plan, join fan-out or affected rows and
+The CLI and GitHub Action run one statement at a time, [only on the
+fictional shop](#why-so-narrow-and-whats-next). They show the result,
+estimated plan, join fan-out or affected rows and
 a **pass**, **warn**, **block** or **incomplete** verdict.
 
 A revenue query returns **$140** for two paid orders worth **$100**.
@@ -56,11 +59,13 @@ python3.12 -m tools.demo --pg-version 16 --offline
 | 1 | Block | Inspect all findings and fix the SQL or clarify the expected answer. |
 | 2 | Incomplete | Investigate the input, execution or cleanup error before proceeding. |
 
-A case directory contains `prompt.txt`, `query.sql` and optionally
-`expected.json`. Add `--json` for the complete report. A missing
-expectation leaves **intent not verified** even when the check succeeds.
-Read the [case format](docs/03-build/validation.md) and
-[check catalog](docs/02-plan/checks.md) before creating a case.
+**Who writes `expected.json`?** Before looking at the AI’s SQL, the person
+requesting the query should record a known answer for a read or the intended
+IDs for a write. For example, [`{"ids":[11]}`](cases/cancel-overdue/expected.json)
+makes order 21 an unexpected cancellation. If you only have `prompt.txt`
+and `query.sql`, the report says **intent not verified** even on a pass.
+See the [case format](docs/03-build/validation.md#case-files) and
+[check catalog](docs/02-plan/checks.md). Add `--json` for the complete report.
 
 - Reads use read-only transactions. Each update or delete gets a new
   disposable database copy. The gate captures affected rows, forces
@@ -81,8 +86,33 @@ On PostgreSQL 16 and 17 the gate caught **28/30** selected defects per
 version with expectations and **17/30** without them. All ten dangerous
 writes blocked with expectations. Two slow plans escaped detection.
 The 30 clean controls raised no alarms and helped set the cost limit.
-The synthetic, deliberately balanced benchmark cannot estimate production
-performance or the frequency of AI mistakes.
+
+We built the synthetic shop and tasks and prompted Codex to introduce
+specific flaws, so these scores cannot predict AI error rates or production
+performance. We separated authoring from blind grading, used
+[independent Python checks for approved reads](evidence/04-test.md#attempt-05-reference-verification)
+and had Pavan [review disagreements and a random sample of agreements](evidence/05-review.md#verification-and-sampling).
+
+## Why so narrow and what’s next?
+
+You can’t connect your own database. We deliberately limited the schema
+and SQL so we could validate the whole statement and verify that each
+write preview restores the original data.
+
+The [SQL subset](docs/03-build/validation.md#policy-and-sql) excludes
+CTEs, window functions, `UNION` and `LIMIT`. It allows only simple `count`,
+`sum`, `avg`, `min` and `max` aggregates. Joins must be explicit inner or
+left joins with one equality between a declared foreign key and its referenced ID.
+
+The method can carry over to other schemas. Run the SQL on an isolated
+copy, compare the result with an independent expectation and inspect the
+plan. For writes, force a rollback and verify the original data.
+
+**Possible next steps** (none implemented in this release)
+
+- Let reviewers supply a schema and generate synthetic data for it.
+- Extend validation and result checks to CTEs and window functions.
+- Test duplicate handling for `UNION` and require deterministic ordering for `LIMIT`.
 
 See the [supported scope](docs/01-understand/scope.md), [sandbox limits](docs/03-build/sandbox.md#limits),
 [offline evaluation](docs/05-review/evaluation.md) and

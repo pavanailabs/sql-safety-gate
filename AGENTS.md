@@ -15,9 +15,9 @@ reaches a shared database.
 
 ### What to submit
 
-- [ ] A **public GitHub repository** with source code, commit history, `AGENTS.md` and tests.
-- [ ] A **Codex Evidence Pack** covering all eight lifecycle stages, the Codex capabilities used, the models and reasoning effort used, and links to the work.
-- [ ] A **live project URL or runnable release** with clear setup instructions. For this CLI, verify the release from a clean checkout using the synthetic shop.
+- A **public GitHub repository** with source code, commit history, `AGENTS.md` and tests.
+- A **Codex Evidence Pack** covering all eight lifecycle stages, the Codex capabilities used, the models and reasoning effort used, and links to the work.
+- A **live project URL or runnable release** with clear setup instructions. For this CLI, verify the release from a clean checkout using the synthetic shop.
 
 Before submission, verify that the repository and deliverables are accessible
 while signed out. Check the tracked files, history, evidence and release for

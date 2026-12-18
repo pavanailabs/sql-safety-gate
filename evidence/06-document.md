@@ -111,3 +111,29 @@ The exact model build and reasoning effort were unavailable.
 Disclose that dependency when reporting false alarms. The check above
 covers cost only. It establishes no clean-pass rate or gate score.
 Keep the policy and scorer fixed for [issue #14](https://github.com/pavanailabs/sql-safety-gate/issues/14).
+
+## Submission walkthrough
+
+18 December 2026 IST · [PR #50](https://github.com/pavanailabs/sql-safety-gate/pull/50)
+· Follow-up to [#13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
+and [#15](https://github.com/pavanailabs/sql-safety-gate/issues/15)
+
+I used Codex desktop (`gpt-6.3-astra`, high reasoning effort) for a
+documentation review. The main judgment was separating what the benchmark
+demonstrates from what might transfer to another schema. I used repository
+search and the GitHub CLI to compare the [scope and possible extensions](../README.md#why-so-narrow-and-whats-next)
+and [ten-minute tour](README.md#if-you-only-have-10-minutes) with the case
+format, saved examples, scores, PR #44 review and blocked Stage 08 run.
+The [Stage 04 summary](04-test.md#current-status) still matched the freeze
+and first scores.
+
+I checked relative links and fragments with a local Python script, inspected
+GitHub’s rendered headings and ran `git diff --check` and
+`git diff --cached --check`. All passed. Only documentation changed.
+I did not rerun the product or rescore the benchmark locally.
+
+For the final cleanup, I added the repository description and six topics
+with `gh repo edit` and made the [submission requirements](../AGENTS.md#what-to-submit)
+a plain list. I followed the [README download link](../README.md) without
+signing in. The archive’s SHA-256 matched both the published checksum and
+GitHub’s release asset digest.
