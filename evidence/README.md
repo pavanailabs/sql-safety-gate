@@ -1,6 +1,6 @@
 # Codex Evidence Pack
 
-**SQL Safety Gate** · [Run the CLI](../README.md#try-it) · [Watch the verdicts change](../docs/07-ship/demo.md) · [Review the results](05-review.md)
+**SQL Safety Gate** · [Download v0.1.0.dev0](https://github.com/pavanailabs/sql-safety-gate/releases/tag/v0.1.0.dev0) · [Run the CLI](../README.md#try-it) · [Watch the verdicts change](../docs/07-ship/demo.md) · [Review the results](05-review.md)
 
 A plausible number and a successful update can both conceal a mistake.
 This project gives a reviewer the rows, estimates and rollback evidence
@@ -72,5 +72,7 @@ Both supported versions met the detection, per-family, clean-pass,
 false-alarm and isolation targets with expectations. See
 [the two missed plans](05-review.md#both-missed-plans), the [calibration disclosure](06-document.md)
 and the [separate replay](05-review.md#fresh-stacks-and-replay).
-The [shipping record](07-ship.md#publication-status) distinguishes
-verified local execution from public submission readiness.
+The [shipping record](07-ship.md#publication-status) covers signed-out
+access and verification of the published archive. The
+[branch protection record](08-automate.md#required-checks-on-main) lists
+the five checks required on `main`.
