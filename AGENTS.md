@@ -1,8 +1,9 @@
 # Working on sql-safety-gate
 
 Read the [scope](docs/01-understand/scope.md), [architecture](docs/02-plan/architecture.md),
-[checks](docs/02-plan/checks.md) and [weekly tasks](docs/02-plan/milestones.md)
-before editing. Stage 2 covers planning only.
+[checks](docs/02-plan/checks.md) and [milestones](docs/02-plan/milestones.md)
+before editing. The milestones describe the original plan. See the
+[evidence pack](evidence/README.md) for completed work and verification.
 
 ## Build with Codex challenge
 
@@ -63,9 +64,11 @@ the lifecycle below.
 
 ## Set up and test
 
-**During planning**, review links, compare the catalog with `sqlgate.toml`,
-check the changed file list and run `git diff --check` before staging and
-`git diff --cached --check` after staging. Do not claim product test results.
+**For every change**, review links, compare the check catalog with
+`sqlgate.toml`, inspect the changed file list and run `git diff --check`
+before staging and `git diff --cached --check` after staging. Keep Stage 2
+changes limited to planning. Report only tests actually run and distinguish
+documentation checks from product tests.
 
 **Stage 3 · Write checks.** Both versions check write scope on an isolated copy with forced rollback.
 Keep this section synchronized with the actual commands as they land.
@@ -91,8 +94,12 @@ For #5, use the [collection guide](docs/04-test/collection.md) to keep the hand-
 
 [CI](.github/workflows/ci.yml) tests proposed tooling on every PR and push
 to main. The separate [SQL review workflow](.github/workflows/sql-review.yml)
-reviews changed `cases/<name>/` directories using only the base CLI and
-policy. Keep both jobs read-only and use no supplied secrets.
+uses the base CLI and policy for changed `cases/<name>/` directories.
+Because it runs on `pull_request`, a PR can change the workflow itself
+and bypass that separation. Review workflow edits before relying on a
+result. [CODEOWNERS](.github/CODEOWNERS) names reviewers. Required
+approval depends on repository rules. Keep both jobs read-only and use
+no supplied secrets.
 
 Use the shop test loader only for trusted setup and fixture assertions.
 Use `sqlgate.sandbox.sandbox` as a context manager for case copies.
