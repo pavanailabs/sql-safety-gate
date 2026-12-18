@@ -111,8 +111,10 @@ from `stage/03-build/3-synthetic-shop` into `main` at `045253e`.
 The [main push after PR #20](https://github.com/pavanailabs/sql-safety-gate/actions/runs/48994404241)
 passed before work began.
 
-I used Codex with `gpt-6.3-astra` and `high` reasoning effort, confirmed in
-the session metadata. The main design task was to vary join multiplicity
+I used Codex with `gpt-6.3-astra` and `xhigh` reasoning effort. The
+18 December [audit](08-automate.md#first-health-audit) checked turn 02.003
+in the evidence pack and corrected the original thread-level label of
+`high`. The main design task was to vary join multiplicity
 without changing order totals, payments or table sizes. I used local
 pytest and Docker to exercise both pinned database images and the GitHub
 connector to verify the issue, PR and independent CI jobs.
