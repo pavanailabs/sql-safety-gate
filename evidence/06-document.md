@@ -1,5 +1,17 @@
 # Stage 6 — Document
 
+## Reader guides
+
+- Start with the [installation and first check](../README.md#try-it), then
+  [replay four cases](../docs/07-ship/demo.md) with and without expectations.
+  [PR #47](https://github.com/pavanailabs/sql-safety-gate/pull/47) added
+  these guides and recorded the [clean installation](07-ship.md#tests-and-clean-installation).
+- Use the [check catalog](../docs/02-plan/checks.md) to distinguish a
+  blocking rule from a warning or an observation.
+- Read the [supported scope](../docs/01-understand/scope.md) and
+  [sandbox limits](../docs/03-build/sandbox.md#limits) before interpreting
+  a passing result on the synthetic shop.
+
 ## Calibrate the hard plan cost limit
 
 17 December 2026 · [Issue #13](https://github.com/pavanailabs/sql-safety-gate/issues/13)

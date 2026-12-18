@@ -5,7 +5,10 @@
 I used **OpenAI Codex (GPT-6)** to research existing approaches, draft the
 problem and evaluation criteria, and review the documents together. The
 repository was empty, so I created an empty base commit on `main` and put all
-Stage 1 work on `stage/01-understand`.
+Stage 1 work on `stage/01-understand`. The exact model build and
+reasoning effort for this discovery work are unavailable. The thread
+also covers planning, so its latest settings cannot establish the
+settings used for discovery.
 
 ## Files created
 
