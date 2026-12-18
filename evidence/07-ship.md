@@ -91,17 +91,46 @@ and reasoning effort were unavailable.
 
 ## Publication status
 
-The runnable source and evidence pack are available to repository
-readers. The repository is private. A signed-out request returned HTTP
-404. **Public access remains pending.** No public release tag was created.
-The [archive instructions](../docs/07-ship/demo.md#rebuild-the-source-package)
-produce a runnable snapshot from the reviewed commit.
+**Published 18 December 2026.** The [public repository](https://github.com/pavanailabs/sql-safety-gate)
+and [Challenge Preview prerelease](https://github.com/pavanailabs/sql-safety-gate/releases/tag/v0.1.0.dev0)
+are available without signing in. The tag `v0.1.0.dev0` points to
+[the PR #48 merge](https://github.com/pavanailabs/sql-safety-gate/commit/d602fb242f83e6559c738554c3c2bf099289650f).
+[CI on that commit](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50233320460)
+passed the unit suite and PostgreSQL 16 and 17 integration jobs.
+
+- [Download the source archive](https://github.com/pavanailabs/sql-safety-gate/releases/download/v0.1.0.dev0/sql-safety-gate-d602fb2.tar.gz)
+  and [SHA-256 file](https://github.com/pavanailabs/sql-safety-gate/releases/download/v0.1.0.dev0/sql-safety-gate-d602fb2.tar.gz.sha256).
+  The archive digest is `d4cbbff5188e7d60ef00067af35dee7377b04606959721ef871f23808dc9da35`.
+- Using unauthenticated HTTP requests, I verified that the repository,
+  history, README, contributor instructions, tests, [evidence index](README.md),
+  all eight stage records, walkthrough, release page and both attachments
+  returned HTTP 200. I also checked the [blocked](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50132271877)
+  and [corrected](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50132923537)
+  run pages. The JSON reports are in the repository for readers without
+  access to Actions downloads.
+- Both downloaded files matched the local release files byte for byte.
+  `shasum -a 256 -c sql-safety-gate-d602fb2.tar.gz.sha256` passed. The
+  [archive procedure](../docs/07-ship/demo.md#rebuild-the-source-package)
+  included exactly the 203 tracked files at the tagged revision.
+- I unpacked the public download in an empty directory and followed
+  [the setup guide](../README.md#try-it) in a fresh Python 3.12 environment.
+  `python -m pip check`, all 505 unit tests and the $20 price lookup passed.
+  I ran `python -m tools.demo --pg-version 16` and repeated with 17.
+  All 24 live reports and exits matched, including the two expected
+  blocks on each version and six verified rollbacks.
+
+The archive preserves the evidence as it stood before publication.
+[PR #49](https://github.com/pavanailabs/sql-safety-gate/pull/49) records
+the subsequent public checks. I used Codex desktop
+with `gpt-6.3-astra` and `high` reasoning effort to cross-check Git refs,
+GitHub release metadata and independent downloads before testing the CLI.
 
 A local pattern scan of tracked files and reachable project history
 included commit messages and decompressed JSON reports. It found no
 credential, connection string or private data file requiring removal.
 The two email examples in test content use `shop@example.invalid`.
 Pattern checks cannot prove all content is suitable for publication.
-Before public submission, review the exact release revision, Git author
-metadata and repository history, then verify the repository, evidence
-and release links from a signed-out session.
+Pavan reviewed the Git identity findings and chose to preserve history
+so that evidence links still resolve. Subsequent local commits use the
+GitHub noreply identity. I repeated the scan through the release merge
+and checked the new PR discussions and available workflow logs.

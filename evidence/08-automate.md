@@ -94,3 +94,22 @@ expected total and IDs. [Both succeeded again](https://github.com/pavanailabs/sq
 after the SQL fixes. The [shipping record](07-ship.md#live-pull-request-review)
 links each version job, all 24 JSON reports and the local replay.
 The SQL review workflow used the same reviewed base throughout.
+
+## Required checks on main
+
+On 18 December 2026 I enabled branch protection on `main` and read the
+settings back through the GitHub API. GitHub requires the branch to be
+up to date and accepts these checks from GitHub Actions. The rules
+apply to administrators too.
+
+| Workflow | Required check names |
+| --- | --- |
+| [CI](../.github/workflows/ci.yml) | `Unit tests`, `PostgreSQL 16`, `PostgreSQL 17` |
+| [SQL review](../.github/workflows/sql-review.yml) | `Review SQL on PostgreSQL 16`, `Review SQL on PostgreSQL 17` |
+
+I ran `gh pr checks 49 --required` and matched all five names to the
+[publication evidence PR](https://github.com/pavanailabs/sql-safety-gate/pull/49/checks).
+The SQL jobs report when a PR changes no case files. The
+[workflow trust caveat](../docs/08-automate/review.md#pull-request-workflow)
+still applies. [CODEOWNERS](../.github/CODEOWNERS) identifies reviewers.
+This rule does not require a separate approving review.

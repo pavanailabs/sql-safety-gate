@@ -253,4 +253,6 @@ CLI and Codex thread metadata to audit the stage records.
   and the exclusions for local grading files. Package version `0.1.0.dev0`,
   the original scorecards and saved reports are unchanged. See the
   [hosted checks](https://github.com/pavanailabs/sql-safety-gate/pull/48/checks)
-  for the full integration matrix. The release draft still targets `b7eccec`.
+  for the full integration matrix. The draft targeted `b7eccec` during
+  this review. The [published release](07-ship.md#publication-status)
+  includes the changes merged in PR #48.
