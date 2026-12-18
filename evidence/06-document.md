@@ -131,3 +131,9 @@ I checked relative links and fragments with a local Python script, inspected
 GitHub’s rendered headings and ran `git diff --check` and
 `git diff --cached --check`. All passed. Only documentation changed.
 I did not rerun the product or rescore the benchmark locally.
+
+For the final cleanup, I added the repository description and six topics
+with `gh repo edit` and made the [submission requirements](../AGENTS.md#what-to-submit)
+a plain list. I followed the [README download link](../README.md) without
+signing in. The archive’s SHA-256 matched both the published checksum and
+GitHub’s release asset digest.

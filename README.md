@@ -1,5 +1,7 @@
 # SQL Safety Gate
 
+[Download v0.1.0.dev0 (tar.gz)](https://github.com/pavanailabs/sql-safety-gate/releases/download/v0.1.0.dev0/sql-safety-gate-d602fb2.tar.gz) · [Release notes and checksum](https://github.com/pavanailabs/sql-safety-gate/releases/tag/v0.1.0.dev0) · [Setup](#try-it)
+
 Review a proposed PostgreSQL query before it reaches a shared database.
 The CLI and GitHub Action run one statement at a time, [only on the
 fictional shop](#why-so-narrow-and-whats-next). They show the result,
