@@ -112,9 +112,16 @@ passed the unit suite and PostgreSQL 16 and 17 integration jobs.
   `shasum -a 256 -c sql-safety-gate-d602fb2.tar.gz.sha256` passed. The
   [archive procedure](../docs/07-ship/demo.md#rebuild-the-source-package)
   included exactly the 203 tracked files at the tagged revision.
+- I unpacked the public download in an empty directory and followed
+  [the setup guide](../README.md#try-it) in a fresh Python 3.12 environment.
+  `python -m pip check`, all 505 unit tests and the $20 price lookup passed.
+  I ran `python -m tools.demo --pg-version 16` and repeated with 17.
+  All 24 live reports and exits matched, including the two expected
+  blocks on each version and six verified rollbacks.
 
 The archive preserves the evidence as it stood before publication.
-This entry records the subsequent public checks. I used Codex desktop
+[PR #49](https://github.com/pavanailabs/sql-safety-gate/pull/49) records
+the subsequent public checks. I used Codex desktop
 with `gpt-6.3-astra` and `high` reasoning effort to cross-check Git refs,
 GitHub release metadata and independent downloads before testing the CLI.
 

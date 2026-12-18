@@ -107,6 +107,8 @@ apply to administrators too.
 | [CI](../.github/workflows/ci.yml) | `Unit tests`, `PostgreSQL 16`, `PostgreSQL 17` |
 | [SQL review](../.github/workflows/sql-review.yml) | `Review SQL on PostgreSQL 16`, `Review SQL on PostgreSQL 17` |
 
+I ran `gh pr checks 49 --required` and matched all five names to the
+[publication evidence PR](https://github.com/pavanailabs/sql-safety-gate/pull/49/checks).
 The SQL jobs report when a PR changes no case files. The
 [workflow trust caveat](../docs/08-automate/review.md#pull-request-workflow)
 still applies. [CODEOWNERS](../.github/CODEOWNERS) identifies reviewers.
