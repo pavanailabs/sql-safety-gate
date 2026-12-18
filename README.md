@@ -1,8 +1,9 @@
 # SQL Safety Gate
 
 Review a proposed PostgreSQL query before it reaches a shared database.
-The CLI and GitHub Action run one statement [only against a fictional shop](#why-so-narrow-and-whats-next).
-They show the result, estimated plan, join fan-out or affected rows and
+The CLI and GitHub Action run one statement at a time, [only on the
+fictional shop](#why-so-narrow-and-whats-next). They show the result,
+estimated plan, join fan-out or affected rows and
 a **pass**, **warn**, **block** or **incomplete** verdict.
 
 A revenue query returns **$140** for two paid orders worth **$100**.
@@ -84,9 +85,9 @@ version with expectations and **17/30** without them. All ten dangerous
 writes blocked with expectations. Two slow plans escaped detection.
 The 30 clean controls raised no alarms and helped set the cost limit.
 
-We designed the synthetic shop and tasks, then asked Codex to introduce
-specific flaws, so the scores cannot estimate how often AI makes mistakes or how queries
-perform in production. We separated authoring from blind grading, used
+We built the synthetic shop and tasks and prompted Codex to introduce
+specific flaws, so these scores cannot predict AI error rates or production
+performance. We separated authoring from blind grading, used
 [independent Python checks for approved reads](evidence/04-test.md#attempt-05-reference-verification)
 and had Pavan [review disagreements and a random sample of agreements](evidence/05-review.md#verification-and-sampling).
 
