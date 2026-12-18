@@ -117,6 +117,7 @@ This rule does not require a separate approving review.
 ## First health audit
 
 18 December 2026 · [Issue #8](https://github.com/pavanailabs/sql-safety-gate/issues/8)
+· [PR #51](https://github.com/pavanailabs/sql-safety-gate/pull/51)
 · [Schedule and instructions](../docs/08-automate/health-audit.md)
 · [Audited revision](https://github.com/pavanailabs/sql-safety-gate/commit/64ba179d10597251a7bf5f5929496fbf79aba2c9)
 
