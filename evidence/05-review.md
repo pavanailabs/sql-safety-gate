@@ -225,7 +225,8 @@ were unavailable.
 
 ## Local submission review
 
-18 December 2026 · Follow-up to [#8](https://github.com/pavanailabs/sql-safety-gate/issues/8)
+18 December 2026 · [PR #48](https://github.com/pavanailabs/sql-safety-gate/pull/48)
+· Follow-up to [#8](https://github.com/pavanailabs/sql-safety-gate/issues/8)
 and [#15](https://github.com/pavanailabs/sql-safety-gate/issues/15) on
 `codex/submission-review`, based on `b7eccec`.
 
@@ -250,5 +251,6 @@ CLI and Codex thread metadata to audit the stage records.
   The full integration matrix was outside this local retest.
 - I checked relative links and anchors in changed Markdown, Git whitespace
   and the exclusions for local grading files. Package version `0.1.0.dev0`,
-  the original scorecards and saved reports are unchanged. These local
-  changes have no hosted CI result and are outside the existing release draft.
+  the original scorecards and saved reports are unchanged. See the
+  [hosted checks](https://github.com/pavanailabs/sql-safety-gate/pull/48/checks)
+  for the full integration matrix. The release draft still targets `b7eccec`.
