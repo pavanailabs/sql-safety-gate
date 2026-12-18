@@ -113,3 +113,89 @@ The SQL jobs report when a PR changes no case files. The
 [workflow trust caveat](../docs/08-automate/review.md#pull-request-workflow)
 still applies. [CODEOWNERS](../.github/CODEOWNERS) identifies reviewers.
 This rule does not require a separate approving review.
+
+## First health audit
+
+18 December 2026 · [Issue #8](https://github.com/pavanailabs/sql-safety-gate/issues/8)
+· [PR #51](https://github.com/pavanailabs/sql-safety-gate/pull/51)
+· [Schedule and instructions](../docs/08-automate/health-audit.md)
+· [Audited revision](https://github.com/pavanailabs/sql-safety-gate/commit/64ba179d10597251a7bf5f5929496fbf79aba2c9)
+
+**No unexplained workflow failures or changes to the release, policy or
+frozen results surfaced in this first check.** The audit found three places
+where the project summary could mislead a reviewer. This documentation
+update addresses all three.
+
+1. **Clarify the verdicts.** The [first scorecards](05-review.md#first-scored-run)
+   credit 28 of 30 defects on each version. Only 20 blocked the change.
+   The other eight triggered the same selective scan warning and could
+   proceed. Without expectations, nine blocked and eight warned.
+2. **Separate the decisions on PR #44.** The [local finding](https://github.com/pavanailabs/sql-safety-gate/commit/1dacb8c070a1fe63b2082322e283d2e4f3daf112)
+   and Pavan's approval preceded the [hosted P1](https://github.com/pavanailabs/sql-safety-gate/pull/44#discussion_r4962091353).
+   The review identified that the scorer could accept the provisional
+   lock. The [two-run check](../docs/04-test/benchmark.md#freeze-and-score-offline)
+   is a separate step before publishing a lock. Keep the confirmation
+   evidence alongside the first attempt used for scoring.
+3. **Use the setting for the actual turn.** The [shop setup record](03-build.md)
+   originally said high. The exported turn 02.003 records xhigh. The
+   build log and [stage index](README.md#codex-use-by-stage) now agree.
+
+### Trigger and scope
+
+Codex saved an active, device-only task for Mondays at 09:00 India time
+starting 21 December 2026. I checked the saved project, trigger, prompt,
+model and status. The weekly task uses `gpt-6.3-astra` with high effort
+to reconcile multiple sources. Its instructions require a private report
+and prohibit publishing changes.
+
+I ran the same audit **on demand** in the project conversation with
+`gpt-6.3-astra` and the existing ultra effort setting. This used the
+Codex scheduler, terminal, GitHub connector and CLI, plus a separate
+offline benchmark check. The scheduled task has no recorded timed run
+in this snapshot. Publishing this report was a separate requested step.
+No SQL, new timings or live integration tests ran during the audit.
+
+The baseline covers 11 December 08:15 UTC inclusive through 18 December
+08:15 UTC exclusive. It ends at `64ba179`, before this report. There
+was no prior weekly report for comparison.
+
+### What ran on GitHub
+
+The seven-day window contained 234 reachable commits, 35 merged PRs
+(34 into main and [#16 into a stage branch](https://github.com/pavanailabs/sql-safety-gate/pull/16))
+and 200 workflow runs. Of these, 169 came from PRs and 31 from pushes.
+
+| Workflow | Successful | Failed | Skipped |
+| --- | ---: | ---: | ---: |
+| CI | 100 | 0 | 0 |
+| SQL review | 58 | 1 | 0 |
+| Benchmark timings | 34 | 2 | 0 |
+| Frozen benchmark evaluation | 1 | 0 | 4 |
+| **Distinct runs** | **193** | **3** | **4** |
+
+- **Resolved timing failures.** [49989859996](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49989859996)
+  and [49989885769](https://github.com/pavanailabs/sql-safety-gate/actions/runs/49989885769)
+  stopped on R03-a. The [investigation](04-test.md#timing-handoff-and-failed-attempts)
+  isolated planner drift. Both attempts stayed excluded. Timing servers
+  now disable autovacuum and still reject cost changes.
+- **Expected SQL block.** [50132271877](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50132271877)
+  exposed the extra $40 and order 21. The [corrected cases](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50132923537)
+  passed on both versions.
+- **Planned repeat.** [50070392684](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50070392684)
+  was the only run with two attempts. Both [designated attempts](04-test.md#designated-jobs-and-results)
+  succeeded. The four skipped evaluations were outside the
+  [Stage 05 branch condition](../.github/workflows/evaluate.yml).
+
+### Verification record
+
+| Check | Method and result |
+| --- | --- |
+| Activity | `git rev-list --count` with the window above and paginated `gh api` queries for closed PRs and Actions runs. Filtered by merge and creation times, respectively. |
+| Release | Anonymous `curl` returned HTTP 200 for the [preview](https://github.com/pavanailabs/sql-safety-gate/releases/tag/v0.1.0.dev0) and [tagged setup guide](https://github.com/pavanailabs/sql-safety-gate/blob/d602fb242f83e6559c738554c3c2bf099289650f/README.md#try-it). `shasum -a 256 -c` passed. All 203 files matched `git ls-tree` and `git show` at `d602fb2` byte for byte. Only seven Markdown files changed between the tag and the audited revision. |
+| Policy | Parsed `sqlgate.toml` and checked the [catalog](../docs/02-plan/checks.md). Both write limits (100 rows and 5%), three protected tables and the 13,649 cost limit agreed. |
+| Saved evaluation | All 12 hashes in [SHA256SUMS](../benchmark/evaluation/SHA256SUMS) passed. `python -m tools.scorecard` and its `--timings` output reproduced six scorecards and the index byte for byte. The saved audits account for 480 copy removals and 120 verified rollbacks. |
+| Timing and cost | Offline `python -m sqlgate.benchmark` commands `confirm`, `freeze` and `calibrate` reproduced the separate confirmation, reference lock and cost summary byte for byte. |
+
+**Next check.** Compare the first timed report against this baseline.
+Track [P08-b and P09-b](05-review.md#both-missed-plans) as known misses.
+Keep any new detection experiments separate from the frozen evaluation.

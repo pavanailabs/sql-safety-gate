@@ -181,18 +181,24 @@ All first-pass root costs matched the corresponding reference estimates.
 I used `gh api graphql` to check comments, submitted reviews and inline
 threads on all 32 merged PRs through [#47](https://github.com/pavanailabs/sql-safety-gate/pull/47).
 Pavan made 36 manual `@codex review` requests across those 32 PRs.
-The GitHub connector (`chatgpt-codex-connector`) recorded a completed
+The Codex review integration recorded a completed
 code review on each PR. A final summary can hide an earlier finding.
 
-- **#44 changed the freeze decision.** The [P1 inline review](https://github.com/pavanailabs/sql-safety-gate/pull/44#discussion_r4962091353)
+- **#44 exposed a gap in enforcement.** The [local comparison and proposal](https://github.com/pavanailabs/sql-safety-gate/commit/1dacb8c070a1fe63b2082322e283d2e4f3daf112)
+  preceded the hosted review. On 17 December Pavan approved the two-run
+  protocol at 12:25 UTC (transcript M0456). At 12:26 UTC the
+  [P1 inline review](https://github.com/pavanailabs/sql-safety-gate/pull/44#discussion_r4962091353)
   on `1dacb8c` caught a gap between the [documented hold](04-test.md#repeatability-finding)
   and what the scorer would accept. Seven pairs (P01–P06 and P10) missed
   the additional 20 ms threshold on a PostgreSQL 16 repeat, yet the original
-  lock still certified them. Pavan approved the two-run rule. I
+  lock still certified them. I
   [archived the provisional lock](../benchmark/history/50026089744/),
   [replaced and independently checked all seven pairs](04-test.md#attempt-03-plan-replacements)
   and required [two complete runs](04-test.md#confirmed-benchmark-freeze)
-  on both versions before calibration. The [follow-up review](https://github.com/pavanailabs/sql-safety-gate/pull/44#issuecomment-7811769056)
+  on both versions before calibration. The separate
+  [`confirm` check](../docs/04-test/benchmark.md#freeze-and-score-offline)
+  verifies both attempts. Scoring uses only the first. The
+  [follow-up review](https://github.com/pavanailabs/sql-safety-gate/pull/44#issuecomment-7811769056)
   on `eab2e7c` reported no major issues.
 - **#38 took three requests.** The [first](https://github.com/pavanailabs/sql-safety-gate/pull/38#issuecomment-7776911524)
   and [second](https://github.com/pavanailabs/sql-safety-gate/pull/38#issuecomment-7777032144)

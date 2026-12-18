@@ -5,10 +5,11 @@
 ## If you only have 10 minutes
 
 1. [See how $100 becomes $140 and why order 21 would be cancelled](../docs/07-ship/demo.md#run-the-demonstration). Compare the same SQL before and after adding expectations.
-2. [Read the first scored results](05-review.md#first-scored-run). The gate caught 28/30 defects with expectations and 17/30 without them on each PostgreSQL version.
-3. [Read the Codex P1 review on PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44#discussion_r4962091353). Seven slow plans failed to repeat, yet the scorer still accepted them. We replaced those pairs and required two confirming runs.
+2. [Read the first scored results](05-review.md#first-scored-run). Each version blocked 20 defects and warned on eight with expectations. Without expectations it blocked nine and warned on eight. Warnings allow the change.
+3. [Read the Codex P1 review on PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44#discussion_r4962091353). Local checks exposed seven unstable labels. The hosted review showed that the scorer could still accept them. We replaced the pairs and [confirmed the reference run separately](04-test.md#confirmed-benchmark-freeze).
 4. [Check the model and reasoning effort by stage](#codex-use-by-stage), including where settings were unavailable.
 5. [Inspect the blocked change in Stage 08](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50132271877). Both jobs failed as intended when expectations exposed the extra $40 and order 21.
+6. [Read the first health audit](08-automate.md#first-health-audit). See which failures needed a fix, which block was expected and how the published archive matched its tag.
 
 ## The eight stages
 
@@ -49,22 +50,25 @@ The [review record](05-review.md#verification-and-sampling) explains the draw.
 
 | Stage | Codex surface | Model | Reasoning effort | Why it fit | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 01 Understand | Local Codex, web research | GPT-6, build unavailable | Unavailable | Check prior art against two concrete SQL mistakes | [Discovery](01-understand.md) |
+| 01 Understand | Local Codex, web research | `gpt-6.3-astra` | xhigh for discovery, high for follow-up | Check prior art against two concrete SQL mistakes | [Discovery](01-understand.md) |
 | 02 Plan | Local Codex, GitHub | `gpt-6.3-astra` | high | Trace isolation and policy decisions into testable requirements | [Decisions](02-plan.md) |
-| 03 Build | Local Codex, terminal and GitHub | `gpt-6.3-astra` | xhigh for packaging and CI, high for subsequent checks | Check setup failures, then test parser boundaries and rollback | [Build log](03-build.md) |
-| 04 Test | Local Codex, terminal and GitHub | `gpt-6.3-astra` for early tooling, GPT-6 for later audits | high for tooling, later effort unavailable | Separate grading from measurement and reject unstable labels | [Protocol](04-test.md) |
-| 04 Independent checks | Separate local Codex threads | `gpt-6.3-astra` in thread metadata | medium, high, xhigh | Keep authors, Python verifiers and blind graders independent | [Reference checks](04-test.md#attempt-05-reference-verification) · [Batch 01](04-test.md#authorship-and-independent-grading) |
-| 05 Review | Local Codex, terminal and GitHub | GPT-6, build unavailable | Unavailable | Audit misses, repeatability and cleanup against frozen evidence | [Evaluation](05-review.md) |
-| 06 Document | Local Codex, terminal and GitHub | GPT-6, build unavailable | Unavailable | Reproduce the cost calculation and explain the limit | [Guides and calibration](06-document.md) |
-| 07 Ship | Local Codex, terminal and GitHub | GPT-6, build unavailable | Unavailable | Compare local and hosted reports from the same revisions | [Demo](07-ship.md) |
+| 03 Build | Local Codex, terminal and GitHub | `gpt-6.3-astra` | xhigh for packaging, CI and shop setup, high for subsequent checks | Check setup failures, then test parser boundaries and rollback | [Build log](03-build.md) |
+| 04 Test | Local Codex, terminal and GitHub | `gpt-6.3-astra` | medium, high and xhigh across 91 turns | Separate grading from measurement and reject unstable labels | [Protocol](04-test.md) |
+| 04 Independent checks | Separate local Codex threads | `gpt-6.3-astra` | medium, high, xhigh | Keep authors, Python verifiers and blind graders independent | [Reference checks](04-test.md#attempt-05-reference-verification) · [Batch 01](04-test.md#authorship-and-independent-grading) |
+| 05 Review | Local Codex, terminal and GitHub | `gpt-6.3-astra` | high | Audit misses, repeatability and cleanup against frozen evidence | [Evaluation](05-review.md) |
+| 06 Document | Local Codex, terminal and GitHub | `gpt-6.3-astra` | high | Reproduce the cost calculation and explain the limit | [Guides and calibration](06-document.md) |
+| 07 Ship | Local Codex, terminal and GitHub | `gpt-6.3-astra` | high | Compare local and hosted reports from the same revisions | [Demo](07-ship.md) |
 | 08 Automate | Local Codex, terminal and GitHub | `gpt-6.3-astra` | high | Separate proposed inputs from policy and retain failed reports | [Action](08-automate.md) |
+| 08 Maintenance | Codex desktop, GitHub and offline checks | `gpt-6.3-astra` | ultra for the on-demand audit, high configured for weekly checks | Reconcile run history, policy, published files and frozen evidence | [Health audit](08-automate.md#first-health-audit) |
 | All stages | Codex on GitHub, `@codex review` | Unavailable | Unavailable | Challenge changes before merge, including the provisional freeze | [Review contributions](05-review.md#codex-review-contributions) |
 | 05 Submission review | Codex desktop, terminal and GitHub CLI | `gpt-6.3-astra` | high | Trace review outcomes and test two incomplete-check paths | [Local verification](05-review.md#local-submission-review) |
 
-“Local Codex” identifies a local project thread. The exact client (CLI, IDE
-or desktop) for earlier turns is unavailable. The table uses the original
-stage records for those turns. The current setting of a long-running thread
-cannot establish its past settings.
+“Local Codex” identifies a local project thread. The table uses the
+turn records in the PDF export, which identified `gpt-6.3-astra` for
+all 2,498 local calls through PR #50 and recorded effort per turn.
+For example, turn 02.003 records xhigh for shop setup. Earlier stage notes
+retain what was known at the time. A thread's
+current setting alone cannot establish its past settings.
 
 At submission review, Codex app metadata for 22 separate Stage 4 threads
 showed 4 medium, 15 high and 3 xhigh settings. For example, the
@@ -72,9 +76,11 @@ showed 4 medium, 15 high and 3 xhigh settings. For example, the
 xhigh. These are thread settings. The original handoffs retain their
 unavailable fields where per-generation settings were missing.
 
-We used no Codex skills or scheduled tasks for this project. I checked the
-available project conversations, repository history and workflow triggers.
-GitHub Actions ran the automated jobs.
+The original development record through PR #50 used GitHub Actions for
+automation. A later [weekly Codex audit](../docs/08-automate/health-audit.md)
+checks the public project every Monday. The first audit ran on demand.
+The [Stage 08 log](08-automate.md#first-health-audit) records the schedule
+and the limits of that evidence. The PDF skill helped package the evidence.
 
 ## Results and limits
 
