@@ -2,7 +2,9 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from unittest.mock import MagicMock
 
+import pytest
 import yaml
 
 
@@ -83,6 +85,33 @@ def test_summary_failure_retains_all_json_and_fails_job(tmp_path, monkeypatch):
     # A directory cannot be opened as a summary file.
     assert action.review_changes(tmp_path, "base", "head", "17", out, tmp_path) == 2
     assert {json.loads(p.read_text())["case_id"] for p in out.glob("*.json")} == {"a", "b"}
+
+
+@pytest.mark.parametrize("stuck", [False, True])
+def test_cli_timeout_allows_cleanup_and_reports_incomplete(tmp_path, monkeypatch, stuck):
+    from sqlgate import action
+
+    monkeypatch.setattr(action, "_changes", lambda *_: {"slow": []})
+    child = MagicMock()
+    child.__enter__.return_value = child
+    monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: child)
+    timeout = subprocess.TimeoutExpired("private diagnostic", 300, output=b"partial")
+    child.communicate.side_effect = [timeout, timeout if stuck else (b"", b"")]
+    summary = tmp_path / "summary"
+    out = tmp_path / "reports"
+    assert action.review_changes(tmp_path, "base", "head", "17", out, summary) == 2
+    record = json.loads((out / "case-1.json").read_text())
+    assert record["case_id"] == "slow" and record["exit_code"] == 2
+    assert record["verdict"] == "incomplete"
+    assert "timed out" in record["findings"][0]["message"] and "timed out" in summary.read_text()
+    assert "No SQL was run" not in summary.read_text()
+    assert "private diagnostic" not in summary.read_text()
+    assert [call.kwargs["timeout"] for call in child.communicate.call_args_list] == [300, 60]
+    child.terminate.assert_called_once_with()
+    if stuck:
+        child.kill.assert_called_once_with()
+    else:
+        child.kill.assert_not_called()
 
 
 def test_summary_links_to_artifact_even_on_block():

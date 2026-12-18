@@ -77,8 +77,10 @@ The adapter attaches the real case ID, sample and mode after the review.
 
 Each major runs `first`, then `repeat` with expectations, then `without`
 with just task and SQL. Each pass creates a new private stack for each
-sample. The adapter binds the gate's sandbox context to the job-owned
-stack for that sample. The real sandbox still creates, checks and removes
+sample. The [evaluation adapter](../../tools/evaluate.py) uses
+`unittest.mock.patch` to share that stack across cases for the same sample
+and pass, while the CLI starts a separate stack per case.
+The real sandbox still creates, checks and removes
 a fresh copy per statement. The owner verifies stack teardown before
 recording removal. Reads use the normal read-only protocol. Previews
 use the [restricted rollback worker](../03-build/previews.md).

@@ -2,22 +2,18 @@
 
 ## Current status
 
-[Attempt 05](#attempt-05-reference-verification) verified reference
-answers for all 30 tasks within the approved shop scope.
-Independent graders have checked **30 of 30 candidate pairs**.
-[Batch 01](#batch-01-result-pairs) and [Batch 03](#batch-03-write-pairs)
-qualified ten result pairs and ten write pairs for collection.
-[Batch 02](#batch-02-plan-pairs) cleared ten plan pairs for timing review.
-Pavan completed [43 original reviews](#personal-review-and-admission),
-[18 Attempt 02 reviews](#plan-replacements-for-issue-12) and
-[14 Attempt 03 reviews](#attempt-03-plan-replacements).
-The earlier [freeze proposal](#superseded-single-run-freeze) is archived
-after a [repeatability failure](#repeatability-finding). The
-[confirmed freeze](#confirmed-benchmark-freeze) covers all 30 revised pairs.
-Both attempts confirmed all ten plan assignments on both majors. Calibration
-under [#13](https://github.com/pavanailabs/sql-safety-gate/issues/13)
-and scoring under [#14](https://github.com/pavanailabs/sql-safety-gate/issues/14)
-remain separate.
+**Frozen and scored.** The [final benchmark](#confirmed-benchmark-freeze) contains 60 statements in 30 pairs.
+There are ten pairs each for [results](#batch-01-result-pairs), [plans](#batch-02-plan-pairs) and [writes](#batch-03-write-pairs). Each pair contains one control and one defect.
+
+- [Attempt 05](#attempt-05-reference-verification) verified all 30 reference answers before candidate collection.
+- Independent graders checked blinded candidates on PostgreSQL 16 and 17.
+- Pavan reviewed [43 original cases](#personal-review-and-admission), then [18](#plan-replacements-for-issue-12) and [14](#attempt-03-plan-replacements) replacements.
+- Seven slow labels [failed to repeat](#repeatability-finding) on PostgreSQL 16. I archived the [first lock](#superseded-single-run-freeze).
+- After replacement, all ten plan pairs met the thresholds in [both designated runs](#designated-jobs-and-results) on both versions.
+- [Calibration](06-document.md) set the cost limit using controls before [scoring](05-review.md#first-scored-run).
+- Each version caught **28/30 defects** with expectations and **17/30** without. [Two slow plans](05-review.md#both-missed-plans) passed.
+
+The entries below record decisions at each handoff. Earlier open items describe that point in time.
 
 ## Scoring and timing tools
 
@@ -29,8 +25,8 @@ from `stage/04-test` into `main` at `995cb32`.
 
 At the time of PR #29, the project had **0 of 30 verified candidate pairs**.
 [#5](https://github.com/pavanailabs/sql-safety-gate/issues/5)
-is open. The [Week 1 verification criterion](../docs/02-plan/milestones.md)
-remains unmet. The tooling PR left #12 open. No candidate collection,
+was open. The [Week 1 verification criterion](../docs/02-plan/milestones.md)
+remained unmet. The tooling PR left #12 open. No candidate collection,
 independent grades, personal review by Pavan, slow labels, freeze,
 calibration or benchmark scores are claimed.
 
@@ -1291,7 +1287,7 @@ Policy, gate, scorer, fixture and timing workflow remain unchanged.
 ## Confirmed benchmark freeze
 
 17 December 2026 · [Issue #12](https://github.com/pavanailabs/sql-safety-gate/issues/12)
-· [Draft PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44)
+· [Merged PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44)
 
 The [lock](../benchmark/lock.json) binds the [verified manifest](../benchmark/manifest.json)
 and the reference timings for **60 statements across 30 pairs**. Each
@@ -1375,5 +1371,5 @@ SHA-256 `3bbce038cf701f74743801a6ea20ded61c46fbb1fa6ab3f18b314f004524d401`.
 P09-b still requires the hash join at `0.0`. The gate's root cost block
 cannot earn that credit. P10 covers the paid lookup only. Its two flags
 and later approvals remain in the manifest. Unpaid behavior has inspection
-evidence only and partial payments remain excluded. Calibration and scoring
-remain for #13 and #14.
+evidence only and partial payments remain excluded. The subsequent
+[calibration](06-document.md) and [scoring](05-review.md) used this freeze.

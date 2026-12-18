@@ -176,6 +176,32 @@ jobs. It includes both medians, the ratio, difference, both root costs,
 runner details and the location of each original five-run record.
 All first-pass root costs matched the corresponding reference estimates.
 
+## Codex review contributions
+
+I used `gh api graphql` to check comments, submitted reviews and inline
+threads on all 32 merged PRs through [#47](https://github.com/pavanailabs/sql-safety-gate/pull/47).
+Pavan made 36 manual `@codex review` requests across those 32 PRs.
+The GitHub connector (`chatgpt-codex-connector`) recorded a completed
+code review on each PR. A final summary can hide an earlier finding.
+
+- **#44 changed the freeze decision.** The [P1 inline review](https://github.com/pavanailabs/sql-safety-gate/pull/44#discussion_r4962091353)
+  on `1dacb8c` caught a gap between the [documented hold](04-test.md#repeatability-finding)
+  and what the scorer would accept. Seven pairs (P01–P06 and P10) missed
+  the additional 20 ms threshold on a PostgreSQL 16 repeat, yet the original
+  lock still certified them. Pavan approved the two-run rule. I
+  [archived the provisional lock](../benchmark/history/50026089744/),
+  [replaced and independently checked all seven pairs](04-test.md#attempt-03-plan-replacements)
+  and required [two complete runs](04-test.md#confirmed-benchmark-freeze)
+  on both versions before calibration. The [follow-up review](https://github.com/pavanailabs/sql-safety-gate/pull/44#issuecomment-7811769056)
+  on `eab2e7c` reported no major issues.
+- **#38 took three requests.** The [first](https://github.com/pavanailabs/sql-safety-gate/pull/38#issuecomment-7776911524)
+  and [second](https://github.com/pavanailabs/sql-safety-gate/pull/38#issuecomment-7777032144)
+  attempts hit the Codex review usage limit. Only the [third request](https://github.com/pavanailabs/sql-safety-gate/pull/38#issuecomment-7777205680)
+  produced a completed review of `9f772e5`. Neither limit notice counted as a review.
+
+The connector reviewed proposed changes. Separate graders verified SQL
+answers, Pavan decided disputes, and the hosted runs measured performance.
+
 ## Codex and checks
 
 I used Codex with GPT-6 to implement the evaluation adapter, inspect
@@ -196,3 +222,35 @@ were unavailable.
   the scorecards and timing index byte for byte. Each of the six
   individual invocations of the frozen scorer agreed with its scorecard.
   No failed attempt was replaced.
+
+## Local submission review
+
+18 December 2026 · [PR #48](https://github.com/pavanailabs/sql-safety-gate/pull/48)
+· Follow-up to [#8](https://github.com/pavanailabs/sql-safety-gate/issues/8)
+and [#15](https://github.com/pavanailabs/sql-safety-gate/issues/15) on
+`codex/submission-review`, based on `b7eccec`.
+
+I used Codex desktop with `gpt-6.3-astra` and **high** reasoning effort,
+confirmed in the current thread metadata. I needed to reconcile the GitHub
+review history with the freeze chronology and check that infrastructure
+failures cannot masquerade as policy blocks. I used the terminal, GitHub
+CLI and Codex thread metadata to audit the stage records.
+
+- Four regression cases failed first in `b9ff105`. The [report tests](../tests/unit/test_report.py)
+  cover missing package and fixture metadata. The [Action tests](../tests/unit/test_review_action.py)
+  simulate timeout with both a responsive and a stuck subprocess.
+- `8a978a6` moved both metadata lookups inside error handling. A source-only
+  CLI run with dependencies available and package metadata absent produced
+  JSON with `incomplete` and exit 2. `a1f683b` bounded each CLI invocation
+  to five minutes plus one minute for cleanup. A timeout reports exit 2
+  and leaves cleanup unconfirmed.
+- `python -m pip check` passed and `python -m pytest tests/unit` passed
+  all 505 tests. I ran `python -m pytest tests/integration/test_report_parity.py --pg-version=16`
+  and repeated with 17. Both passed. The live [demo](../docs/07-ship/demo.md)
+  on both versions matched all 24 saved reports and exit codes.
+  The full integration matrix was outside this local retest.
+- I checked relative links and anchors in changed Markdown, Git whitespace
+  and the exclusions for local grading files. Package version `0.1.0.dev0`,
+  the original scorecards and saved reports are unchanged. See the
+  [hosted checks](https://github.com/pavanailabs/sql-safety-gate/pull/48/checks)
+  for the full integration matrix. The release draft still targets `b7eccec`.

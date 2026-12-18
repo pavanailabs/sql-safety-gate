@@ -103,6 +103,10 @@ credentials and requires no supplied secrets. Review workflow changes
 themselves before trusting a check. The separate [CI workflow](../../.github/workflows/ci.yml)
 tests proposed code.
 
+The Action allows five minutes per CLI case. On timeout it sends SIGTERM
+to allow sandbox cleanup, then kills the process if it is still running
+after one minute. The case is incomplete (exit 2) and cleanup is unconfirmed.
+
 Open the job summaries and download `sqlgate-16` and `sqlgate-17` from
 the run. Each contains numbered JSON files with the case IDs. Both jobs
 attempt upload even after failure. Either failed job fails the workflow.

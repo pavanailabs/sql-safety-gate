@@ -5,3 +5,16 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+.DS_Store
+
+# Local authoring packets, blinded grading and reconciliation outputs
+/benchmark/*-private/
+/benchmark/*-blind*/
+/benchmark/replacement-12-*/
+/benchmark/candidate-*.json
+/benchmark/reference-attempt-*.json
+/benchmark/reference-supplemental-*.json
+/benchmark/reference-reconciliation-*.json
+/benchmark/reference-digests-*.json
+/benchmark/reference-blind-assessment-*.json
+/benchmark/reference-preflight-*.json

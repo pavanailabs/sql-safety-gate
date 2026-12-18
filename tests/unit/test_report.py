@@ -2,6 +2,8 @@ import json
 from contextlib import contextmanager
 from datetime import date
 from decimal import Decimal
+from importlib.metadata import PackageNotFoundError
+from unittest.mock import Mock
 
 import pytest
 
@@ -16,6 +18,27 @@ def test_priority(levels, verdict, code):
     from sqlgate.report import decide
 
     assert decide(levels) == (verdict, code)
+
+
+@pytest.mark.parametrize("lookup,error,field", [
+    ("version", PackageNotFoundError("private diagnostic"), "engine_version"),
+    ("_fixture_revision", OSError("private diagnostic"), "fixture_revision"),
+])
+def test_missing_metadata_is_incomplete_before_execution(lookup, error, field, monkeypatch, capsys):
+    from sqlgate import cli, report
+
+    monkeypatch.setattr(report, lookup, Mock(side_effect=error))
+    stack = Mock()
+    monkeypatch.setattr(report, "sandbox", stack)
+    code = cli.main(["check", "cases/product-price", "--pg-version", "16", "--json"])
+    captured = capsys.readouterr()
+    record = json.loads(captured.out)
+    assert code == record["exit_code"] == 2
+    assert record["verdict"] == "incomplete" and record[field] == "unavailable"
+    assert record["findings"][0]["level"] == "error"
+    assert "metadata" in record["findings"][0]["message"]
+    assert "private diagnostic" not in captured.out and not captured.err
+    stack.assert_not_called()
 
 
 def run_read(tmp_path, monkeypatch, capsys, *, expected=None, failure=False):

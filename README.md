@@ -68,9 +68,12 @@ Read the [case format](docs/03-build/validation.md) and
 - A missing write filter, a protected target or exceeding either 100
   rows or 5% of the table blocks the change. The shared plan cost
   limit is [13,649 planner units](docs/01-understand/success.md#plan-cost-calibration).
-- Changes under `cases/<name>/` trigger real SQL review on PRs. Both
-  jobs use the base revision's CLI and policy. The intentionally
-  incorrect examples under [demo/](demo/) remain available for practice.
+- Changes under `cases/<name>/` trigger SQL review on PRs. The
+  [workflow](.github/workflows/sql-review.yml) uses the base revision's CLI
+  and policy. A PR can also change the `pull_request` workflow itself and
+  bypass those checks. Review workflow changes before trusting the result.
+  The intentionally incorrect examples under [demo/](demo/) remain available
+  for practice.
 
 ## What the trial found
 

@@ -12,6 +12,9 @@ from sqlgate import PG_VERSIONS
 from sqlgate.inputs import _MAX_BYTES
 from sqlgate.report import Report, markdown, review, serialize
 
+_CLI_TIMEOUT_SECONDS = 300
+_CLEANUP_SECONDS = 60
+
 
 def _git(repo: Path, *args: str) -> bytes:
     return subprocess.run(
@@ -56,11 +59,21 @@ def _case(repo: Path, folder: Path, entries: list[tuple[str, str, str, int]], ma
             raise ValueError("incomplete case data")
         (folder / filename).write_bytes(data)
 
-    proc = subprocess.run(
+    with subprocess.Popen(
         [sys.executable, "-I", "-m", "sqlgate.cli", "check", folder,
-         "--pg-version", major, "--json"], capture_output=True,
-    )
-    record = json.loads(proc.stdout)
+         "--pg-version", major, "--json"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    ) as proc:
+        try:
+            stdout, _ = proc.communicate(timeout=_CLI_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired:
+            # SIGTERM lets the sandbox unwind and remove its private stack.
+            proc.terminate()
+            try:
+                proc.communicate(timeout=_CLEANUP_SECONDS)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            return review(folder, major, rejection="CLI timed out. Cleanup unconfirmed.")
+    record = json.loads(stdout)
     if proc.returncode not in (0, 1, 2) or proc.returncode != record["exit_code"]:
         raise ValueError("inconsistent CLI status")
     return record
