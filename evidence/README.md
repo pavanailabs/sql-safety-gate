@@ -2,6 +2,16 @@
 
 **SQL Safety Gate** · [Download v0.1.0.dev0](https://github.com/pavanailabs/sql-safety-gate/releases/tag/v0.1.0.dev0) · [Run the CLI](../README.md#try-it) · [Watch the verdicts change](../docs/07-ship/demo.md) · [Review the results](05-review.md)
 
+## If you only have 10 minutes
+
+1. [See how $100 becomes $140 and why order 21 would be cancelled](../docs/07-ship/demo.md#run-the-demonstration). Compare the same SQL before and after adding expectations.
+2. [Read the first scored results](05-review.md#first-scored-run). The gate caught 28/30 defects with expectations and 17/30 without them on each PostgreSQL version.
+3. [Read the Codex P1 review on PR #44](https://github.com/pavanailabs/sql-safety-gate/pull/44#discussion_r4962091353). Seven slow plans failed to repeat, yet the scorer still accepted them. We replaced those pairs and required two confirming runs.
+4. [Check the model and reasoning effort by stage](#codex-use-by-stage), including where settings were unavailable.
+5. [Inspect the blocked change in Stage 08](https://github.com/pavanailabs/sql-safety-gate/actions/runs/50132271877). Both jobs failed as intended when expectations exposed the extra $40 and order 21.
+
+## The eight stages
+
 A plausible number and a successful update can both conceal a mistake.
 This project gives a reviewer the rows, estimates and rollback evidence
 needed to challenge a SQL change against a synthetic shop. Each stage
@@ -67,6 +77,9 @@ available project conversations, repository history and workflow triggers.
 GitHub Actions ran the automated jobs.
 
 ## Results and limits
+
+The gate runs only on the fictional shop. See [why the SQL subset is narrow
+and what could come next](../README.md#why-so-narrow-and-whats-next).
 
 Both supported versions met the detection, per-family, clean-pass,
 false-alarm and isolation targets with expectations. See
