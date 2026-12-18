@@ -47,15 +47,19 @@ def review(folder: Path, major: str, *, rejection: str | None = None) -> Report:
         findings.append({"level": level, "code": code, "message": message})
 
     record = {
-        "schema_version": 1, "engine_version": version("sql-safety-gate"),
+        "schema_version": 1, "engine_version": UNAVAILABLE,
         "case_id": folder.name, "pg_version": major,
-        "fixture_revision": _fixture_revision(), "seed": SEED,
+        "fixture_revision": UNAVAILABLE, "seed": SEED,
         "policy_digest": UNAVAILABLE, "limits": UNAVAILABLE, "findings": findings,
         "intent": "intent not verified", "result": UNAVAILABLE, "plan": UNAVAILABLE,
         "write": UNAVAILABLE, "comparison": UNAVAILABLE,
     }
-    step = "validation"
+    step = "package metadata lookup"
     try:
+        record["engine_version"] = version("sql-safety-gate")
+        step = "fixture metadata lookup"
+        record["fixture_revision"] = _fixture_revision()
+        step = "validation"
         policy = load_policy(Path.cwd() / "sqlgate.toml")
         record["policy_digest"] = policy.digest
         record["limits"] = {
